@@ -455,7 +455,14 @@ fn semantic_contents(e : Element, preserve : Bool) -> Array[Content] {
 ///|
 pub impl Eq for Element with fn equal(a, b) {
   let stack = [
-    (a, b, false, false, @namespaces.HashMap::new(), @namespaces.HashMap::new()),
+    (
+      a,
+      b,
+      false,
+      false,
+      @namespaces.HashMap::empty(),
+      @namespaces.HashMap::empty(),
+    ),
   ]
   while !stack.is_empty() {
     let (a, b, pa, pb, sa, sb) = stack.pop().unwrap()

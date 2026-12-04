@@ -5,7 +5,3 @@ import {
 import {
   "moonrockz/diagrams",
 } for "test"
-
-options(
-  "is-main": false,
-)

@@ -24,10 +24,14 @@
   instead of JSON, releases the GIL during native work and while it waits for
   the runtime lock, and serializes all MoonBit runtime access. `render_svg`
   output and diagnostics are unchanged.
-- The libraries need MoonBit 0.10.20 (`0.10.20+65efd5b93`) or later. The source
-  uses the `#derive(...)` attribute and the `exact_view` string API.
+- The libraries need MoonBit 1.0.0-rc1 (`1.0.0-rc1+3c0520448`) or later. The
+  source uses the `#derive(...)` attribute, the `exact_view` string API and the
+  `empty` and `insert` functions of the immutable hash map.
+- `moonrockz/diagrams-raster` uses `walkzzz/image.codec` for GIF. Every version of
+  its old dependency `walkzzz/image` is yanked, because its author renamed it. The
+  PNG, JPEG and GIF bytes of the qualified raster fixtures are unchanged.
 - Mermaid flowchart and swimlane labels `.inf` and `-.inf` stay `Infinity` and
-  `-Infinity` on MoonBit 0.10.20, whose core writes non-finite JSON numbers as
+  `-Infinity` on MoonBit 0.10.20 and later, whose core writes non-finite JSON numbers as
   quoted strings.
 
 ## 0.4.0 - 2026-10-28

@@ -1,12 +1,11 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.5/crypto",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -60,7 +59,7 @@ async fn main {
   let command = if args.length() > 1 { args[1] } else { "check" }
   if args.length() > 2 || (command != "check" && command != "generate") {
     eprintln("Usage: state-mermaid-corpus.mbtx check|generate")
-    @sys.exit(1)
+    @env.exit(1)
   }
   let generate = command == "generate"
   let dir = "tests/corpus/mermaid-states"
@@ -70,17 +69,17 @@ async fn main {
     if line.is_empty() {
       continue
     }
-    guard line.length() > 66 && line[64:66] == "  " else { @sys.exit(1) }
+    guard line.length() > 66 && line[64:66] == "  " else { @env.exit(1) }
     let name = line[66:].to_owned()
     if name.contains("..") || name.has_prefix("/") {
-      @sys.exit(1)
+      @env.exit(1)
     }
     let actual = @crypto.bytes_to_hex_string(
       @crypto.sha256(@utf8.encode(@fs.read_file(dir + "/" + name).text())),
     )
     if actual != line[:64].to_owned() {
       eprintln("State corpus digest mismatch: " + name)
-      @sys.exit(1)
+      @env.exit(1)
     }
     count += 1
   }
@@ -93,7 +92,7 @@ async fn main {
     .to_array()
   guard coverage is Object(manifest) &&
     manifest.get("productions") is Some(Array(productions)) else {
-    @sys.exit(1)
+    @env.exit(1)
   }
   let mut grammar_started = false
   let mut production_count = 0
@@ -114,14 +113,14 @@ async fn main {
   }
   if production_count != productions.length() {
     eprintln("Incomplete state grammar inventory")
-    @sys.exit(1)
+    @env.exit(1)
   }
   for production in productions {
     guard production is Object(fields) &&
       fields.get("line") is Some(Number(line, ..)) &&
       fields.get("production") is Some(String(expected)) &&
       fields.get("fixture") is Some(String(fixture)) else {
-      @sys.exit(1)
+      @env.exit(1)
     }
     let index = line.to_int() - 1
     if index < 0 ||
@@ -129,7 +128,7 @@ async fn main {
       grammar[index].trim().to_owned() != expected ||
       !@fs.exists(dir + "/" + fixture) {
       eprintln("Stale grammar coverage entry")
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
   let documentation = @json.parse(
@@ -137,7 +136,7 @@ async fn main {
   )
   guard documentation is Object(doc_fields) &&
     doc_fields.get("examples") is Some(Array(examples)) else {
-    @sys.exit(1)
+    @env.exit(1)
   }
   let blocks = @fs.read_file(dir + "/upstream/stateDiagram.md")
     .text()
@@ -145,24 +144,24 @@ async fn main {
     .to_array()
   if blocks.length() != examples.length() + 1 {
     eprintln("Incomplete state documentation coverage")
-    @sys.exit(1)
+    @env.exit(1)
   }
   let reference = @json.parse(@fs.read_file(dir + "/reference.json").text())
   guard reference is Object(reference_fields) &&
     reference_fields.get("fixtures") is Some(Array(fixtures)) else {
-    @sys.exit(1)
+    @env.exit(1)
   }
   let fixture_sources : Map[String, String] = Map([])
   for fixture in fixtures {
     guard fixture is Object(fields) &&
       fields.get("name") is Some(String(name)) &&
       fields.get("source") is Some(String(source)) else {
-      @sys.exit(1)
+      @env.exit(1)
     }
     if fixture_sources.contains(name) ||
       @fs.read_file(dir + "/" + name).text() != source {
       eprintln("Stale or duplicate flowchart reference input: " + name)
-      @sys.exit(1)
+      @env.exit(1)
     }
     fixture_sources[name] = source
   }
@@ -173,14 +172,14 @@ async fn main {
     inventory_fields.get("fixtures") is Some(Array(records)) &&
     records.length() == fixtures.length() else {
     eprintln("Incomplete state feature inventory")
-    @sys.exit(1)
+    @env.exit(1)
   }
   let recorded : Map[String, Bool] = Map([])
   for record in records {
     guard record is Object(fields) &&
       fields.get("source") is Some(String(name)) &&
       fields.get("status") is Some(String(status)) else {
-      @sys.exit(1)
+      @env.exit(1)
     }
     if recorded.contains(name) ||
       !fixture_sources.contains(name) ||
@@ -188,23 +187,23 @@ async fn main {
         "supported", "literal-data", "inert-presentation", "library-refusal", "upstream-refusal",
       ].contains(status) {
       eprintln("Invalid state feature inventory entry")
-      @sys.exit(1)
+      @env.exit(1)
     }
     recorded[name] = true
   }
   for i, example in examples {
     guard example is Object(fields) &&
       fields.get("source") is Some(String(name)) else {
-      @sys.exit(1)
+      @env.exit(1)
     }
     let block = blocks[i + 1].to_owned()
-    guard block.find("\n") is Some(start) else { @sys.exit(1) }
+    guard block.find("\n") is Some(start) else { @env.exit(1) }
     let body = block[start + 1:]
-    guard body.find("```") is Some(end) else { @sys.exit(1) }
+    guard body.find("```") is Some(end) else { @env.exit(1) }
     let expected = body[:end].to_owned()
     if fixture_sources.get(name) != Some(expected) {
       eprintln("Stale documentation state: " + name)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
   let out = StringBuilder()
@@ -234,7 +233,7 @@ async fn main {
     eprintln(
       "Stale state-mermaid embeddings; run mise run state-mermaid-corpus:generate",
     )
-    @sys.exit(1)
+    @env.exit(1)
   }
   println(
     "Verified " +

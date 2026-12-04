@@ -1,11 +1,10 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
-  "moonbitlang/x@0.5.5/crypto",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -24,7 +23,7 @@ let usage : String = "Usage: bpmn-corpus.mbtx check | generate"
 ///|
 fn fail_with(message : String) -> Unit {
   eprintln("❌ \{message}")
-  @sys.exit(1)
+  @env.exit(1)
 }
 
 ///|

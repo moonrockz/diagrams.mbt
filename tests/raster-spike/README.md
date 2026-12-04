@@ -16,6 +16,12 @@ and native. Pillow 11.3.0 independently decoded every image. The GIF has distinc
 pinned Playwright 1.64.1, independently decoded its frames with WebCodecs.
 `ImageDecoder` requires a secure context, including a loopback HTTP origin.
 
+The versions above and in the evidence file are the versions of the original
+qualification. The module manifests now pin newer versions: `Milky2018/svg@0.6.1`,
+`mizchi/font@0.8.1`, `mizchi/image@0.5.0` and, in place of the yanked
+`walkzzz/image`, `walkzzz/image.codec@0.1.95`. With these versions and MoonBit
+1.0.0-rc1, all 43 outputs on the four targets still have the recorded hashes.
+
 The fixtures use actual checked emitter output for sequence, ZenUML,
 architecture, BPMN, swimlane, flowchart, regex, EBNF, JSON, YAML and state. Extra
 fixtures exercise adaptive styles, connector crossing masks, a clipped radial

@@ -1,7 +1,7 @@
 # diagrams.mbt site consumer
 
 `moonrockz/diagrams-site` is an unpublished native consumer of
-[`moonrockz/telescope@0.6.0`](https://mooncakes.io/docs/moonrockz/telescope).
+[`moonrockz/telescope@0.7.0`](https://mooncakes.io/docs/moonrockz/telescope).
 The published diagram libraries have no Telescope or UI dependency.
 
 `consumer/` supplies compiled Mermaid and PlantUML fence callbacks to the released
@@ -34,26 +34,26 @@ entries and the exact bytes of their 311 supplied artifacts. It writes
 `_build/site-consumer-report.json`. `-- --existing-output` checks builds already
 on disk. No Telescope checkout, path override or source build is used.
 
-`scripts/telescope.mbtx` downloads CLI **v0.6.0** from the
-[GitHub release](https://github.com/moonrockz/telescope/releases/tag/v0.6.0), verifies
+`scripts/telescope.mbtx` downloads CLI **v0.7.0** from the
+[GitHub release](https://github.com/moonrockz/telescope/releases/tag/v0.7.0), verifies
 both the pinned SHA-256 and companion checksum, extracts it below
 `_build/tools/telescope/`, and checks `--version` before use. It supports the
 release's qualified Linux x64 and macOS arm64 archives:
 
 | Archive | SHA-256 |
 | --- | --- |
-| `telescope-0.6.0-linux-x64.tar.gz` | `8d944df86dfeee5b89bc1836f98a0f3fbc0b2409ee61de64b46288238ea32b7a` |
-| `telescope-0.6.0-macos-arm64.tar.gz` | `834460add3631024267708d5527bae9fecb19c74561e1ef720b8a5bc7b567d5b` |
+| `telescope-0.7.0-linux-x64.tar.gz` | `1d084acb9aa039838b761ce5d2d6d22a028deb4a52b1fbfb395ede82387a4a68` |
+| `telescope-0.7.0-macos-arm64.tar.gz` | `3b287b60ce922ab02026b35189fb546ce3fc6abef9da0e1e6a92f37e58814e13` |
 
-The owner-approved [release run](https://github.com/moonrockz/telescope/actions/runs/42413714875)
-published source `3bc7acf1a050188ecbe5ba06e3d024af4a54b18d`
-([release PR 26](https://github.com/moonrockz/telescope/pull/26)). See the
-[0.6.0 release guide](https://github.com/moonrockz/telescope/blob/main/docs/release/0.6.0.md)
-for the public-install qualification. Telescope 0.6.0 requires MoonBit 0.10.20,
-and its search and version-switcher islands work with the 0.10.20 js target. The downloader never substitutes a
+The owner-approved [release run](https://github.com/moonrockz/telescope/actions/runs/46546386630)
+published source `1f93f7bf7babef66f8b949fef1fef5ee76d12df3`
+([release PR 29](https://github.com/moonrockz/telescope/pull/29)). See the
+[0.7.0 release guide](https://github.com/moonrockz/telescope/blob/main/docs/release/0.7.0.md)
+for the public-install qualification. Telescope 0.7.0 requires MoonBit 1.0.0-rc1,
+and its search and version-switcher islands work with the 1.0.0-rc1 js target. The downloader never substitutes a
 binary from PATH or rebuilds Telescope. The library and CLI embed their CSS and
 browser islands; Bun installs only the locked browser test dependencies.
-This release adds independent index-card Preview/Source tabs, exact original
+Telescope 0.6.0 added independent index-card Preview/Source tabs, exact original
 syntax and filename selection while retaining mounted viewport state. Shared
 viewport controls, public theme hooks, branding inputs and the host raster
 adapter contract remain available. The library consumer supplies the

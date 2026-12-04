@@ -3,7 +3,7 @@ import {
   "Milky2018/svg" @backend,
   "mizchi/font",
   "mizchi/image",
-  "walkzzz/image/src/pure/codec" @gif_codec,
+  "walkzzz/image.codec/codec" @gif_codec,
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/string",
   "moonbitlang/core/debug",

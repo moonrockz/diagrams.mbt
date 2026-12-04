@@ -103,7 +103,7 @@ pub extend EventReader with EventSource::{next, skip_children, stop}
 
 ///|
 pub fn EventReader::iter(self : EventReader) -> Iter[TraversalEvent] {
-  Iter::new(() => self.next())
+  Iter(() => self.next())
 }
 
 ///|

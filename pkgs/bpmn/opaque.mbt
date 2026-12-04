@@ -112,7 +112,7 @@ fn namespace_context(
     let mut result = inherited
     for (prefix, uri) in element.bindings {
       if result.get(prefix) != Some(uri) {
-        result = result.add(prefix, uri)
+        result = result.insert(prefix, uri)
       }
     }
     result

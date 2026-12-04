@@ -1,13 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/process",
-  "moonbitlang/async@0.22.7/stdio",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
   "moonbitlang/core/env",
-  "moonbitlang/async@0.22.7/fs",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x@0.5.5/crypto",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -36,7 +35,7 @@ async fn main {
       stderr=@stdio.stderr,
     )
     if code != 0 {
-      @sys.exit(if code > 0 { code } else { 1 })
+      @env.exit(if code > 0 { code } else { 1 })
     }
   }
   let check = @env.args().contains("--check")
@@ -66,6 +65,6 @@ async fn main {
     stderr=@stdio.stderr,
   )
   if code != 0 {
-    @sys.exit(if code > 0 { code } else { 1 })
+    @env.exit(if code > 0 { code } else { 1 })
   }
 }

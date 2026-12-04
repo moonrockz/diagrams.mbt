@@ -1,13 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.5/crypto",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -72,7 +71,7 @@ async fn main {
   let root = "pkgs/diagrams-raster/fonts/"
   let provenance = @json.parse(@fs.read_file(root + "source.json").text())
   let profile = @json.parse(@fs.read_file(root + "default/profile.json").text())
-  guard text(field(profile, "subsetter")) == "mizchi/font@0.7.4 subset_font" else {
+  guard text(field(profile, "subsetter")) == "mizchi/font@0.8.1 subset_font" else {
     abort("Font subsetter pin differs from the qualified profile")
   }
   let directory = @fs.tmpdir(prefix="diagrams-font-subsets")
@@ -120,7 +119,7 @@ async fn main {
   main.write_string(literals.to_string())
   @fs.write_file(
     directory + "/moon.mod",
-    "name = \"qualification/font-subsets\"\nversion = \"0.0.0\"\nimport {\n  \"mizchi/font@0.7.4\",\n  \"mizchi/pixelmatch@0.6.2\",\n  \"mizchi/image@0.4.3\",\n  \"mizchi/zlib@0.4.10\",\n  \"moonbitlang/x@0.5.5\",\n  \"moonbitlang/async@0.22.7\",\n}\n",
+    "name = \"qualification/font-subsets\"\nversion = \"0.0.0\"\nimport {\n  \"mizchi/font@0.8.1\",\n  \"mizchi/pixelmatch@0.6.3\",\n  \"mizchi/image@0.5.0\",\n  \"mizchi/zlib@0.4.12\",\n  \"moonbitlang/x@0.5.10\",\n  \"moonbitlang/async@0.22.11\",\n}\n",
   )
   @fs.write_file(
     directory + "/moon.pkg",
@@ -134,7 +133,7 @@ async fn main {
   )
   if status != 0 {
     eprintln(stderr.text())
-    @sys.exit(if status > 0 { status } else { 1 })
+    @env.exit(if status > 0 { status } else { 1 })
   }
   let subsets : Map[String, Bytes] = Map([])
   for line in stdout.text().split("\n") {
@@ -149,7 +148,7 @@ async fn main {
   }
   let embedding = StringBuilder()
   embedding.write_string(
-    "///| Licensed default fonts, derived deterministically by mizchi/font@0.7.4.\n/// See fonts/default/profile.json and fonts/OFL.txt.\n",
+    "///| Licensed default fonts, derived deterministically by mizchi/font@0.8.1.\n/// See fonts/default/profile.json and fonts/OFL.txt.\n",
   )
   guard field(profile, "files") is Object(files) else {
     abort("Invalid font profile files")

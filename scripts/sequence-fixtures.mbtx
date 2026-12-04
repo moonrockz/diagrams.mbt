@@ -1,13 +1,13 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
-  "moonbitlang/async@0.22.7/stdio",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.5/sys",
   "moonbit-community/mermaid@0.2.0/diagrams/sequence" @reference,
   "moonbit-community/mermaid@0.2.0/config",
+  "moonbitlang/core/env",
 }
 ----
 
@@ -66,7 +66,7 @@ async fn main {
     stderr=@stdio.stderr,
   )
   if code != 0 {
-    @sys.exit(if code > 0 { code } else { 1 })
+    @env.exit(if code > 0 { code } else { 1 })
   }
 }
 

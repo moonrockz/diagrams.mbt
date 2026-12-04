@@ -1,14 +1,13 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
-  "moonbitlang/async@0.22.7/stdio",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/utf8",
-  "mizchi/zlib@0.4.10",
-  "moonbitlang/x@0.5.5/sys",
+  "mizchi/zlib@0.4.12",
 }
 ----
 
@@ -85,7 +84,7 @@ async fn main {
   let command = args.get(1).unwrap_or("check")
   if args.length() > 2 || (command != "check" && command != "generate") {
     eprintln("Usage: raster-assets.mbtx check | generate")
-    @sys.exit(1)
+    @env.exit(1)
   }
   try {
     let notice_header = notice_comment(
@@ -154,7 +153,7 @@ async fn main {
   } catch {
     error => {
       eprintln(error.to_string())
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

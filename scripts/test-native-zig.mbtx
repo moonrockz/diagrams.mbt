@@ -1,13 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
-  "moonbitlang/async@0.22.7/stdio",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x@0.5.5/sys",
 }
 ----
 
@@ -390,7 +389,7 @@ async fn main {
     Err(message) => {
       eprintln(message)
       eprintln("Usage: test-native-zig.mbtx [--diagnostics] [--jobs=N]")
-      @sys.exit(2)
+      @env.exit(2)
       return
     }
   }
@@ -403,7 +402,7 @@ async fn main {
       )
     }
     let arguments = [
-      "moonrockz/zig-cross@0.4.1", "exec", "host", "--", "moonx", "scripts/test.mbtx",
+      "moonrockz/zig-cross@0.5.0", "exec", "host", "--", "moonx", "scripts/test.mbtx",
       "native",
     ]
     if options.jobs is Some(jobs) {
@@ -428,11 +427,11 @@ async fn main {
     println("[zig-test] child status: " + code.to_string())
     // async/process uses negative signal numbers; map these to conventional Unix
     // shell statuses while preserving ordinary exit codes unchanged.
-    @sys.exit(if code >= 0 { code } else { 128 - code })
+    @env.exit(if code >= 0 { code } else { 128 - code })
   } catch {
     _ => {
       eprintln("Zig test invocation failed")
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -475,7 +474,7 @@ async test "monitor completion and failures preserve child exit status" {
     let fixture = directory + "/exit-" + status.to_string() + ".mbtx"
     @fs.write_file(
       fixture,
-      "import { \"moonbitlang/x@0.5.5/sys\" }\nfn main { @sys.exit(" +
+      "----\nimport { \"moonbitlang/core/env\" }\n----\nfn main { @env.exit(" +
       status.to_string() +
       ") }\n",
     )
@@ -510,7 +509,7 @@ async test "sample cap cannot terminate a still-running command" {
   defer @fs.rmdir(directory, recursive=true)
   let fixture = directory + "/wait.mbtx"
   @fs.write_file(
-    fixture, "----\nimport { \"moonbitlang/async@0.22.7\", \"moonbitlang/x@0.5.5/sys\" }\n----\nasync fn main { @async.sleep(60); @sys.exit(23) }\n",
+    fixture, "----\nimport { \"moonbitlang/async@0.22.11\", \"moonbitlang/core/env\" }\n----\nasync fn main { @async.sleep(60); @env.exit(23) }\n",
   )
   let mut observed = 0
   let result = run_monitored(

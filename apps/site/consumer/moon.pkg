@@ -7,13 +7,15 @@ import {
   "moonrockz/diagrams-mermaid" @native_mermaid,
   "moonrockz/diagrams-svg" @svg,
   "moonrockz/diagrams-plantuml" @plantuml,
-  "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/async/process",
-  "moonbitlang/x/sys",
 }
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
 
 supported_targets = "native"
 

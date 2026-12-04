@@ -9,7 +9,7 @@ async fn main {
   let args = @env.args()
   guard args.length() == 3 else {
     eprintln("Usage: oracle <fixtures-dir> <output-dir>")
-    @sys.exit(2)
+    @env.exit(2)
   }
   let fixtures = args[1]
   let output = args[2]
@@ -32,7 +32,7 @@ async fn main {
   } catch {
     error => {
       eprintln("oracle: \{error}")
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

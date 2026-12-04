@@ -86,7 +86,7 @@ async fn main {
   } catch {
     error => {
       eprintln(error.to_string())
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

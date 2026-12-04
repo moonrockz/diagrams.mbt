@@ -54,11 +54,11 @@ async fn main {
   build(@env.args()) catch {
     @model.Invalid(problems) => {
       eprintln(@host.diagnostics(problems, "human"))
-      @sys.exit(1)
+      @env.exit(1)
     }
     error => {
       eprintln("site: \{error}")
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

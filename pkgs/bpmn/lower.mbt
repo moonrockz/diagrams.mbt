@@ -114,13 +114,13 @@ fn lower_minimal(
     let mut context = parent
       .map(p => p.context)
       .unwrap_or_else(() => {
-        @namespaces.HashMap::new()
-        .add("xml", "http://www.w3.org/XML/1998/namespace")
-        .add("", "")
+        @namespaces.HashMap::empty()
+        .insert("xml", "http://www.w3.org/XML/1998/namespace")
+        .insert("", "")
       })
     for (prefix, uri) in node.bindings {
       if context.get(prefix) != Some(uri) {
-        context = context.add(prefix, uri)
+        context = context.insert(prefix, uri)
       }
     }
     let name = node.name.unwrap()
