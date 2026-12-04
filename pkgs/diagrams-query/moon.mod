@@ -1,9 +1,9 @@
 name = "moonrockz/diagrams-query"
 
-version = "0.4.0"
+version = "0.5.0"
 
 import {
-  "moonrockz/bpmn@0.4.0",
+  "moonrockz/bpmn@0.5.0",
 }
 
 description = "Portable structural tree queries with a Tree-sitter-style syntax and a BPMN adapter"

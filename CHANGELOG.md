@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-04
+
+Raster export, portable tree queries and a Python package. This release needs
+MoonBit 1.0.0-rc1.
+
 ### Added
 
+- `moonrockz/diagrams-raster`: portable PNG and JPEG conversion of generated SVG
+  and bounded animated GIF export, with explicit fonts, sizes, backgrounds and
+  limits. It needs no browser, external program or remote service.
+- Raster export, zoom, pan and fit controls in the offline players and the gallery.
+  `AnimatedRenderer` accepts `raster_fonts`.
 - Accessible Preview and Source tabs in gallery cards and the offline review
   gallery, with original syntax, source downloads and retained viewer state.
 - `moonrockz/diagrams-query`: a portable, bounded structural query language
@@ -11,9 +21,10 @@
   predicates, text and typed compilation, projections, batches and explicit
   limits. The opt-in `moonrockz/diagrams-query/bpmn` package adapts the BPMN
   document tree; `moonrockz/bpmn` keeps its core-only imports.
-- Python (`diagrams_mbt`, next 0.0.x release): `diagrams_mbt.query` and the
-  BPMN reading, inspection, visitor, walk, fold, reduction, event, cursor and
-  graph APIs of `diagrams_mbt.bpmn`, through the same MoonBit implementations.
+- The PyPI package `diagrams.mbt`, which renders Mermaid to SVG in a Python
+  process. Version 0.0.2 adds `diagrams_mbt.query` and the BPMN reading,
+  inspection, visitor, walk, fold, reduction, event, cursor and graph APIs of
+  `diagrams_mbt.bpmn`, through the same MoonBit implementations.
 
 ### Changed
 
@@ -24,15 +35,16 @@
   instead of JSON, releases the GIL during native work and while it waits for
   the runtime lock, and serializes all MoonBit runtime access. `render_svg`
   output and diagnostics are unchanged.
-- The libraries need MoonBit 1.0.0-rc1 (`1.0.0-rc1+3c0520448`) or later. The
-  source uses the `#derive(...)` attribute, the `exact_view` string API and the
-  `empty` and `insert` functions of the immutable hash map.
+- **Breaking:** the libraries need MoonBit 1.0.0-rc1 (`1.0.0-rc1+3c0520448`) or
+  later. The source uses the `#derive(...)` attribute, the `exact_view` string API
+  and the `empty` and `insert` functions of the immutable hash map.
 - `moonrockz/diagrams-raster` uses `walkzzz/image.codec` for GIF. Every version of
   its old dependency `walkzzz/image` is yanked, because its author renamed it. The
   PNG, JPEG and GIF bytes of the qualified raster fixtures are unchanged.
 - Mermaid flowchart and swimlane labels `.inf` and `-.inf` stay `Infinity` and
-  `-Infinity` on MoonBit 0.10.20 and later, whose core writes non-finite JSON numbers as
-  quoted strings.
+  `-Infinity` on MoonBit 0.10.20 and later, whose core writes non-finite JSON
+  numbers as quoted strings.
+- All nine public modules use the shared version `0.5.0`.
 
 ## 0.4.0 - 2026-10-28
 

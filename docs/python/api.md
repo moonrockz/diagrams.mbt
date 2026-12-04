@@ -40,7 +40,7 @@ Columns and offsets count UTF-16 code units.
 
 | Name | Value |
 | --- | --- |
-| `__version__` | The package version, for example `"0.0.1"` |
+| `__version__` | The package version, for example `"0.0.2"` |
 | `ABI_VERSION` | The version of the boundary between the extension and the MoonBit library. The extension refuses another version at import. |
 
 ## Modules
