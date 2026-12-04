@@ -96,7 +96,7 @@ async fn consumer(
   defer @fs.rmdir(dir, recursive=true)
   @fs.write_file(
     "\{dir}/moon.mod",
-    "name = \"qualification/\{name}\"\nversion = \"0.0.0\"\nimport { \"moonrockz/diagrams-query@0.4.0\", \"moonrockz/bpmn@0.4.0\" }\n",
+    "name = \"qualification/\{name}\"\nversion = \"0.0.0\"\nimport { \"moonrockz/diagrams-query@0.5.0\", \"moonrockz/bpmn@0.5.0\" }\n",
   )
   @fs.write_file(
     "\{dir}/moon.work",

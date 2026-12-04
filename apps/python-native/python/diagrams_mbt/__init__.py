@@ -20,7 +20,7 @@ from typing import Optional, Tuple
 
 from . import _boundary, _native
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
 
 __all__ = [
     "ABI_VERSION",
