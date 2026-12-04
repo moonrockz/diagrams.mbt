@@ -1,11 +1,10 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
-  "moonbitlang/async@0.22.7/stdio",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
   "moonbitlang/core/env",
-  "moonbitlang/x@0.5.5/sys",
 }
 ----
 
@@ -14,7 +13,7 @@ import {
 /// No source checkout, local build or PATH fallback is accepted.
 
 ///|
-let version : String = "0.6.0"
+let version : String = "0.7.0"
 
 ///|
 async fn output(command : String, args : Array[String]) -> String {
@@ -30,11 +29,11 @@ async fn install() -> String {
   let (platform, expected) = match (system, machine) {
     ("Darwin", "arm64") =>
       (
-        "macos-arm64", "834460add3631024267708d5527bae9fecb19c74561e1ef720b8a5bc7b567d5b",
+        "macos-arm64", "3b287b60ce922ab02026b35189fb546ce3fc6abef9da0e1e6a92f37e58814e13",
       )
     ("Linux", "x86_64") =>
       (
-        "linux-x64", "8d944df86dfeee5b89bc1836f98a0f3fbc0b2409ee61de64b46288238ea32b7a",
+        "linux-x64", "1d084acb9aa039838b761ce5d2d6d22a028deb4a52b1fbfb395ede82387a4a68",
       )
     _ => fail("Telescope \{version} is not qualified for \{system}/\{machine}")
   }
@@ -97,6 +96,6 @@ async fn main {
     }
   }
   if code != 0 {
-    @sys.exit(if code > 0 { code } else { 1 })
+    @env.exit(if code > 0 { code } else { 1 })
   }
 }

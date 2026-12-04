@@ -3,8 +3,8 @@ name = "moonrockz/diagrams-mermaid"
 version = "0.4.0"
 
 import {
-  "moonbitstack/moonyaml@0.1.1",
-  "moonbit-community/yaml@0.0.8",
+  "moonbitstack/moonyaml@0.2.1",
+  "moonbit-community/yaml@0.0.10",
   "moonrockz/diagrams@0.4.0",
   "moonrockz/diagrams-svg@0.4.0",
 }

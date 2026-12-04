@@ -4,8 +4,8 @@ version = "0.4.0"
 
 import {
   "moonrockz/diagrams-raster@0.4.0",
-  "moonbitlang/async@0.22.5",
-  "moonbitlang/x@0.5.5",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/x@0.5.10",
   "Milky2018/xml@0.6.1",
 }
 

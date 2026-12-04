@@ -6,7 +6,8 @@ local/offline use. They do not change the license of caller-supplied diagrams.
 
 Project: diagrams.mbt, https://github.com/moonrockz/diagrams.mbt
 The project and the declared Apache-2.0 components (Milky2018/svg, Milky2018/css,
-Milky2018/xml, mizchi/font, mizchi/image, mizchi/svg, mizchi/zlib, mizchi/brotli,
+Milky2018/xml, Milky2018/moon_swash, moonbit-community/unicode-bidi,
+mizchi/font, mizchi/image, mizchi/svg, mizchi/zlib, mizchi/brotli,
 mizchi/pixelmatch, moonbitlang/core, moonbitlang/async and moonbitlang/x) use the
 Apache License 2.0 reproduced below. Additional notices are reproduced from
 the exact pinned distributions and the JPEG adaptation's source notice.
@@ -225,8 +226,8 @@ Source: LICENSE
    limitations under the License.
 
 
-===== MoonBit core 0.10.20+65efd5b93 NOTICE =====
-Source: moonbitlang/core@0.10.20+65efd5b93/NOTICE
+===== MoonBit core 1.0.0-rc1+3c0520448 NOTICE =====
+Source: moonbitlang/core@1.0.0-rc1+3c0520448/NOTICE
 
 This product includes software developed at
 International Digital Economy Academy (https://www.idea.edu.cn/).
@@ -387,7 +388,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 
-===== Milky2018/svg 0.6.0 NOTICE =====
+===== Milky2018/svg 0.6.1 NOTICE =====
 Source: .mooncakes/Milky2018/svg/NOTICE
 
 Milky2018/svg
@@ -401,7 +402,7 @@ The CSS sources are not embedded in this module directory; this repository
 maintains them in the sibling modules/css workspace member.
 
 
-===== Milky2018/css 0.6.0 NOTICE =====
+===== Milky2018/css 0.6.1 NOTICE =====
 Source: .mooncakes/Milky2018/css/NOTICE
 
 Milky2018/css
@@ -432,8 +433,8 @@ with exact integer color conversion and a pinned integer DCT basis. The public
 wrapper validates image bounds and quality before invoking the encoder.
 
 
-===== walkzzz/image 0.5.0 MIT License =====
-Source: .mooncakes/walkzzz/image/LICENSE
+===== walkzzz/image.codec and walkzzz/image.core 0.1.95 MIT License =====
+Source: https://github.com/walkzzz/image.mbt/blob/main/LICENSE
 
 MIT License
 

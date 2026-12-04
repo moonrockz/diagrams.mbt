@@ -99,12 +99,12 @@ fn write_record(buffer : Buffer, value : Rec) -> Unit {
         let bytes = @utf8.encode(text)
         buffer.write_byte(b'\x04')
         buffer.write_int_le(bytes.length())
-        buffer.write_bytes(bytes)
+        buffer.write_bytesview(bytes)
       }
       Bin(bytes) => {
         buffer.write_byte(b'\x05')
         buffer.write_int_le(bytes.length())
-        buffer.write_bytes(bytes)
+        buffer.write_bytesview(bytes)
       }
       List(items) => {
         buffer.write_byte(b'\x06')

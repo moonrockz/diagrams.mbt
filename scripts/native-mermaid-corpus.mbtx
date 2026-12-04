@@ -1,13 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x@0.5.5/crypto",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -35,7 +34,7 @@ async fn emit(path : String, text : String, generate : Bool) -> Unit {
   let (code, out, err) = @process.collect_output("moonfmt", [temporary])
   if code != 0 {
     eprintln(err.text())
-    @sys.exit(1)
+    @env.exit(1)
   }
   if generate {
     @fs.write_file(path, out.text())
@@ -48,7 +47,7 @@ async fn emit(path : String, text : String, generate : Bool) -> Unit {
 async fn main {
   let args = @env.args()
   guard args.length() == 2 && ["generate", "check"].contains(args[1]) else {
-    @sys.exit(1)
+    @env.exit(1)
   }
   let generate = args[1] == "generate"
   for kind in ["zenuml", "architecture"] {

@@ -1,9 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/env",
-  "moonbitlang/x@0.5.5/sys",
 }
 ----
 
@@ -46,7 +45,7 @@ async fn main {
   let command = args.get(1).unwrap_or("check")
   if args.length() > 2 || (command != "check" && command != "generate") {
     eprintln("Usage: animation-assets.mbtx check | generate")
-    @sys.exit(1)
+    @env.exit(1)
   }
   try {
     let js = @fs.read_file("pkgs/diagrams-animated/assets/player.js").text()
@@ -65,13 +64,13 @@ async fn main {
       @fs.write_file(path, output)
     } else if !@fs.exists(path) || @fs.read_file(path).text() != output {
       eprintln("Stale player assets; run mise run animation-assets:generate")
-      @sys.exit(1)
+      @env.exit(1)
     }
     println("✅ Standalone player asset embedding matches source")
   } catch {
     error => {
       eprintln(error.to_string())
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

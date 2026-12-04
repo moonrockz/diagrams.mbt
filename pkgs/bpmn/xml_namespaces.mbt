@@ -14,11 +14,11 @@ priv struct XmlNames {
 fn XmlOutput::global_scope(
   self : XmlOutput,
 ) -> @namespaces.HashMap[String, String] {
-  let mut scope = @namespaces.HashMap::new()
-    .add("xml", "http://www.w3.org/XML/1998/namespace")
-    .add("", "")
+  let mut scope = @namespaces.HashMap::empty()
+    .insert("xml", "http://www.w3.org/XML/1998/namespace")
+    .insert("", "")
   for uri, prefix in self.uris {
-    scope = scope.add(prefix, uri)
+    scope = scope.insert(prefix, uri)
   }
   scope
 }
@@ -35,7 +35,7 @@ fn XmlOutput::names_for(
     node,
     parent_names
     .map(n => n.logical)
-    .unwrap_or_else(() => @namespaces.HashMap::new()),
+    .unwrap_or_else(() => @namespaces.HashMap::empty()),
   )
   let preserve = parent_names.map(n => n.preserve).unwrap_or(false) ||
     namespace_sensitive(node)
@@ -63,7 +63,7 @@ fn XmlOutput::names_for(
       declarations.remove(prefix)
     }
     if scope.get(prefix) != Some(uri) {
-      scope = scope.add(prefix, uri)
+      scope = scope.insert(prefix, uri)
     }
   }
   if root {
@@ -151,7 +151,7 @@ fn XmlOutput::names_for(
       (prefix != "" || !attribute) &&
       namespace_uri(scope, prefix) == Some(name.namespace_uri) {
       if prefix != "" {
-        fallbacks = fallbacks.add(name.namespace_uri, prefix)
+        fallbacks = fallbacks.insert(name.namespace_uri, prefix)
       }
       return prefix
     }
@@ -185,7 +185,7 @@ fn XmlOutput::names_for(
       prefix
     }
     bind(prefix, name.namespace_uri)
-    fallbacks = fallbacks.add(name.namespace_uri, prefix)
+    fallbacks = fallbacks.insert(name.namespace_uri, prefix)
     prefix
   }
   let element_prefix = choose(node.kind.name(), false, node.raw_name)

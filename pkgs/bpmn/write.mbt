@@ -348,7 +348,7 @@ fn XmlOutput::inspect(self : XmlOutput, document : Document) -> Unit {
       preserve: false,
       expected_type: Kind::Definitions.declared_type(),
       parent_payload: false,
-      scope: @namespaces.HashMap::new(),
+      scope: @namespaces.HashMap::empty(),
     },
   ]
   while !stack.is_empty() && !self.stopped {
@@ -683,9 +683,9 @@ fn XmlOutput::emit_document(
       self.line(0)
     }
   }
-  let base = @namespaces.HashMap::new()
-    .add("xml", "http://www.w3.org/XML/1998/namespace")
-    .add("", "")
+  let base = @namespaces.HashMap::empty()
+    .insert("xml", "http://www.w3.org/XML/1998/namespace")
+    .insert("", "")
   let stack = [
     EmitFrame::{
       node: document.root,

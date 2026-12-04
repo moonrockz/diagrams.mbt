@@ -2,7 +2,7 @@ pkgtype(kind: "executable")
 
 import {
   "mizchi/svg",
-  "walkzzz/image/src/pure/codec",
+  "walkzzz/image.codec/codec",
   "moonrockz/diagrams-tests/raster-spike" @spike,
   "mizchi/font",
   "mizchi/image",

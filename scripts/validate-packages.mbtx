@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
 }
 ----
 
@@ -148,7 +148,7 @@ async fn main {
     println("✅ All package configurations valid")
   } else {
     println("❌ Found \{errors} configuration error(s)")
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 
@@ -158,7 +158,7 @@ test "a library module that imports Rabbita fails and is named" {
     #|name = "moonrockz/diagrams"
     #|
     #|import {
-    #|  "moonbitlang/async@0.22.5",
+    #|  "moonbitlang/async@0.22.11",
     #|  "moonbit-community/rabbita@0.16.5",
     #|}
   assert_eq(ui_import_errors("pkgs/diagrams", manifest), [
@@ -179,7 +179,7 @@ test "the docs tool can import Rabbita" {
 test "other imports and a name without a version" {
   let manifest =
     #|import {
-    #|  "moonbitlang/async@0.22.5",
+    #|  "moonbitlang/async@0.22.11",
     #|  "moonbit-community/rabbita-extras@1.0.0",
     #|  "moonbit-community/rabbita",
     #|}

@@ -1,4 +1,4 @@
-///| Licensed default fonts, derived deterministically by mizchi/font@0.7.4.
+///| Licensed default fonts, derived deterministically by mizchi/font@0.8.1.
 /// See fonts/default/profile.json and fonts/OFL.txt.
 
 ///|

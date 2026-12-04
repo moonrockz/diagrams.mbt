@@ -1,9 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/env",
-  "moonbitlang/x@0.5.5/sys",
 }
 ----
 
@@ -84,7 +83,7 @@ async fn main {
   let command = if args.length() > 1 { args[1] } else { "check" }
   if command != "check" && command != "generate" {
     println("Usage: query-corpus.mbtx check | generate")
-    @sys.exit(2)
+    @env.exit(2)
   }
   let names = @fs.readdir(fixtures_dir).filter(n => n.has_suffix(".bpmn"))
   names.sort()
@@ -103,7 +102,7 @@ async fn main {
     println(
       "❌ Stale query corpus embedding; run mise run query-corpus:generate",
     )
-    @sys.exit(1)
+    @env.exit(1)
   } else {
     println("✅ The query corpus embedding is current")
   }

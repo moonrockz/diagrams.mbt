@@ -287,8 +287,8 @@ layout direction: one marked end points toward that end, two marked ends permit
 both directions, and no marked end requires undirected route selection.
 
 Node and edge labels retain Text, Markdown or Html kind. YAML shape data uses
-pinned portable `moonbit-community/yaml@0.0.8` events to check expanded alias weight
-and logical depth before `moonbitstack/moonyaml@0.1.1` resolves values. Both obey
+pinned portable `moonbit-community/yaml@0.0.10` events to check expanded alias weight
+and logical depth before `moonbitstack/moonyaml@0.2.1` resolves values. Both obey
 explicit budgets with Mermaid-compatible JSON-schema behavior. Raw syntax remains in the
 CST; typed values drive canonical printing. Nested metadata stays data.
 

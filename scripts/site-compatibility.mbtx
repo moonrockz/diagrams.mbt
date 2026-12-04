@@ -1,12 +1,11 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/test",
-  "moonbitlang/x@0.5.5/sys",
 }
 ----
 
@@ -152,11 +151,11 @@ async fn main {
   let pages = inventory(root)
   guard !pages.is_empty() else {
     eprintln("No built pages in " + root + "; run build:site first")
-    @sys.exit(1)
+    @env.exit(1)
   }
   if args.contains("--capture") {
     let (code, out) = @process.collect_stdout("git", ["rev-parse", "HEAD"])
-    guard code == 0 else { @sys.exit(1) }
+    guard code == 0 else { @env.exit(1) }
     let baseline : Json = {
       "schema_version": 1,
       "source_ref": out.text().trim().to_owned(),
@@ -174,7 +173,7 @@ async fn main {
       eprintln(problem)
     }
     if !problems.is_empty() {
-      @sys.exit(1)
+      @env.exit(1)
     }
     println("Retained \{expected.length()} legacy routes and their anchors")
   }

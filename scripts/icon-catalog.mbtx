@@ -1,13 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.5/crypto",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -92,7 +91,7 @@ async fn main {
   let args = @env.args()
   let generate = args.length() == 2 && args[1] == "generate"
   if args.length() != 2 || (!generate && args[1] != "check") {
-    @sys.exit(1)
+    @env.exit(1)
   }
   let dir = "pkgs/diagrams-svg/icons/"
   let catalog = @json.parse(@fs.read_file(dir + "catalog.json").text())
@@ -169,7 +168,7 @@ async fn main {
   let (code, formatted, errors) = @process.collect_output("moonfmt", [temporary])
   if code != 0 {
     eprintln(errors.text())
-    @sys.exit(1)
+    @env.exit(1)
   }
   let expected = formatted.text()
   if generate {
@@ -189,7 +188,7 @@ async fn main {
   let (code, formatted, errors) = @process.collect_output("moonfmt", [temporary])
   if code != 0 {
     eprintln(errors.text())
-    @sys.exit(1)
+    @env.exit(1)
   }
   let target = "pkgs/diagrams/icons/registry.generated.mbt"
   if generate {

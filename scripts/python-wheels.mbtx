@@ -1,12 +1,11 @@
 ----
 import {
-  "moonbitlang/async@0.22.7",
-  "moonbitlang/async@0.22.7/fs",
-  "moonbitlang/async@0.22.7/process",
-  "moonbitlang/async@0.22.7/stdio",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
   "moonbitlang/core/env",
-  "moonbitlang/x@0.5.5/crypto",
-  "moonbitlang/x@0.5.5/sys",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -319,7 +318,7 @@ fn plan_outputs(p : PyPlan) -> String {
 ///|
 fn[T] fail(message : String) -> T {
   eprintln("❌ \{message}")
-  @sys.exit(1)
+  @env.exit(1)
   panic()
 }
 
@@ -601,7 +600,7 @@ async fn main {
           ("--python", Some(exe)) => python = exe
           _ => {
             eprintln(usage)
-            @sys.exit(2)
+            @env.exit(2)
           }
         }
         i += 2
@@ -610,7 +609,7 @@ async fn main {
     }
     _ => {
       eprintln(usage)
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }
