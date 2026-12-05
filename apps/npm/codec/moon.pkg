@@ -1,12 +1,16 @@
 // The packages that the generated codec reaches. `mise run npm:generate` names a missing
 // package with the alias that the generated code uses.
 import {
+  "moonbitlang/core/double",
   "moonbitlang/core/json",
   "moonrockz/diagrams",
   "moonrockz/diagrams/architecture" @diagrams_architecture,
   "moonrockz/diagrams/flowchart" @diagrams_flowchart,
+  "moonrockz/diagrams/icons" @diagrams_icons,
   "moonrockz/diagrams/render" @diagrams_render,
+  "moonrockz/diagrams/sequence" @diagrams_sequence,
   "moonrockz/diagrams/state" @diagrams_state,
+  "moonrockz/diagrams/swimlane" @diagrams_swimlane,
   "moonrockz/diagrams-mermaid" @diagrams_mermaid,
   "moonrockz/diagrams-mermaid/architecture-ast" @diagrams_mermaid_architecture_ast,
   "moonrockz/diagrams-mermaid/architecture-cst" @diagrams_mermaid_architecture_cst,
@@ -26,6 +30,7 @@ import {
 
 import {
   "moonbitlang/core/bench",
+  "moonbitlang/core/double",
   "moonbitlang/core/json",
   "moonrockz/diagrams-npm/codec",
   "moonrockz/diagrams-mermaid" @mermaid,
@@ -33,6 +38,10 @@ import {
   "moonrockz/diagrams-mermaid/swimlane-ast" @diagrams_mermaid_swimlane_ast,
   "moonrockz/diagrams-svg" @diagrams_svg,
   "moonrockz/diagrams-tests/state-mermaid-acceptance" @corpus,
+  "moonrockz/diagrams-tests/corpus" @sequence_corpus,
+  "moonrockz/diagrams-tests/flowchart-mermaid-acceptance" @flowchart_corpus,
+  "moonrockz/diagrams-tests/swimlane-acceptance" @swimlane_corpus,
+  "moonrockz/diagrams-tests/architecture-acceptance" @architecture_corpus,
 } for "test"
 
 // The generator writes this file and its check compares it byte for byte, so the formatter

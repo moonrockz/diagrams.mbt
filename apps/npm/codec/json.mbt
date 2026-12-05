@@ -247,23 +247,40 @@ pub fn tuple(
 }
 
 ///|
-/// A JSON value is plain data. Only a number that is not finite is refused.
+/// The property of the object that stands for a number that is not finite in a JSON
+/// value. JSON text has no form for NaN and the infinities, but a JavaScript number has,
+/// so the transport marks them and the wrapper restores them (design DATA-1).
+let non_finite_key : String = "$nonFinite"
+
+///|
+/// A JSON value is plain data. An object with only the property `$nonFinite` is a number
+/// that is not finite.
 pub fn decode_json(value : Json, path : Path) -> Json raise DecodeError {
   match value {
     Number(n, ..) if n.is_nan() || n.is_inf() =>
       raise DecodeError(path~, expected="a finite number")
-    Array(items) => {
-      for i, item in items {
-        ignore(decode_json(item, Index(path, i)))
+    Array(items) =>
+      Json::array(items.mapi((i, item) => decode_json(item, Index(path, i))))
+    Object(properties) =>
+      if properties.length() == 1 &&
+        properties.get(non_finite_key) is Some(marker) {
+        match marker {
+          String("NaN") => Json::number(@double.not_a_number)
+          String("Infinity") => Json::number(@double.infinity)
+          String("-Infinity") => Json::number(@double.neg_infinity)
+          _ =>
+            raise DecodeError(
+              path=Field(path, non_finite_key),
+              expected="one of \"NaN\", \"Infinity\", \"-Infinity\"",
+            )
+        }
+      } else {
+        let decoded : Map[String, Json] = Map([])
+        for name, item in properties {
+          decoded[name] = decode_json(item, Field(path, name))
+        }
+        Json::object(decoded)
       }
-      value
-    }
-    Object(properties) => {
-      for name, item in properties {
-        ignore(decode_json(item, Field(path, name)))
-      }
-      value
-    }
     _ => value
   }
 }
@@ -294,8 +311,32 @@ pub fn encode_double(value : Double) -> Json {
 }
 
 ///|
+/// A JSON value, with each number that is not finite marked as `{"$nonFinite": ...}`.
 pub fn encode_json(value : Json) -> Json {
-  value
+  match value {
+    Number(n, ..) if n.is_nan() || n.is_inf() => {
+      let marker : Map[String, Json] = Map([])
+      marker[non_finite_key] = Json::string(
+        if n.is_nan() {
+          "NaN"
+        } else if n > 0.0 {
+          "Infinity"
+        } else {
+          "-Infinity"
+        },
+      )
+      Json::object(marker)
+    }
+    Array(items) => Json::array(items.map(encode_json))
+    Object(properties) => {
+      let encoded : Map[String, Json] = Map([])
+      for name, item in properties {
+        encoded[name] = encode_json(item)
+      }
+      Json::object(encoded)
+    }
+    _ => value
+  }
 }
 
 ///|

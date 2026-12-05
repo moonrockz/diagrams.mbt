@@ -33,6 +33,10 @@ export declare namespace Diagrams {
 
 /** The types of `moonrockz/diagrams-mermaid`. */
 export declare namespace DiagramsMermaid {
+  interface ArchitectureConversion {
+    readonly architecture?: Architecture.Architecture;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
   interface DiagramPrintResult {
     readonly output?: string;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
@@ -50,6 +54,10 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Zenuml"; readonly value: ZenumlCst.Node }
     | { readonly kind: "Architecture"; readonly value: ArchitectureCst.Node }
     | { readonly kind: "Unsupported"; readonly value: string };
+  interface FlowchartConversion {
+    readonly flowchart?: Flowchart.Flowchart;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
   type ParsedDiagram =
     | { readonly kind: "State"; readonly value: StateAst.Diagram }
     | { readonly kind: "Flowchart"; readonly value: FlowchartAst.Diagram }
@@ -57,8 +65,25 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Swimlane"; readonly value: SwimlaneAst.Diagram }
     | { readonly kind: "Zenuml"; readonly value: ZenumlAst.Diagram }
     | { readonly kind: "Architecture"; readonly value: ArchitectureAst.Diagram };
+  interface ReadResult {
+    readonly tree: Cst.Node;
+    readonly ast?: Ast.Diagram;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+  interface SequenceConversion {
+    readonly sequence: Sequence.Sequence;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
   interface StateConversion {
     readonly state?: State.StateDiagram;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+  interface SwimlaneConversion {
+    readonly swimlane?: Swimlane.Swimlane;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+  interface ZenumlConversion {
+    readonly sequence?: Sequence.Sequence;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
   }
 }
@@ -389,25 +414,165 @@ export declare namespace DiagramsSvg {
 
 /** The types of `moonrockz/diagrams/architecture`. */
 export declare namespace Architecture {
+  interface Alignment {
+    readonly axis: Axis;
+    readonly members: readonly string[];
+  }
+  interface Architecture {
+    readonly id: string;
+    readonly groups: readonly Group[];
+    readonly services: readonly Service[];
+    readonly junctions: readonly Junction[];
+    readonly connections: readonly Connection[];
+    readonly alignments: readonly Alignment[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+  }
   type Axis = "Row" | "Column";
+  interface Connection {
+    readonly id: string;
+    readonly source: Endpoint;
+    readonly target: Endpoint;
+    readonly label?: string;
+    readonly sourceHead: boolean;
+    readonly targetHead: boolean;
+  }
   interface Endpoint {
     readonly id: string;
     readonly side: Side;
     readonly group: boolean;
+  }
+  interface Group {
+    readonly id: string;
+    readonly label: string;
+    readonly parent?: string;
+    readonly icon?: Icons.Reference;
+  }
+  interface Junction {
+    readonly id: string;
+    readonly parent?: string;
+  }
+  interface Service {
+    readonly id: string;
+    readonly label: string;
+    readonly parent?: string;
+    readonly icon?: Icons.Reference;
+    readonly iconText?: string;
   }
   type Side = "Left" | "Right" | "Top" | "Bottom";
 }
 
 /** The types of `moonrockz/diagrams/flowchart`. */
 export declare namespace Flowchart {
+  interface Branch {
+    readonly id: string;
+    readonly label: string;
+    readonly members: readonly string[];
+    readonly condition?: string;
+    readonly origin?: SourceBinding;
+  }
+  interface Connection {
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+    readonly label: string;
+    readonly labelKind: LabelKind;
+    readonly style: LineStyle;
+    readonly sourceMarker: Marker;
+    readonly targetMarker: Marker;
+    readonly minLength: number;
+    readonly direction: FlowDirection;
+    readonly directionHint?: Direction;
+    readonly role: ConnectionRole;
+    readonly origin?: SourceBinding;
+  }
+  type ConnectionRole = "Flow" | "Branch" | "LoopBack" | "LoopExit" | "Parallel" | "NoteAttachment" | "Layout";
   type Direction = "TB" | "BT" | "LR" | "RL";
   type FlowDirection = "Forward" | "Backward" | "Both" | "Undirected" | "Invisible";
+  interface Flowchart {
+    readonly notes: readonly Note[];
+    readonly regions: readonly Region[];
+    readonly id: string;
+    readonly direction: Direction;
+    readonly lanes: readonly Lane[];
+    readonly groups: readonly Group[];
+    readonly nodes: readonly Node[];
+    readonly connections: readonly Connection[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+  }
+  interface Group {
+    readonly id: string;
+    readonly label: string;
+    readonly parent?: string;
+    readonly lane?: string;
+    readonly direction?: Direction;
+    readonly expanded: boolean;
+  }
+  type LabelKind = "Text" | "Markdown" | "Html";
+  interface Lane {
+    readonly id: string;
+    readonly label: string;
+    readonly direction?: Direction;
+    readonly expanded: boolean;
+  }
   type LineStyle = "Solid" | "Dotted" | "Thick" | "Invisible";
   type Marker = "None" | "Arrow" | "Circle" | "Cross";
+  interface Node {
+    readonly id: string;
+    readonly label: string;
+    readonly labelKind: LabelKind;
+    readonly shape: string;
+    readonly metadata: readonly readonly [string, string][];
+    readonly lane?: string;
+    readonly groups: readonly string[];
+    readonly properties?: RenderProperties;
+    readonly role: Role;
+    readonly regions: readonly string[];
+    readonly origin?: SourceBinding;
+  }
+  interface Note {
+    readonly id: string;
+    readonly text: string;
+    readonly targets: readonly string[];
+    readonly connectionTargets: readonly string[];
+    readonly placement: string;
+    readonly groups: readonly string[];
+    readonly lane?: string;
+    readonly origin?: SourceBinding;
+  }
+  interface Region {
+    readonly id: string;
+    readonly kind: RegionKind;
+    readonly parent?: string;
+    readonly entry?: string;
+    readonly exit?: string;
+    readonly members: readonly string[];
+    readonly branches: readonly Branch[];
+    readonly condition?: string;
+    readonly joinSpecification?: string;
+    readonly origin?: SourceBinding;
+  }
+  type RegionKind = "Conditional" | "Loop" | "Parallel" | "Split";
+  interface RenderProperties {
+    readonly link?: string;
+    readonly metadata: readonly readonly [string, string][];
+  }
+  type Role = "Generic" | "Action" | "Decision" | "Merge" | "Fork" | "Join" | "Start" | "ActivityFinal" | "FlowFinal" | "Connector";
   interface SourceBinding {
     readonly format: string;
     readonly path: string;
     readonly span?: Diagrams.Span;
+  }
+}
+
+/** The types of `moonrockz/diagrams/icons`. */
+export declare namespace Icons {
+  interface Reference {
+    readonly pack: string;
+    readonly key: string;
   }
 }
 
@@ -417,6 +582,96 @@ export declare namespace Render {
     readonly output?: string;
     readonly mediaType: string;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+}
+
+/** The types of `moonrockz/diagrams/sequence`. */
+export declare namespace Sequence {
+  type Autonumber =
+    | { readonly kind: "On"; readonly start?: number; readonly step?: number }
+    | { readonly kind: "Off" };
+  interface BoxGroup {
+    readonly id: string;
+    readonly label: string;
+    readonly colour?: string;
+  }
+  type Event =
+    | { readonly kind: "Message"; readonly value: Message }
+    | { readonly kind: "Note"; readonly value: Note }
+    | { readonly kind: "Activate"; readonly value: string }
+    | { readonly kind: "Deactivate"; readonly value: string }
+    | { readonly kind: "Create"; readonly value: string }
+    | { readonly kind: "Destroy"; readonly value: string }
+    | { readonly kind: "Frame"; readonly value: Frame }
+    | { readonly kind: "Autonumber"; readonly value: Autonumber };
+  interface Frame {
+    readonly kind: FrameKind;
+    readonly sections: readonly Section[];
+    readonly colour?: string;
+  }
+  type FrameKind = "Loop" | "Alt" | "Opt" | "Par" | "ParOver" | "Critical" | "Break" | "Rect" | "Try";
+  type Head =
+    | { readonly kind: "NoHead" }
+    | { readonly kind: "Arrow" }
+    | { readonly kind: "OpenArrow" }
+    | { readonly kind: "Cross" }
+    | { readonly kind: "Async" }
+    | { readonly kind: "HalfArrow"; readonly upper: boolean; readonly filled: boolean }
+    | { readonly kind: "Central"; readonly value: Head };
+  type LineStyle = "Solid" | "Dotted";
+  interface Link {
+    readonly scheme: LinkScheme;
+    readonly target: string;
+  }
+  type LinkScheme = "Smithy" | "OpenRpc";
+  interface Message {
+    readonly sender: string;
+    readonly receiver: string;
+    readonly line: LineStyle;
+    readonly senderHead: Head;
+    readonly receiverHead: Head;
+    readonly label: string;
+    readonly link?: Link;
+    readonly properties?: MessageProperties;
+    readonly number?: number;
+  }
+  interface MessageProperties {
+    readonly sublabel?: string;
+    readonly description?: string;
+  }
+  interface Note {
+    readonly placement: Placement;
+    readonly participants: readonly string[];
+    readonly text: string;
+  }
+  interface Participant {
+    readonly id: string;
+    readonly label: string;
+    readonly kind: ParticipantKind;
+    readonly group?: BoxGroup;
+    readonly link?: Link;
+    readonly icon?: Icons.Reference;
+    readonly properties?: ParticipantProperties;
+  }
+  type ParticipantKind = "Participant" | "Actor" | "Boundary" | "Control" | "Entity" | "Database" | "Collections" | "Queue" | "Service" | "Resource" | "Client";
+  interface ParticipantProperties {
+    readonly kind?: ParticipantKind;
+    readonly sublabel?: string;
+    readonly description?: string;
+  }
+  type Placement = "LeftOf" | "RightOf" | "Over";
+  interface Section {
+    readonly role: SectionRole;
+    readonly label?: string;
+    readonly events: readonly Event[];
+  }
+  type SectionRole = "Plain" | "Try" | "Catch" | "Finally";
+  interface Sequence {
+    readonly participants: readonly Participant[];
+    readonly events: readonly Event[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
   }
 }
 
@@ -493,6 +748,69 @@ export declare namespace State {
   }
 }
 
+/** The types of `moonrockz/diagrams/swimlane`. */
+export declare namespace Swimlane {
+  interface Connection {
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+    readonly label: string;
+    readonly labelKind: LabelKind;
+    readonly style: LineStyle;
+    readonly sourceMarker: Marker;
+    readonly targetMarker: Marker;
+    readonly minLength: number;
+    readonly direction: FlowDirection;
+  }
+  type Direction = "TB" | "BT" | "LR" | "RL";
+  type FlowDirection = "Forward" | "Backward" | "Both" | "Undirected" | "Invisible";
+  interface Group {
+    readonly id: string;
+    readonly label: string;
+    readonly parent?: string;
+    readonly lane?: string;
+    readonly direction?: Direction;
+    readonly expanded: boolean;
+  }
+  type LabelKind = "Text" | "Markdown" | "Html";
+  interface Lane {
+    readonly id: string;
+    readonly label: string;
+    readonly direction?: Direction;
+    readonly expanded: boolean;
+  }
+  type LineStyle = "Solid" | "Dotted" | "Thick" | "Invisible";
+  type Marker = "None" | "Arrow" | "Circle" | "Cross";
+  interface Node {
+    readonly id: string;
+    readonly label: string;
+    readonly labelKind: LabelKind;
+    readonly shape: string;
+    readonly metadata: readonly readonly [string, string][];
+    readonly lane?: string;
+    readonly groups: readonly string[];
+    readonly properties?: RenderProperties;
+  }
+  interface RenderProperties {
+    readonly link?: string;
+    readonly metadata: readonly readonly [string, string][];
+  }
+  interface Swimlane {
+    readonly id: string;
+    readonly direction: Direction;
+    readonly lanes: readonly Lane[];
+    readonly groups: readonly Group[];
+    readonly nodes: readonly Node[];
+    readonly connections: readonly Connection[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+  }
+}
+
+/** Calls `moonrockz/diagrams-mermaid.read`. */
+export declare function read(source: string): DiagramsMermaid.ReadResult;
+
 /** The options of `readDiagram`. */
 export interface ReadDiagramOptions {
   readonly limits?: Partial<Limits.SwimlaneLimits>;
@@ -503,6 +821,9 @@ export interface ReadDiagramOptions {
 
 /** Calls `moonrockz/diagrams-mermaid.read_diagram`. */
 export declare function readDiagram(source: string, options?: ReadDiagramOptions): DiagramsMermaid.DiagramReadResult;
+
+/** Calls `moonrockz/diagrams-mermaid.print`. */
+export declare function print(diagram: Ast.Diagram): string;
 
 /** The options of `printDiagram`. */
 export interface PrintDiagramOptions {
@@ -515,6 +836,35 @@ export interface PrintDiagramOptions {
 /** Calls `moonrockz/diagrams-mermaid.print_diagram`. */
 export declare function printDiagram(parsedDiagram: DiagramsMermaid.ParsedDiagram, options?: PrintDiagramOptions): DiagramsMermaid.DiagramPrintResult;
 
+/** Calls `moonrockz/diagrams-mermaid.to_sequence`. */
+export declare function toSequence(diagram: Ast.Diagram): DiagramsMermaid.SequenceConversion;
+
+/** The options of `toZenumlSequence`. */
+export interface ToZenumlSequenceOptions {
+  readonly limits?: Partial<Limits.ZenumlLimits>;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_zenuml_sequence`. */
+export declare function toZenumlSequence(diagram: ZenumlAst.Diagram, options?: ToZenumlSequenceOptions): DiagramsMermaid.ZenumlConversion;
+
+/** The options of `toFlowchart`. */
+export interface ToFlowchartOptions {
+  readonly limits?: Partial<Limits.SwimlaneLimits>;
+  readonly id?: string;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_flowchart`. */
+export declare function toFlowchart(diagram: FlowchartAst.Diagram, options?: ToFlowchartOptions): DiagramsMermaid.FlowchartConversion;
+
+/** The options of `toSwimlane`. */
+export interface ToSwimlaneOptions {
+  readonly limits?: Partial<Limits.SwimlaneLimits>;
+  readonly id?: string;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_swimlane`. */
+export declare function toSwimlane(diagram: SwimlaneAst.Diagram, options?: ToSwimlaneOptions): DiagramsMermaid.SwimlaneConversion;
+
 /** The options of `toState`. */
 export interface ToStateOptions {
   readonly limits?: Partial<Limits.StateLimits>;
@@ -524,6 +874,15 @@ export interface ToStateOptions {
 /** Calls `moonrockz/diagrams-mermaid.to_state`. */
 export declare function toState(diagram: StateAst.Diagram, options?: ToStateOptions): DiagramsMermaid.StateConversion;
 
+/** The options of `toArchitecture`. */
+export interface ToArchitectureOptions {
+  readonly limits?: Partial<Limits.ArchitectureLimits>;
+  readonly id?: string;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_architecture`. */
+export declare function toArchitecture(diagram: ArchitectureAst.Diagram, options?: ToArchitectureOptions): DiagramsMermaid.ArchitectureConversion;
+
 /** The options of `renderSvg`. */
 export interface RenderSvgOptions {
   readonly mode?: DiagramsSvg.Mode;
@@ -532,3 +891,48 @@ export interface RenderSvgOptions {
 
 /** Calls `moonrockz/diagrams-npm/facade.render_svg`. */
 export declare function renderSvg(source: string, options?: RenderSvgOptions): Render.Rendered;
+
+/** The value of `moonrockz/diagrams-mermaid.diagnostic_codes`. */
+export declare const diagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.conversion_diagnostic_codes`. */
+export declare const conversionDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.flowchart_diagnostic_codes`. */
+export declare const flowchartDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.flowchart_conversion_diagnostic_codes`. */
+export declare const flowchartConversionDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.swimlane_diagnostic_codes`. */
+export declare const swimlaneDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.swimlane_conversion_diagnostic_codes`. */
+export declare const swimlaneConversionDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.swimlane_print_diagnostic_codes`. */
+export declare const swimlanePrintDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.zenuml_diagnostic_codes`. */
+export declare const zenumlDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.zenuml_conversion_diagnostic_codes`. */
+export declare const zenumlConversionDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.zenuml_print_diagnostic_codes`. */
+export declare const zenumlPrintDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.state_diagnostic_codes`. */
+export declare const stateDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.state_conversion_diagnostic_codes`. */
+export declare const stateConversionDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.architecture_diagnostic_codes`. */
+export declare const architectureDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid.architecture_conversion_diagnostic_codes`. */
+export declare const architectureConversionDiagnosticCodes: readonly string[];
+
+/** The value of `moonrockz/diagrams-mermaid/limits.max_metadata_depth`. */
+export declare const maxMetadataDepth: number;

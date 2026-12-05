@@ -58,6 +58,16 @@ pub fn decode__diagrams__span(json : Json, path : Path) -> @diagrams.Span raise 
 }
 
 ///|
+pub fn encode__diagrams_mermaid__architecture_conversion(value : @diagrams_mermaid.ArchitectureConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.architecture is Some(v) {
+    props["architecture"] = encode__diagrams_architecture__architecture(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_mermaid__diagram_print_result(value : @diagrams_mermaid.DiagramPrintResult) -> Json {
   let props : Map[String, Json] = Map([])
   if value.output is Some(v) {
@@ -111,6 +121,16 @@ pub fn encode__diagrams_mermaid__diagram_tree(value : @diagrams_mermaid.DiagramT
       props["value"] = encode_string(f0)
     }
   }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid__flowchart_conversion(value : @diagrams_mermaid.FlowchartConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.flowchart is Some(v) {
+    props["flowchart"] = encode__diagrams_flowchart__flowchart(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
   Json::object(props)
 }
 
@@ -179,10 +199,49 @@ pub fn decode__diagrams_mermaid__parsed_diagram(json : Json, path : Path) -> @di
 }
 
 ///|
+pub fn encode__diagrams_mermaid__read_result(value : @diagrams_mermaid.ReadResult) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["tree"] = encode__diagrams_mermaid_cst__node(value.tree)
+  if value.ast is Some(v) {
+    props["ast"] = encode__diagrams_mermaid_ast__diagram(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid__sequence_conversion(value : @diagrams_mermaid.SequenceConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["sequence"] = encode__diagrams_sequence__sequence(value.sequence)
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_mermaid__state_conversion(value : @diagrams_mermaid.StateConversion) -> Json {
   let props : Map[String, Json] = Map([])
   if value.state is Some(v) {
     props["state"] = encode__diagrams_state__state_diagram(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid__swimlane_conversion(value : @diagrams_mermaid.SwimlaneConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.swimlane is Some(v) {
+    props["swimlane"] = encode__diagrams_swimlane__swimlane(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid__zenuml_conversion(value : @diagrams_mermaid.ZenumlConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.sequence is Some(v) {
+    props["sequence"] = encode__diagrams_sequence__sequence(v)
   }
   props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
   Json::object(props)
@@ -1235,7 +1294,7 @@ pub fn encode__diagrams_mermaid_swimlane_ast__node_decl(value : @diagrams_mermai
   if value.shape is Some(v) {
     props["shape"] = encode_string(v)
   }
-  props["metadata"] = encode_array(value.metadata.iter(), x0 => { let (t1_0, t1_1) = x0; Json::array([encode_string(t1_0), t1_1]) })
+  props["metadata"] = encode_array(value.metadata.iter(), x0 => { let (t1_0, t1_1) = x0; Json::array([encode_string(t1_0), encode_json(t1_1)]) })
   props["classes"] = encode_array(value.classes.iter(), x0 => encode_string(x0))
   props["spelling"] = encode_string(value.spelling)
   Json::object(props)
@@ -1587,6 +1646,35 @@ pub fn decode__diagrams_svg__variant(json : Json, path : Path) -> @diagrams_svg.
 }
 
 ///|
+pub fn encode__diagrams_architecture__alignment(value : @diagrams_architecture.Alignment) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["axis"] = encode__diagrams_architecture__axis(value.axis)
+  props["members"] = encode_array(value.members.iter(), x0 => encode_string(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_architecture__architecture(value : @diagrams_architecture.Architecture) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["groups"] = encode_array(value.groups.iter(), x0 => encode__diagrams_architecture__group(x0))
+  props["services"] = encode_array(value.services.iter(), x0 => encode__diagrams_architecture__service(x0))
+  props["junctions"] = encode_array(value.junctions.iter(), x0 => encode__diagrams_architecture__junction(x0))
+  props["connections"] = encode_array(value.connections.iter(), x0 => encode__diagrams_architecture__connection(x0))
+  props["alignments"] = encode_array(value.alignments.iter(), x0 => encode__diagrams_architecture__alignment(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_architecture__axis(value : @diagrams_architecture.Axis) -> Json {
   match value {
     Row => Json::string("Row")
@@ -1604,6 +1692,20 @@ pub fn decode__diagrams_architecture__axis(json : Json, path : Path) -> @diagram
 }
 
 ///|
+pub fn encode__diagrams_architecture__connection(value : @diagrams_architecture.Connection) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["source"] = encode__diagrams_architecture__endpoint(value.source)
+  props["target"] = encode__diagrams_architecture__endpoint(value.target)
+  if value.label is Some(v) {
+    props["label"] = encode_string(v)
+  }
+  props["sourceHead"] = encode_bool(value.source_head)
+  props["targetHead"] = encode_bool(value.target_head)
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_architecture__endpoint(value : @diagrams_architecture.Endpoint) -> Json {
   let props : Map[String, Json] = Map([])
   props["id"] = encode_string(value.id)
@@ -1616,6 +1718,47 @@ pub fn encode__diagrams_architecture__endpoint(value : @diagrams_architecture.En
 pub fn decode__diagrams_architecture__endpoint(json : Json, path : Path) -> @diagrams_architecture.Endpoint raise DecodeError {
   let props = object(json, path, ["id", "side", "group"])
   @diagrams_architecture.Endpoint::new(decode_string(required(props, "id", path), Field(path, "id")), decode__diagrams_architecture__side(required(props, "side", path), Field(path, "side")), group?=(match optional(props, "group") { None => None; Some(v) => Some(decode_bool(v, Field(path, "group"))) }))
+}
+
+///|
+pub fn encode__diagrams_architecture__group(value : @diagrams_architecture.Group) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  if value.parent is Some(v) {
+    props["parent"] = encode_string(v)
+  }
+  if value.icon is Some(v) {
+    props["icon"] = encode__diagrams_icons__reference(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_architecture__junction(value : @diagrams_architecture.Junction) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  if value.parent is Some(v) {
+    props["parent"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_architecture__service(value : @diagrams_architecture.Service) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  if value.parent is Some(v) {
+    props["parent"] = encode_string(v)
+  }
+  if value.icon is Some(v) {
+    props["icon"] = encode__diagrams_icons__reference(v)
+  }
+  if value.icon_text is Some(v) {
+    props["iconText"] = encode_string(v)
+  }
+  Json::object(props)
 }
 
 ///|
@@ -1636,6 +1779,57 @@ pub fn decode__diagrams_architecture__side(json : Json, path : Path) -> @diagram
     "Top" => Top
     "Bottom" => Bottom
     _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_flowchart__branch(value : @diagrams_flowchart.Branch) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  props["members"] = encode_array(value.members.iter(), x0 => encode_string(x0))
+  if value.condition is Some(v) {
+    props["condition"] = encode_string(v)
+  }
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__connection(value : @diagrams_flowchart.Connection) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["source"] = encode_string(value.source)
+  props["target"] = encode_string(value.target)
+  props["label"] = encode_string(value.label)
+  props["labelKind"] = encode__diagrams_flowchart__label_kind(value.label_kind)
+  props["style"] = encode__diagrams_flowchart__line_style(value.style)
+  props["sourceMarker"] = encode__diagrams_flowchart__marker(value.source_marker)
+  props["targetMarker"] = encode__diagrams_flowchart__marker(value.target_marker)
+  props["minLength"] = encode_int(value.min_length)
+  props["direction"] = encode__diagrams_flowchart__flow_direction(value.direction)
+  if value.direction_hint is Some(v) {
+    props["directionHint"] = encode__diagrams_flowchart__direction(v)
+  }
+  props["role"] = encode__diagrams_flowchart__connection_role(value.role)
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__connection_role(value : @diagrams_flowchart.ConnectionRole) -> Json {
+  match value {
+    Flow => Json::string("Flow")
+    Branch => Json::string("Branch")
+    LoopBack => Json::string("LoopBack")
+    LoopExit => Json::string("LoopExit")
+    Parallel => Json::string("Parallel")
+    NoteAttachment => Json::string("NoteAttachment")
+    Layout => Json::string("Layout")
   }
 }
 
@@ -1661,6 +1855,68 @@ pub fn encode__diagrams_flowchart__flow_direction(value : @diagrams_flowchart.Fl
 }
 
 ///|
+pub fn encode__diagrams_flowchart__flowchart(value : @diagrams_flowchart.Flowchart) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["notes"] = encode_array(value.notes.iter(), x0 => encode__diagrams_flowchart__note(x0))
+  props["regions"] = encode_array(value.regions.iter(), x0 => encode__diagrams_flowchart__region(x0))
+  props["id"] = encode_string(value.id)
+  props["direction"] = encode__diagrams_flowchart__direction(value.direction)
+  props["lanes"] = encode_array(value.lanes.iter(), x0 => encode__diagrams_flowchart__lane(x0))
+  props["groups"] = encode_array(value.groups.iter(), x0 => encode__diagrams_flowchart__group(x0))
+  props["nodes"] = encode_array(value.nodes.iter(), x0 => encode__diagrams_flowchart__node(x0))
+  props["connections"] = encode_array(value.connections.iter(), x0 => encode__diagrams_flowchart__connection(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__group(value : @diagrams_flowchart.Group) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  if value.parent is Some(v) {
+    props["parent"] = encode_string(v)
+  }
+  if value.lane is Some(v) {
+    props["lane"] = encode_string(v)
+  }
+  if value.direction is Some(v) {
+    props["direction"] = encode__diagrams_flowchart__direction(v)
+  }
+  props["expanded"] = encode_bool(value.expanded)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__label_kind(value : @diagrams_flowchart.LabelKind) -> Json {
+  match value {
+    Text => Json::string("Text")
+    Markdown => Json::string("Markdown")
+    Html => Json::string("Html")
+  }
+}
+
+///|
+pub fn encode__diagrams_flowchart__lane(value : @diagrams_flowchart.Lane) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  if value.direction is Some(v) {
+    props["direction"] = encode__diagrams_flowchart__direction(v)
+  }
+  props["expanded"] = encode_bool(value.expanded)
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_flowchart__line_style(value : @diagrams_flowchart.LineStyle) -> Json {
   match value {
     Solid => Json::string("Solid")
@@ -1681,6 +1937,111 @@ pub fn encode__diagrams_flowchart__marker(value : @diagrams_flowchart.Marker) ->
 }
 
 ///|
+pub fn encode__diagrams_flowchart__node(value : @diagrams_flowchart.Node) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  props["labelKind"] = encode__diagrams_flowchart__label_kind(value.label_kind)
+  props["shape"] = encode_string(value.shape)
+  props["metadata"] = encode_array(value.metadata.iter(), x0 => { let (t1_0, t1_1) = x0; Json::array([encode_string(t1_0), encode_string(t1_1)]) })
+  if value.lane is Some(v) {
+    props["lane"] = encode_string(v)
+  }
+  props["groups"] = encode_array(value.groups.iter(), x0 => encode_string(x0))
+  if value.properties is Some(v) {
+    props["properties"] = encode__diagrams_flowchart__render_properties(v)
+  }
+  props["role"] = encode__diagrams_flowchart__role(value.role)
+  props["regions"] = encode_array(value.regions.iter(), x0 => encode_string(x0))
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__note(value : @diagrams_flowchart.Note) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["text"] = encode_string(value.text)
+  props["targets"] = encode_array(value.targets.iter(), x0 => encode_string(x0))
+  props["connectionTargets"] = encode_array(value.connection_targets.iter(), x0 => encode_string(x0))
+  props["placement"] = encode_string(value.placement)
+  props["groups"] = encode_array(value.groups.iter(), x0 => encode_string(x0))
+  if value.lane is Some(v) {
+    props["lane"] = encode_string(v)
+  }
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__region(value : @diagrams_flowchart.Region) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["kind"] = encode__diagrams_flowchart__region_kind(value.kind)
+  if value.parent is Some(v) {
+    props["parent"] = encode_string(v)
+  }
+  if value.entry is Some(v) {
+    props["entry"] = encode_string(v)
+  }
+  if value.exit is Some(v) {
+    props["exit"] = encode_string(v)
+  }
+  props["members"] = encode_array(value.members.iter(), x0 => encode_string(x0))
+  props["branches"] = encode_array(value.branches.iter(), x0 => encode__diagrams_flowchart__branch(x0))
+  if value.condition is Some(v) {
+    props["condition"] = encode_string(v)
+  }
+  if value.join_specification is Some(v) {
+    props["joinSpecification"] = encode_string(v)
+  }
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__region_kind(value : @diagrams_flowchart.RegionKind) -> Json {
+  match value {
+    Conditional => Json::string("Conditional")
+    Loop => Json::string("Loop")
+    Parallel => Json::string("Parallel")
+    Split => Json::string("Split")
+  }
+}
+
+///|
+pub fn encode__diagrams_flowchart__render_properties(value : @diagrams_flowchart.RenderProperties) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.link is Some(v) {
+    props["link"] = encode_string(v)
+  }
+  props["metadata"] = encode_array(value.metadata.iter(), x0 => { let (t1_0, t1_1) = x0; Json::array([encode_string(t1_0), encode_string(t1_1)]) })
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_flowchart__role(value : @diagrams_flowchart.Role) -> Json {
+  match value {
+    Generic => Json::string("Generic")
+    Action => Json::string("Action")
+    Decision => Json::string("Decision")
+    Merge => Json::string("Merge")
+    Fork => Json::string("Fork")
+    Join => Json::string("Join")
+    Start => Json::string("Start")
+    ActivityFinal => Json::string("ActivityFinal")
+    FlowFinal => Json::string("FlowFinal")
+    Connector => Json::string("Connector")
+  }
+}
+
+///|
 pub fn encode__diagrams_flowchart__source_binding(value : @diagrams_flowchart.SourceBinding) -> Json {
   let props : Map[String, Json] = Map([])
   props["format"] = encode_string(value.format)
@@ -1692,6 +2053,14 @@ pub fn encode__diagrams_flowchart__source_binding(value : @diagrams_flowchart.So
 }
 
 ///|
+pub fn encode__diagrams_icons__reference(value : @diagrams_icons.Reference) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["pack"] = encode_string(value.pack)
+  props["key"] = encode_string(value.key)
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_render__rendered(value : @diagrams_render.Rendered) -> Json {
   let props : Map[String, Json] = Map([])
   if value.output is Some(v) {
@@ -1699,6 +2068,301 @@ pub fn encode__diagrams_render__rendered(value : @diagrams_render.Rendered) -> J
   }
   props["mediaType"] = encode_string(value.media_type)
   props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__autonumber(value : @diagrams_sequence.Autonumber) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    On(start=f0, step=f1) => {
+      props["kind"] = Json::string("On")
+      if f0 is Some(v) {
+        props["start"] = encode_double(v)
+      }
+      if f1 is Some(v) {
+        props["step"] = encode_double(v)
+      }
+    }
+    Off => {
+      props["kind"] = Json::string("Off")
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__box_group(value : @diagrams_sequence.BoxGroup) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  if value.colour is Some(v) {
+    props["colour"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__event(value : @diagrams_sequence.Event) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Message(f0) => {
+      props["kind"] = Json::string("Message")
+      props["value"] = encode__diagrams_sequence__message(f0)
+    }
+    Note(f0) => {
+      props["kind"] = Json::string("Note")
+      props["value"] = encode__diagrams_sequence__note(f0)
+    }
+    Activate(f0) => {
+      props["kind"] = Json::string("Activate")
+      props["value"] = encode_string(f0)
+    }
+    Deactivate(f0) => {
+      props["kind"] = Json::string("Deactivate")
+      props["value"] = encode_string(f0)
+    }
+    Create(f0) => {
+      props["kind"] = Json::string("Create")
+      props["value"] = encode_string(f0)
+    }
+    Destroy(f0) => {
+      props["kind"] = Json::string("Destroy")
+      props["value"] = encode_string(f0)
+    }
+    Frame(f0) => {
+      props["kind"] = Json::string("Frame")
+      props["value"] = encode__diagrams_sequence__frame(f0)
+    }
+    Autonumber(f0) => {
+      props["kind"] = Json::string("Autonumber")
+      props["value"] = encode__diagrams_sequence__autonumber(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__frame(value : @diagrams_sequence.Frame) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["kind"] = encode__diagrams_sequence__frame_kind(value.kind)
+  props["sections"] = encode_array(value.sections.iter(), x0 => encode__diagrams_sequence__section(x0))
+  if value.colour is Some(v) {
+    props["colour"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__frame_kind(value : @diagrams_sequence.FrameKind) -> Json {
+  match value {
+    Loop => Json::string("Loop")
+    Alt => Json::string("Alt")
+    Opt => Json::string("Opt")
+    Par => Json::string("Par")
+    ParOver => Json::string("ParOver")
+    Critical => Json::string("Critical")
+    Break => Json::string("Break")
+    Rect => Json::string("Rect")
+    Try => Json::string("Try")
+  }
+}
+
+///|
+pub fn encode__diagrams_sequence__head(value : @diagrams_sequence.Head) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    NoHead => {
+      props["kind"] = Json::string("NoHead")
+    }
+    Arrow => {
+      props["kind"] = Json::string("Arrow")
+    }
+    OpenArrow => {
+      props["kind"] = Json::string("OpenArrow")
+    }
+    Cross => {
+      props["kind"] = Json::string("Cross")
+    }
+    Async => {
+      props["kind"] = Json::string("Async")
+    }
+    HalfArrow(upper=f0, filled=f1) => {
+      props["kind"] = Json::string("HalfArrow")
+      props["upper"] = encode_bool(f0)
+      props["filled"] = encode_bool(f1)
+    }
+    Central(f0) => {
+      props["kind"] = Json::string("Central")
+      props["value"] = encode__diagrams_sequence__head(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__line_style(value : @diagrams_sequence.LineStyle) -> Json {
+  match value {
+    Solid => Json::string("Solid")
+    Dotted => Json::string("Dotted")
+  }
+}
+
+///|
+pub fn encode__diagrams_sequence__link(value : @diagrams_sequence.Link) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["scheme"] = encode__diagrams_sequence__link_scheme(value.scheme)
+  props["target"] = encode_string(value.target)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__link_scheme(value : @diagrams_sequence.LinkScheme) -> Json {
+  match value {
+    Smithy => Json::string("Smithy")
+    OpenRpc => Json::string("OpenRpc")
+  }
+}
+
+///|
+pub fn encode__diagrams_sequence__message(value : @diagrams_sequence.Message) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["sender"] = encode_string(value.sender)
+  props["receiver"] = encode_string(value.receiver)
+  props["line"] = encode__diagrams_sequence__line_style(value.line)
+  props["senderHead"] = encode__diagrams_sequence__head(value.sender_head)
+  props["receiverHead"] = encode__diagrams_sequence__head(value.receiver_head)
+  props["label"] = encode_string(value.label)
+  if value.link is Some(v) {
+    props["link"] = encode__diagrams_sequence__link(v)
+  }
+  if value.properties is Some(v) {
+    props["properties"] = encode__diagrams_sequence__message_properties(v)
+  }
+  if value.number is Some(v) {
+    props["number"] = encode_double(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__message_properties(value : @diagrams_sequence.MessageProperties) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.sublabel is Some(v) {
+    props["sublabel"] = encode_string(v)
+  }
+  if value.description is Some(v) {
+    props["description"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__note(value : @diagrams_sequence.Note) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["placement"] = encode__diagrams_sequence__placement(value.placement)
+  props["participants"] = encode_array(value.participants.iter(), x0 => encode_string(x0))
+  props["text"] = encode_string(value.text)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__participant(value : @diagrams_sequence.Participant) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  props["kind"] = encode__diagrams_sequence__participant_kind(value.kind)
+  if value.group is Some(v) {
+    props["group"] = encode__diagrams_sequence__box_group(v)
+  }
+  if value.link is Some(v) {
+    props["link"] = encode__diagrams_sequence__link(v)
+  }
+  if value.icon is Some(v) {
+    props["icon"] = encode__diagrams_icons__reference(v)
+  }
+  if value.properties is Some(v) {
+    props["properties"] = encode__diagrams_sequence__participant_properties(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__participant_kind(value : @diagrams_sequence.ParticipantKind) -> Json {
+  match value {
+    Participant => Json::string("Participant")
+    Actor => Json::string("Actor")
+    Boundary => Json::string("Boundary")
+    Control => Json::string("Control")
+    Entity => Json::string("Entity")
+    Database => Json::string("Database")
+    Collections => Json::string("Collections")
+    Queue => Json::string("Queue")
+    Service => Json::string("Service")
+    Resource => Json::string("Resource")
+    Client => Json::string("Client")
+  }
+}
+
+///|
+pub fn encode__diagrams_sequence__participant_properties(value : @diagrams_sequence.ParticipantProperties) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.kind is Some(v) {
+    props["kind"] = encode__diagrams_sequence__participant_kind(v)
+  }
+  if value.sublabel is Some(v) {
+    props["sublabel"] = encode_string(v)
+  }
+  if value.description is Some(v) {
+    props["description"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__placement(value : @diagrams_sequence.Placement) -> Json {
+  match value {
+    LeftOf => Json::string("LeftOf")
+    RightOf => Json::string("RightOf")
+    Over => Json::string("Over")
+  }
+}
+
+///|
+pub fn encode__diagrams_sequence__section(value : @diagrams_sequence.Section) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["role"] = encode__diagrams_sequence__section_role(value.role)
+  if value.label is Some(v) {
+    props["label"] = encode_string(v)
+  }
+  props["events"] = encode_array(value.events.iter(), x0 => encode__diagrams_sequence__event(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_sequence__section_role(value : @diagrams_sequence.SectionRole) -> Json {
+  match value {
+    Plain => Json::string("Plain")
+    Try => Json::string("Try")
+    Catch => Json::string("Catch")
+    Finally => Json::string("Finally")
+  }
+}
+
+///|
+pub fn encode__diagrams_sequence__sequence(value : @diagrams_sequence.Sequence) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["participants"] = encode_array(value.participants.iter(), x0 => encode__diagrams_sequence__participant(x0))
+  props["events"] = encode_array(value.events.iter(), x0 => encode__diagrams_sequence__event(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
   Json::object(props)
 }
 
@@ -1861,6 +2525,158 @@ pub fn encode__diagrams_state__transition(value : @diagrams_state.Transition) ->
 }
 
 ///|
+pub fn encode__diagrams_swimlane__connection(value : @diagrams_swimlane.Connection) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["source"] = encode_string(value.source)
+  props["target"] = encode_string(value.target)
+  props["label"] = encode_string(value.label)
+  props["labelKind"] = encode__diagrams_swimlane__label_kind(value.label_kind)
+  props["style"] = encode__diagrams_swimlane__line_style(value.style)
+  props["sourceMarker"] = encode__diagrams_swimlane__marker(value.source_marker)
+  props["targetMarker"] = encode__diagrams_swimlane__marker(value.target_marker)
+  props["minLength"] = encode_int(value.min_length)
+  props["direction"] = encode__diagrams_swimlane__flow_direction(value.direction)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_swimlane__direction(value : @diagrams_swimlane.Direction) -> Json {
+  match value {
+    TB => Json::string("TB")
+    BT => Json::string("BT")
+    LR => Json::string("LR")
+    RL => Json::string("RL")
+  }
+}
+
+///|
+pub fn encode__diagrams_swimlane__flow_direction(value : @diagrams_swimlane.FlowDirection) -> Json {
+  match value {
+    Forward => Json::string("Forward")
+    Backward => Json::string("Backward")
+    Both => Json::string("Both")
+    Undirected => Json::string("Undirected")
+    Invisible => Json::string("Invisible")
+  }
+}
+
+///|
+pub fn encode__diagrams_swimlane__group(value : @diagrams_swimlane.Group) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  if value.parent is Some(v) {
+    props["parent"] = encode_string(v)
+  }
+  if value.lane is Some(v) {
+    props["lane"] = encode_string(v)
+  }
+  if value.direction is Some(v) {
+    props["direction"] = encode__diagrams_swimlane__direction(v)
+  }
+  props["expanded"] = encode_bool(value.expanded)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_swimlane__label_kind(value : @diagrams_swimlane.LabelKind) -> Json {
+  match value {
+    Text => Json::string("Text")
+    Markdown => Json::string("Markdown")
+    Html => Json::string("Html")
+  }
+}
+
+///|
+pub fn encode__diagrams_swimlane__lane(value : @diagrams_swimlane.Lane) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  if value.direction is Some(v) {
+    props["direction"] = encode__diagrams_swimlane__direction(v)
+  }
+  props["expanded"] = encode_bool(value.expanded)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_swimlane__line_style(value : @diagrams_swimlane.LineStyle) -> Json {
+  match value {
+    Solid => Json::string("Solid")
+    Dotted => Json::string("Dotted")
+    Thick => Json::string("Thick")
+    Invisible => Json::string("Invisible")
+  }
+}
+
+///|
+pub fn encode__diagrams_swimlane__marker(value : @diagrams_swimlane.Marker) -> Json {
+  match value {
+    None => Json::string("None")
+    Arrow => Json::string("Arrow")
+    Circle => Json::string("Circle")
+    Cross => Json::string("Cross")
+  }
+}
+
+///|
+pub fn encode__diagrams_swimlane__node(value : @diagrams_swimlane.Node) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  props["labelKind"] = encode__diagrams_swimlane__label_kind(value.label_kind)
+  props["shape"] = encode_string(value.shape)
+  props["metadata"] = encode_array(value.metadata.iter(), x0 => { let (t1_0, t1_1) = x0; Json::array([encode_string(t1_0), encode_string(t1_1)]) })
+  if value.lane is Some(v) {
+    props["lane"] = encode_string(v)
+  }
+  props["groups"] = encode_array(value.groups.iter(), x0 => encode_string(x0))
+  if value.properties is Some(v) {
+    props["properties"] = encode__diagrams_swimlane__render_properties(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_swimlane__render_properties(value : @diagrams_swimlane.RenderProperties) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.link is Some(v) {
+    props["link"] = encode_string(v)
+  }
+  props["metadata"] = encode_array(value.metadata.iter(), x0 => { let (t1_0, t1_1) = x0; Json::array([encode_string(t1_0), encode_string(t1_1)]) })
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_swimlane__swimlane(value : @diagrams_swimlane.Swimlane) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["direction"] = encode__diagrams_swimlane__direction(value.direction)
+  props["lanes"] = encode_array(value.lanes.iter(), x0 => encode__diagrams_swimlane__lane(x0))
+  props["groups"] = encode_array(value.groups.iter(), x0 => encode__diagrams_swimlane__group(x0))
+  props["nodes"] = encode_array(value.nodes.iter(), x0 => encode__diagrams_swimlane__node(x0))
+  props["connections"] = encode_array(value.connections.iter(), x0 => encode__diagrams_swimlane__connection(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn mermaid__read(arg0 : String) -> String {
+  {
+    ok(encode__diagrams_mermaid__read_result(@diagrams_mermaid.read(arg0)))
+  }
+}
+
+///|
 pub fn mermaid__read_diagram(arg0 : String, opts : String) -> String {
   try {
     let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits"])
@@ -1869,6 +2685,16 @@ pub fn mermaid__read_diagram(arg0 : String, opts : String) -> String {
     let o_architecture_limits = (match optional(props, "architectureLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__architecture_limits(v, Field(Root("options"), "architectureLimits"))) })
     let o_state_limits = (match optional(props, "stateLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__state_limits(v, Field(Root("options"), "stateLimits"))) })
     ok(encode__diagrams_mermaid__diagram_read_result(@diagrams_mermaid.read_diagram(arg0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__print(arg0 : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_ast__diagram(parse(arg0, Root("diagram")), Root("diagram"))
+    ok(encode_string(@diagrams_mermaid.print(a0)))
   } catch {
     error => input_error(error)
   }
@@ -1890,6 +2716,54 @@ pub fn mermaid__print_diagram(arg0 : String, opts : String) -> String {
 }
 
 ///|
+pub fn mermaid__to_sequence(arg0 : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_ast__diagram(parse(arg0, Root("diagram")), Root("diagram"))
+    ok(encode__diagrams_mermaid__sequence_conversion(@diagrams_mermaid.to_sequence(a0)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__to_zenuml_sequence(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_zenuml_ast__diagram(parse(arg0, Root("diagram")), Root("diagram"))
+    let props = options(opts, Root("options"), ["limits"])
+    let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__zenuml_limits(v, Field(Root("options"), "limits"))) })
+    ok(encode__diagrams_mermaid__zenuml_conversion(@diagrams_mermaid.to_zenuml_sequence(a0, limits?=o_limits)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__to_flowchart(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_flowchart_ast__diagram(parse(arg0, Root("diagram")), Root("diagram"))
+    let props = options(opts, Root("options"), ["limits", "id"])
+    let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__swimlane_limits(v, Field(Root("options"), "limits"))) })
+    let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
+    ok(encode__diagrams_mermaid__flowchart_conversion(@diagrams_mermaid.to_flowchart(a0, limits?=o_limits, id?=o_id)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__to_swimlane(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_swimlane_ast__diagram(parse(arg0, Root("diagram")), Root("diagram"))
+    let props = options(opts, Root("options"), ["limits", "id"])
+    let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__swimlane_limits(v, Field(Root("options"), "limits"))) })
+    let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
+    ok(encode__diagrams_mermaid__swimlane_conversion(@diagrams_mermaid.to_swimlane(a0, limits?=o_limits, id?=o_id)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
 pub fn mermaid__to_state(arg0 : String, opts : String) -> String {
   try {
     let a0 = decode__diagrams_mermaid_state_ast__diagram(parse(arg0, Root("diagram")), Root("diagram"))
@@ -1897,6 +2771,19 @@ pub fn mermaid__to_state(arg0 : String, opts : String) -> String {
     let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__state_limits(v, Field(Root("options"), "limits"))) })
     let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
     ok(encode__diagrams_mermaid__state_conversion(@diagrams_mermaid.to_state(a0, limits?=o_limits, id?=o_id)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__to_architecture(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_architecture_ast__diagram(parse(arg0, Root("diagram")), Root("diagram"))
+    let props = options(opts, Root("options"), ["limits", "id"])
+    let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__architecture_limits(v, Field(Root("options"), "limits"))) })
+    let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
+    ok(encode__diagrams_mermaid__architecture_conversion(@diagrams_mermaid.to_architecture(a0, limits?=o_limits, id?=o_id)))
   } catch {
     error => input_error(error)
   }
@@ -1912,4 +2799,79 @@ pub fn mermaid__render_svg(arg0 : String, opts : String) -> String {
   } catch {
     error => input_error(error)
   }
+}
+
+///|
+pub fn mermaid__diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__conversion_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.conversion_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__flowchart_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.flowchart_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__flowchart_conversion_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.flowchart_conversion_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__swimlane_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.swimlane_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__swimlane_conversion_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.swimlane_conversion_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__swimlane_print_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.swimlane_print_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__zenuml_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.zenuml_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__zenuml_conversion_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.zenuml_conversion_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__zenuml_print_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.zenuml_print_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__state_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.state_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__state_conversion_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.state_conversion_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__architecture_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.architecture_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__architecture_conversion_diagnostic_codes() -> String {
+  ok(encode_array(@diagrams_mermaid.architecture_conversion_diagnostic_codes.iter(), x0 => encode_string(x0)))
+}
+
+///|
+pub fn mermaid__max_metadata_depth() -> String {
+  ok(encode_int(@diagrams_mermaid_limits.max_metadata_depth))
 }

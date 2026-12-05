@@ -20,8 +20,11 @@ import {
   "moonrockz/diagrams-svg",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/icons",
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
+  "moonrockz/diagrams/swimlane",
 }
 
 // Values
@@ -135,21 +138,63 @@ pub fn encode__diagrams__severity(@diagrams.Severity) -> @json.Json
 
 pub fn encode__diagrams__span(@diagrams.Span) -> @json.Json
 
+pub fn encode__diagrams_architecture__alignment(@architecture.Alignment) -> @json.Json
+
+pub fn encode__diagrams_architecture__architecture(@architecture.Architecture) -> @json.Json
+
 pub fn encode__diagrams_architecture__axis(@architecture.Axis) -> @json.Json
+
+pub fn encode__diagrams_architecture__connection(@architecture.Connection) -> @json.Json
 
 pub fn encode__diagrams_architecture__endpoint(@architecture.Endpoint) -> @json.Json
 
+pub fn encode__diagrams_architecture__group(@architecture.Group) -> @json.Json
+
+pub fn encode__diagrams_architecture__junction(@architecture.Junction) -> @json.Json
+
+pub fn encode__diagrams_architecture__service(@architecture.Service) -> @json.Json
+
 pub fn encode__diagrams_architecture__side(@architecture.Side) -> @json.Json
+
+pub fn encode__diagrams_flowchart__branch(@flowchart.Branch) -> @json.Json
+
+pub fn encode__diagrams_flowchart__connection(@flowchart.Connection) -> @json.Json
+
+pub fn encode__diagrams_flowchart__connection_role(@flowchart.ConnectionRole) -> @json.Json
 
 pub fn encode__diagrams_flowchart__direction(@flowchart.Direction) -> @json.Json
 
 pub fn encode__diagrams_flowchart__flow_direction(@flowchart.FlowDirection) -> @json.Json
 
+pub fn encode__diagrams_flowchart__flowchart(@flowchart.Flowchart) -> @json.Json
+
+pub fn encode__diagrams_flowchart__group(@flowchart.Group) -> @json.Json
+
+pub fn encode__diagrams_flowchart__label_kind(@flowchart.LabelKind) -> @json.Json
+
+pub fn encode__diagrams_flowchart__lane(@flowchart.Lane) -> @json.Json
+
 pub fn encode__diagrams_flowchart__line_style(@flowchart.LineStyle) -> @json.Json
 
 pub fn encode__diagrams_flowchart__marker(@flowchart.Marker) -> @json.Json
 
+pub fn encode__diagrams_flowchart__node(@flowchart.Node) -> @json.Json
+
+pub fn encode__diagrams_flowchart__note(@flowchart.Note) -> @json.Json
+
+pub fn encode__diagrams_flowchart__region(@flowchart.Region) -> @json.Json
+
+pub fn encode__diagrams_flowchart__region_kind(@flowchart.RegionKind) -> @json.Json
+
+pub fn encode__diagrams_flowchart__render_properties(@flowchart.RenderProperties) -> @json.Json
+
+pub fn encode__diagrams_flowchart__role(@flowchart.Role) -> @json.Json
+
 pub fn encode__diagrams_flowchart__source_binding(@flowchart.SourceBinding) -> @json.Json
+
+pub fn encode__diagrams_icons__reference(@icons.Reference) -> @json.Json
+
+pub fn encode__diagrams_mermaid__architecture_conversion(@diagrams-mermaid.ArchitectureConversion) -> @json.Json
 
 pub fn encode__diagrams_mermaid__diagram_print_result(@diagrams-mermaid.DiagramPrintResult) -> @json.Json
 
@@ -157,9 +202,19 @@ pub fn encode__diagrams_mermaid__diagram_read_result(@diagrams-mermaid.DiagramRe
 
 pub fn encode__diagrams_mermaid__diagram_tree(@diagrams-mermaid.DiagramTree) -> @json.Json
 
+pub fn encode__diagrams_mermaid__flowchart_conversion(@diagrams-mermaid.FlowchartConversion) -> @json.Json
+
 pub fn encode__diagrams_mermaid__parsed_diagram(@diagrams-mermaid.ParsedDiagram) -> @json.Json
 
+pub fn encode__diagrams_mermaid__read_result(@diagrams-mermaid.ReadResult) -> @json.Json
+
+pub fn encode__diagrams_mermaid__sequence_conversion(@diagrams-mermaid.SequenceConversion) -> @json.Json
+
 pub fn encode__diagrams_mermaid__state_conversion(@diagrams-mermaid.StateConversion) -> @json.Json
+
+pub fn encode__diagrams_mermaid__swimlane_conversion(@diagrams-mermaid.SwimlaneConversion) -> @json.Json
+
+pub fn encode__diagrams_mermaid__zenuml_conversion(@diagrams-mermaid.ZenumlConversion) -> @json.Json
 
 pub fn encode__diagrams_mermaid_architecture_ast__diagram(@architecture-ast.Diagram) -> @json.Json
 
@@ -257,6 +312,44 @@ pub fn encode__diagrams_mermaid_zenuml_cst__node(@zenuml-cst.Node) -> @json.Json
 
 pub fn encode__diagrams_render__rendered(@render.Rendered) -> @json.Json
 
+pub fn encode__diagrams_sequence__autonumber(@sequence.Autonumber) -> @json.Json
+
+pub fn encode__diagrams_sequence__box_group(@sequence.BoxGroup) -> @json.Json
+
+pub fn encode__diagrams_sequence__event(@sequence.Event) -> @json.Json
+
+pub fn encode__diagrams_sequence__frame(@sequence.Frame) -> @json.Json
+
+pub fn encode__diagrams_sequence__frame_kind(@sequence.FrameKind) -> @json.Json
+
+pub fn encode__diagrams_sequence__head(@sequence.Head) -> @json.Json
+
+pub fn encode__diagrams_sequence__line_style(@sequence.LineStyle) -> @json.Json
+
+pub fn encode__diagrams_sequence__link(@sequence.Link) -> @json.Json
+
+pub fn encode__diagrams_sequence__link_scheme(@sequence.LinkScheme) -> @json.Json
+
+pub fn encode__diagrams_sequence__message(@sequence.Message) -> @json.Json
+
+pub fn encode__diagrams_sequence__message_properties(@sequence.MessageProperties) -> @json.Json
+
+pub fn encode__diagrams_sequence__note(@sequence.Note) -> @json.Json
+
+pub fn encode__diagrams_sequence__participant(@sequence.Participant) -> @json.Json
+
+pub fn encode__diagrams_sequence__participant_kind(@sequence.ParticipantKind) -> @json.Json
+
+pub fn encode__diagrams_sequence__participant_properties(@sequence.ParticipantProperties) -> @json.Json
+
+pub fn encode__diagrams_sequence__placement(@sequence.Placement) -> @json.Json
+
+pub fn encode__diagrams_sequence__section(@sequence.Section) -> @json.Json
+
+pub fn encode__diagrams_sequence__section_role(@sequence.SectionRole) -> @json.Json
+
+pub fn encode__diagrams_sequence__sequence(@sequence.Sequence) -> @json.Json
+
 pub fn encode__diagrams_state__note(@state.Note) -> @json.Json
 
 pub fn encode__diagrams_state__region(@state.Region) -> @json.Json
@@ -270,6 +363,28 @@ pub fn encode__diagrams_state__state(@state.State) -> @json.Json
 pub fn encode__diagrams_state__state_diagram(@state.StateDiagram) -> @json.Json
 
 pub fn encode__diagrams_state__transition(@state.Transition) -> @json.Json
+
+pub fn encode__diagrams_swimlane__connection(@swimlane.Connection) -> @json.Json
+
+pub fn encode__diagrams_swimlane__direction(@swimlane.Direction) -> @json.Json
+
+pub fn encode__diagrams_swimlane__flow_direction(@swimlane.FlowDirection) -> @json.Json
+
+pub fn encode__diagrams_swimlane__group(@swimlane.Group) -> @json.Json
+
+pub fn encode__diagrams_swimlane__label_kind(@swimlane.LabelKind) -> @json.Json
+
+pub fn encode__diagrams_swimlane__lane(@swimlane.Lane) -> @json.Json
+
+pub fn encode__diagrams_swimlane__line_style(@swimlane.LineStyle) -> @json.Json
+
+pub fn encode__diagrams_swimlane__marker(@swimlane.Marker) -> @json.Json
+
+pub fn encode__diagrams_swimlane__node(@swimlane.Node) -> @json.Json
+
+pub fn encode__diagrams_swimlane__render_properties(@swimlane.RenderProperties) -> @json.Json
+
+pub fn encode__diagrams_swimlane__swimlane(@swimlane.Swimlane) -> @json.Json
 
 pub fn[T] encode_array(Iter[T], (T) -> @json.Json) -> @json.Json
 
@@ -289,13 +404,57 @@ pub fn input_error(DecodeError) -> String
 
 pub fn kind(@json.Json, Path, Array[String]) -> (String, Map[String, @json.Json]) raise DecodeError
 
+pub fn mermaid__architecture_conversion_diagnostic_codes() -> String
+
+pub fn mermaid__architecture_diagnostic_codes() -> String
+
+pub fn mermaid__conversion_diagnostic_codes() -> String
+
+pub fn mermaid__diagnostic_codes() -> String
+
+pub fn mermaid__flowchart_conversion_diagnostic_codes() -> String
+
+pub fn mermaid__flowchart_diagnostic_codes() -> String
+
+pub fn mermaid__max_metadata_depth() -> String
+
+pub fn mermaid__print(String) -> String
+
 pub fn mermaid__print_diagram(String, String) -> String
+
+pub fn mermaid__read(String) -> String
 
 pub fn mermaid__read_diagram(String, String) -> String
 
 pub fn mermaid__render_svg(String, String) -> String
 
+pub fn mermaid__state_conversion_diagnostic_codes() -> String
+
+pub fn mermaid__state_diagnostic_codes() -> String
+
+pub fn mermaid__swimlane_conversion_diagnostic_codes() -> String
+
+pub fn mermaid__swimlane_diagnostic_codes() -> String
+
+pub fn mermaid__swimlane_print_diagnostic_codes() -> String
+
+pub fn mermaid__to_architecture(String, String) -> String
+
+pub fn mermaid__to_flowchart(String, String) -> String
+
+pub fn mermaid__to_sequence(String) -> String
+
 pub fn mermaid__to_state(String, String) -> String
+
+pub fn mermaid__to_swimlane(String, String) -> String
+
+pub fn mermaid__to_zenuml_sequence(String, String) -> String
+
+pub fn mermaid__zenuml_conversion_diagnostic_codes() -> String
+
+pub fn mermaid__zenuml_diagnostic_codes() -> String
+
+pub fn mermaid__zenuml_print_diagnostic_codes() -> String
 
 pub fn object(@json.Json, Path, Array[String]) -> Map[String, @json.Json] raise DecodeError
 

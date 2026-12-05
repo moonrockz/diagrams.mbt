@@ -131,6 +131,8 @@ struct Interface {
   aliases : Map[String, String]
   types : Map[String, TypeDef]
   functions : Map[String, String]
+  /// The type text of each `pub let` value.
+  values : Map[String, String]
 }
 
 // ---------------------------------------------------------------------------
@@ -356,6 +358,7 @@ fn parse_interface(text : String) -> Interface raise Problem {
   let aliases : Map[String, String] = Map([])
   let types : Map[String, TypeDef] = Map([])
   let functions : Map[String, String] = Map([])
+  let values : Map[String, String] = Map([])
   let mut i = 0
   let mut in_imports = false
   while i < lines.length() {
@@ -401,8 +404,11 @@ fn parse_interface(text : String) -> Interface raise Problem {
       functions[after[:open].to_owned()] = after[open:].to_owned()
       continue
     }
+    if line.has_prefix("pub let ") && line.find(" : ") is Some(colon) {
+      values[line[8:colon].to_owned()] = line[colon + 3:].to_owned()
+      continue
+    }
     if line.has_prefix("pub impl") ||
-      line.has_prefix("pub let ") ||
       line.has_prefix("pub const ") ||
       line.has_prefix("impl") {
       continue
@@ -544,7 +550,7 @@ fn parse_interface(text : String) -> Interface raise Problem {
     }
     resolved[name] = { ..def, pkg: path, shape, }
   }
-  { path, aliases, types: resolved, functions, }
+  { path, aliases, types: resolved, functions, values, }
 }
 
 ///|
@@ -719,6 +725,8 @@ struct FunctionRef {
 struct Entry {
   name : String
   functions : Array[FunctionRef]
+  /// `pub let` values, which the package exports as frozen constants.
+  values : Array[FunctionRef]
   /// Packages whose public types must all have a mapping or a listed exclusion.
   complete : Array[String]
   /// `package.Type` to the reason that the binding does not map it.
@@ -749,6 +757,18 @@ fn parse_manifest(text : String) -> Array[Entry] raise Problem {
         }
         { pkg, name: fname, }
       }),
+      values: match e.get("values") {
+        Some(Array(items)) =>
+          items.map(f => {
+            guard f is Object(o) &&
+              o.get("package") is Some(String(pkg)) &&
+              o.get("name") is Some(String(vname)) else {
+              problem("a value of the entry \{name} has no package or name")
+            }
+            { pkg, name: vname, }
+          })
+        _ => []
+      },
       complete: match e.get("complete") {
         Some(Array(items)) =>
           items.map(item => {
@@ -804,6 +824,8 @@ struct Op {
   pkg : String
   name : String
   sig : Sig
+  /// A `pub let` value: no parameters, and the package exports a constant.
+  value : Bool
 }
 
 ///|
@@ -976,7 +998,30 @@ fn analyse(
         }
       }
       visit(sig.result, false, owner)
-      ops.push({ entry: entry.name, pkg: f.pkg, name: f.name, sig, })
+      ops.push({
+        entry: entry.name,
+        pkg: f.pkg,
+        name: f.name,
+        sig,
+        value: false,
+      })
+    }
+    for v in entry.values {
+      let iface = lookup(v.pkg)
+      check_package(v.pkg, "the value \{v.name}")
+      guard iface.values.get(v.name) is Some(text) else {
+        errors.push("\{v.pkg} has no public value \{v.name}")
+        continue
+      }
+      let result = parse_type(text, iface.path, iface.aliases)
+      visit(result, false, "the value \{v.pkg}.\{v.name}")
+      ops.push({
+        entry: entry.name,
+        pkg: v.pkg,
+        name: v.name,
+        sig: { params: [], result, },
+        value: true,
+      })
     }
     for pkg in entry.complete {
       for name, def in lookup(pkg).types {
@@ -1127,7 +1172,7 @@ fn enc_expr(ty : Ty, value : String, depth : Int32) -> String {
       "{ let (\{names.join(", ")}) = \{value}; Json::array([\{items.mapi((i, t) => enc_expr(t, names[i], depth + 1)).join(", ")}]) }"
     }
     Named(pkg, name) => "\{codec_name("encode", pkg, name)}(\{value})"
-    JsonValue => value
+    JsonValue => "encode_json(\{value})"
     Other(_) => abort("internal: an unsupported type")
   }
 }
@@ -1437,16 +1482,32 @@ fn labelled(op : Op) -> Array[Param] {
 
 ///|
 fn emit_op(out : StringBuilder, op : Op) -> Unit {
+  if op.value {
+    let value = "@\{alias_of(op.pkg)}.\{op.name}"
+    out.write_string(
+      "\n///|\npub fn \{op_name(op)}() -> String {\n  ok(\{enc_expr(op.sig.result, value, 0)})\n}\n",
+    )
+    return
+  }
   let positional = op.sig.params.filter(p => p.label is None)
   let named = labelled(op)
   let params = positional.mapi((i, _) => "arg\{i} : String")
   if !named.is_empty() {
     params.push("opts : String")
   }
+  let infallible = named.is_empty() &&
+    positional.all(p => p.ty is Prim("String"))
   out.write_string(
-    "\n///|\npub fn \{op_name(op)}(\{params.join(", ")}) -> String {\n  try {\n",
+    "\n///|\npub fn \{op_name(op)}(\{params.join(", ")}) -> String {\n" +
+    (if infallible { "  {\n" } else { "  try {\n" }),
   )
   let args = []
+  if infallible {
+    // No parameter can be incorrect, so the operation cannot fail.
+    let call = "@\{alias_of(op.pkg)}.\{op.name}(\{positional.mapi((i, _) => "arg\{i}").join(", ")})"
+    out.write_string("    ok(\{enc_expr(op.sig.result, call, 0)})\n  }\n}\n")
+    return
+  }
   for i, p in positional {
     let name = param_name(p.ty)
     match p.ty {
@@ -1691,6 +1752,12 @@ fn declarations_source(model : Model, entry : String) -> String {
     if op.entry != entry {
       continue
     }
+    if op.value {
+      out.write_string(
+        "\n/** The value of `\{op.pkg}.\{op.name}`. */\nexport declare const \{camel(op.name)}: \{ts_type(op.sig.result, "", model, false)};\n",
+      )
+      continue
+    }
     let named = labelled(op)
     let params = op.sig.params
       .filter(p => p.label is None)
@@ -1731,6 +1798,12 @@ fn wrapper_source(model : Model, entry : String) -> String {
   out.write_string("export { DiagramsInputError } from \"./runtime.js\";\n")
   for op in model.ops {
     if op.entry != entry {
+      continue
+    }
+    if op.value {
+      out.write_string(
+        "\nexport const \{camel(op.name)} = Object.freeze(call(core.\{camel(op.name)}()));\n",
+      )
       continue
     }
     let positional = op.sig.params.filter(p => p.label is None)
@@ -2063,6 +2136,7 @@ let sample_entries : Array[Entry] = [
   {
     name: "demo",
     functions: [{ pkg: "moonrockz/demo/ast", name: "print", }],
+    values: [{ pkg: "moonrockz/demo/ast", name: "codes", }],
     complete: [],
     exclude: {},
   },
@@ -2279,6 +2353,7 @@ test "a public type of a complete package without a mapping fails" {
     {
       name: "demo",
       functions: [{ pkg: "moonrockz/demo/ast", name: "print", }],
+      values: [],
       complete: ["moonrockz/demo/ast"],
       exclude: {},
     },
@@ -2405,5 +2480,32 @@ test "a stale generated file names the type of the first difference" {
   assert_eq(
     stale(dts.replace(old="readonly span: Diagrams.Span;", new=""), dts, model),
     Some(" at the mapping of Ast.Statement"),
+  )
+}
+
+///|
+test "a value is a frozen constant" {
+  let model = analyse(sample_entries, sample_lookup, [
+    "moonrockz/demo/ast", "moonrockz/diagrams",
+  ])
+  assert_true(
+    codec_source(model).contains(
+      "pub fn demo__codes() -> String {\n  ok(encode_array(@demo_ast.codes.iter(), x0 => encode_string(x0)))\n}",
+    ),
+  )
+  assert_true(
+    declarations_source(model, "demo").contains(
+      "export declare const codes: readonly string[];",
+    ),
+  )
+  assert_true(
+    wrapper_source(model, "demo").contains(
+      "export const codes = Object.freeze(call(core.codes()));",
+    ),
+  )
+  assert_true(
+    exports_source(model, "demo").contains(
+      "#export_name(\"codes\")\npub fn codes() -> String {\n  @codec.demo__codes()\n}",
+    ),
   )
 }
