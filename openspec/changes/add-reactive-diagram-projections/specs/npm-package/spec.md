@@ -26,15 +26,16 @@ the host and SHALL NOT be serialized into domain data.
 
 ### Requirement: Observation and projection entry parity
 
-Both Mermaid entry points SHALL expose equal observation, decision protocol and
-projection operations for the Mermaid facade families. Equal data and equivalent
+The JavaScript entry point `@moonrockz/diagrams/mermaid` and the WebAssembly
+build of the same facade SHALL expose equal observation, decision protocol and
+projection operations for every Mermaid facade family. Equal data and equivalent
 pure consumer policies SHALL give equal event order, controls, identities, views,
-SVG and failures. Types SHALL remain equivalent between entry points. Existing
+SVG and failures. Types SHALL remain equivalent between the builds. Existing
 operations and runtime requirements SHALL remain unchanged.
 
 #### Scenario: Flowchart failure and recovery
 
-- **WHEN** both entry points walk the same flowchart, apply failure and recovery inputs, and project with equal themes and policies
+- **WHEN** both builds walk the same flowchart, apply failure and recovery inputs, and project with equal themes and policies
 - **THEN** their observation streams, final views, SVG and diagnostics are deeply equal
 
 ### Requirement: Host callback adapter control
@@ -48,7 +49,7 @@ operations SHALL remain usable without callbacks.
 #### Scenario: Prune before delivery
 
 - **WHEN** a JavaScript callback skips a group
-- **THEN** neither entry point delivers that group's descendant observations and both deliver its leave
+- **THEN** neither build delivers that group's descendant observations and both deliver its leave
 
 #### Scenario: Callback exception
 
@@ -71,11 +72,12 @@ Closed or mismatched sessions SHALL reject subsequent operations consistently.
 ### Requirement: Fresh consumer qualification of reactive APIs
 
 The packed package SHALL qualify observation, custom decisions, themed projection
-and action handling through both entry points in Node.js and a browser. A strict
+and action handling through its installed entry point in Node.js and a browser.
+Repository tests SHALL run the same operations against the WebAssembly build. A strict
 TypeScript consumer SHALL exercise custom state and event types. Tests SHALL cover
 stop, pruning, exceptions, replay without effects and repeated session disposal.
 
 #### Scenario: Independent installed consumer
 
-- **WHEN** the package is installed in an empty project on each supported entry-point runtime
-- **THEN** the rendering and action examples pass with equal shared-domain results and no access to repository internals
+- **WHEN** the package is installed in an empty project on each supported runtime
+- **THEN** the rendering and action examples pass with no access to repository internals

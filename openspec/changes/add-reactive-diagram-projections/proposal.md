@@ -51,7 +51,10 @@ Do not add a UI framework, browser DOM runtime, automatic dependency tracking,
 incremental scene diff engine, durable event store, distributed scheduler, or
 exactly-once external effect guarantee. Do not interpret BPMN tokens, guards,
 statechart history or source action text. Do not add Python bindings, new file
-formats, package version changes or publication. Those require separate changes.
+formats or publication outside the Release workflow. On 2026-12-05 the owner
+approved releasing this change in its landing pull request as diagrams 0.7.0 and
+npm `@moonrockz/diagrams` 0.2.0; the merge to `main` publishes through
+`release.yml`.
 
 ## Tracking
 
