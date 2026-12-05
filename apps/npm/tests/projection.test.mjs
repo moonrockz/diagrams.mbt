@@ -88,6 +88,8 @@ test("every Mermaid family walks, projects and renders its baseline unchanged", 
     const body = view.visuals.find(v => v.key === `${target}/body`);
     assert.equal(body.appearance.status, "Failed", family);
     assert.notDeepEqual(body.composedDark, body.baselineDark, family);
+    const repainted = api.renderProjection(text, { overrides: [{ ordinal: target, status: "Failed" }] });
+    assert.notEqual(repainted.output, api.renderSvg(text).output, family);
     const plain = api.projectView(text);
     assert.deepEqual(plain.visuals.map(v => v.composedDark), plain.visuals.map(v => v.baselineDark), family);
   }
