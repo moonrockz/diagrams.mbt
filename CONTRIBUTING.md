@@ -264,8 +264,9 @@ cannot be uploaded again, so do not merge a version change before the
 The npm package `@moonrockz/diagrams` has its own version: `version` in
 `apps/npm/package/package.json`, which starts at 0.1.0. Ask the owner before you
 change it or remove `"private": true`; the merge of that pull request is the
-publication approval. Run `mise run npm:generate` after the change, because the
-root entry point holds the version. When the change merges to `main`, the same
+publication approval. The version change touches only `package.json`: the build
+writes the root entry point `index.js`, which holds the version, from `package.json`
+and `moon.mod`, so it is not tracked. When the change merges to `main`, the same
 Release workflow builds the package, runs `test:npm` and `test:npm-consumer`
 (`npm-package.yml`), and publishes the verified tarball with provenance from the
 job `npm` in the environment `npm`. It publishes nothing for a private package, for

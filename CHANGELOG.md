@@ -17,6 +17,9 @@
 
 - The Release workflow publishes the npm package with npm trusted publishing and
   no longer reads the organization secret `NPM_TOKEN`.
+- The npm build writes the root entry point `index.js` of `@moonrockz/diagrams` from
+  `package.json` and `moon.mod`, so a version change of the npm package touches only
+  `package.json`.
 
 ## 0.6.0 - 2026-12-05
 
