@@ -27,6 +27,10 @@ types are included.
 | `@moonrockz/diagrams` | `version`, the package version; `libraryVersion`, the version of diagrams.mbt that it is compiled from; and `DiagramsInputError` |
 | `@moonrockz/diagrams/mermaid` | The Mermaid operations, their types and the diagnostic code lists |
 
+The package `@moonrockz/diagrams-wasm` has the same functions and types, compiled to
+WebAssembly, for Node.js 24 or later and current browsers. See
+[JavaScript with WebAssembly](webassembly.md).
+
 ## Render a diagram
 
 <!-- example: render.ts -->

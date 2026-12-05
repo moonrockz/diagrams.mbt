@@ -12,6 +12,15 @@
   0.6.0.
 - npm release 0.1.1 of `@moonrockz/diagrams` has the same contents as 0.1.0. It is
   the first release published with npm trusted publishing.
+- The npm package `@moonrockz/diagrams-wasm` (`apps/npm/package-wasm`): the same
+  library compiled to WebAssembly with garbage collection. The entry point
+  `@moonrockz/diagrams-wasm/mermaid` has the functions, types and results of
+  `@moonrockz/diagrams/mermaid`, and the package has the same version. It needs
+  Node.js 24 or later, or a browser with WebAssembly garbage collection, the JS String
+  Builtins and the imported string constants; on another runtime the import fails with
+  an error that names the missing feature. It is smaller (0.9 MB packed against 1.2 MB)
+  and faster. The Release workflow publishes both packages. See
+  [JavaScript with WebAssembly](docs/npm/webassembly.md).
 
 ### Changed
 

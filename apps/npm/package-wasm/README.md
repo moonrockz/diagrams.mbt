@@ -16,11 +16,18 @@ it has no dependencies.
 npm install @moonrockz/diagrams-wasm
 ```
 
-The package is ES modules only and needs Node.js 24 or later, or a browser with
-WebAssembly garbage collection and the JS String Builtins of WebAssembly, such as
-current Chromium and Firefox. On an older runtime the import fails with an error that
-names the missing feature; use `@moonrockz/diagrams` there. TypeScript types are
-included.
+The package is ES modules only. TypeScript types are included. It needs a runtime with
+WebAssembly garbage collection, the JS String Builtins and the imported string
+constants of WebAssembly: Node.js 24 or later, or a current browser. Chromium 156 and
+Firefox 157 are tested; Safari is not. On another runtime the import fails with an error
+that names the missing feature, for example on Node.js 22:
+
+```text
+@moonrockz/diagrams-wasm/mermaid needs the imported string constants of WebAssembly,
+which this runtime does not have. Use @moonrockz/diagrams/mermaid on this runtime.
+```
+
+Use `@moonrockz/diagrams` on such a runtime.
 
 ## Render a diagram
 
@@ -39,9 +46,21 @@ if (result.output !== undefined) {
 }
 ```
 
-The entry point `@moonrockz/diagrams-wasm/mermaid` has the functions of
-`@moonrockz/diagrams/mermaid`; its README documents them. Use one of the two packages in
-a program: each has its own `DiagramsInputError` class.
+## Imports
+
+| Import | Contents |
+| --- | --- |
+| `@moonrockz/diagrams-wasm` | `version`, the package version; `libraryVersion`, the version of diagrams.mbt that it is compiled from; and `DiagramsInputError` |
+| `@moonrockz/diagrams-wasm/mermaid` | The Mermaid operations, their types and the diagnostic code lists |
+
+The functions, the options and the values are those of
+[`@moonrockz/diagrams`](https://www.npmjs.com/package/@moonrockz/diagrams), whose README
+documents them, and of the
+[JavaScript docs](https://github.com/moonrockz/diagrams.mbt/blob/main/docs/npm/webassembly.md).
+The import compiles the embedded module, so each function is synchronous.
+
+Use one of the two packages in a program: each has its own `DiagramsInputError` class,
+so an error of one package is not an `instanceof` the class of the other.
 
 ## License
 
