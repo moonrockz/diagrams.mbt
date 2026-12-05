@@ -1,7 +1,7 @@
 import {
-  "moonrockz/diagrams-mermaid/flowchart-syntax" @budget,
+  "moonrockz/diagrams-mermaid/internal/flowchart-syntax" @budget,
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/flowchart-ast" @ast,
-  "moonrockz/diagrams-mermaid/swimlane-printer" @shared,
+  "moonrockz/diagrams-mermaid/internal/swimlane-printer" @shared,
   "moonrockz/diagrams-mermaid/swimlane-syntax" @syntax,
 }

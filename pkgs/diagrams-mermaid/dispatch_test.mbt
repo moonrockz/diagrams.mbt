@@ -68,3 +68,14 @@ test "dispatch resumes trivia scanning after consecutive directives" {
   assert_eq(result.diagnostics.length(), 0)
   assert_true(result.ast is Some(@mermaid.ParsedDiagram::Swimlane(_)))
 }
+
+///|
+test "the facade gives the print inventories of the internal printers" {
+  assert_eq(@mermaid.swimlane_print_diagnostic_codes, [
+    "swimlane/print-limit", "swimlane/invalid-ast",
+  ])
+  assert_eq(@mermaid.zenuml_print_diagnostic_codes, [
+    "zenuml/invalid-ast", "zenuml/depth-limit", "zenuml/nesting", "zenuml/output-limit",
+    "zenuml/work-limit",
+  ])
+}

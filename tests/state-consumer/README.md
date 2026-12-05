@@ -6,9 +6,10 @@ and native with compiler warnings denied. Temporary workspaces are removed after
 each case.
 
 The model case constructs hierarchy and descriptions using only
-`moonrockz/diagrams`. The Mermaid and PlantUML cases import their dedicated state
-reader packages, print canonical source and convert to state values without
-importing a rendering package. The player case constructs state values directly,
+`moonrockz/diagrams`. The Mermaid case imports only the `moonrockz/diagrams-mermaid`
+facade; it reads, prints canonical source and converts to state values. The Mermaid
+parser, printer and converter packages are internal. The PlantUML case imports its
+dedicated state reader packages and no rendering package. The player case constructs state values directly,
 inspects themed curved SVG geometry and emits a supplied repeated/concurrent
 scenario with an isolated node visit through the shared offline renderer.
 

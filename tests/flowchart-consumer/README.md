@@ -9,9 +9,10 @@ The model consumer imports only `moonrockz/diagrams/flowchart`. Its workspace
 contains only the consumer and core diagram module. The script rejects parser,
 renderer, animation, async-host or UI dependencies in the core module manifest.
 
-The reader consumer imports the dedicated Mermaid flowchart syntax, printer and
-converter plus PlantUML activity/envelope packages. It checks canonical source
-round trips and both PlantUML dialects without root rendering imports. The
+The reader consumer imports the `moonrockz/diagrams-mermaid` facade plus the
+PlantUML activity/envelope packages. The Mermaid parser, printer and converter
+packages are internal, so the consumer reads, prints and converts through the
+facade. It checks canonical source round trips and both PlantUML dialects. The
 reader module manifests retain their existing SVG dependency for their root
 convenience APIs; no UI or upstream renderer runtime is needed.
 

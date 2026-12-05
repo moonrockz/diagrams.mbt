@@ -8,7 +8,7 @@ import {
 }
 
 import {
-  "moonrockz/diagrams-mermaid/zenuml-printer" @printer,
+  "moonrockz/diagrams-mermaid/internal/zenuml-printer" @printer,
   "moonbitlang/core/json",
   "moonbitlang/core/test",
 } for "wbtest"

@@ -50,9 +50,10 @@ async fn consumer(
     }
     imports.write_string("\"moonrockz/" + module_path + "@" + release + "\"")
   }
-  // Reader modules already depend on SVG for their root rendering entry points.
-  // Override that transitive module locally without importing a renderer package
-  // into either dedicated-reader consumer.
+  // Reader modules depend on SVG for their root rendering entry points, so the
+  // local workspace needs that module too. The Mermaid consumer reads through the
+  // facade, which imports the renderer. The PlantUML consumer imports only its
+  // dedicated reader packages.
   if !published && (name == "reader" || name == "plantuml") {
     members.write_string(
       ", \"" +
@@ -125,7 +126,7 @@ async fn main {
   consumer(
     "reader",
     ["diagrams", "diagrams-mermaid"],
-    "\"moonrockz/diagrams-mermaid/state-syntax\" @syntax, \"moonrockz/diagrams-mermaid/state-printer\" @printer, \"moonrockz/diagrams-mermaid/state\" @conversion",
+    "\"moonrockz/diagrams-mermaid\" @mermaid",
     published,
   )
   consumer(

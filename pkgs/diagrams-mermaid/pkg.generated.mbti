@@ -60,6 +60,8 @@ pub let swimlane_conversion_diagnostic_codes : ReadOnlyArray[String]
 
 pub let swimlane_diagnostic_codes : ReadOnlyArray[String]
 
+pub let swimlane_print_diagnostic_codes : ReadOnlyArray[String]
+
 pub fn to_architecture(@architecture-ast.Diagram, limits? : @architecture-syntax.Limits, id? : String) -> @architecture.Conversion
 
 pub fn to_flowchart(@flowchart-ast.Diagram, limits? : @swimlane-syntax.Limits, id? : String) -> @flowchart.Conversion
@@ -75,6 +77,8 @@ pub fn to_zenuml_sequence(@zenuml-ast.Diagram, limits? : @zenuml-syntax.Limits) 
 pub let zenuml_conversion_diagnostic_codes : ReadOnlyArray[String]
 
 pub let zenuml_diagnostic_codes : ReadOnlyArray[String]
+
+pub let zenuml_print_diagnostic_codes : ReadOnlyArray[String]
 
 // Errors
 

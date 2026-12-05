@@ -9,7 +9,6 @@ import {
   "moonrockz/diagrams/flowchart" @model,
   "moonrockz/diagrams-mermaid/swimlane-syntax" @shared,
   "moonrockz/diagrams-mermaid/flowchart-ast" @ast,
-  "moonrockz/diagrams-mermaid/flowchart-syntax" @syntax,
-  "moonrockz/diagrams-mermaid/flowchart-printer" @printer,
-  "moonrockz/diagrams-mermaid/flowchart" @conversion,
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid" @mermaid,
 } for "test"

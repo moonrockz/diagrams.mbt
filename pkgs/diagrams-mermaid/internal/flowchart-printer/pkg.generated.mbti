@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonrockz/diagrams-mermaid/flowchart-printer"
+package "moonrockz/diagrams-mermaid/internal/flowchart-printer"
 
 import {
   "moonrockz/diagrams",

@@ -26,8 +26,9 @@ Unsupported statements remain in the lossless syntax tree and get diagnostics.
 `zenuml` header. The sequence-specific `read`, `print` and `to_sequence` APIs keep
 their existing contracts. Use `to_zenuml_sequence` to convert a ZenUML AST, or
 `render_svg` for the source-to-SVG path. The separate `zenuml-syntax`,
-`zenuml-ast`, `zenuml-cst`, `zenuml-printer` and `zenuml` packages provide direct
-reader, typed syntax, reproduction, printing and conversion APIs.
+`zenuml-ast`, `zenuml-cst` and `zenuml` packages provide direct reader, typed
+syntax, reproduction and conversion APIs. The printer is internal; print with
+`print_diagram`.
 
 The AST keeps typed statements and explicit scope boundaries. `Call` keeps its
 sender, receiver, operation text, assignment, creation flag and body flag.
@@ -55,7 +56,7 @@ independently of its semantic kind. Render-property overrides preserve the icon.
 Only used symbols enter an SVG, and repeated symbols share local definitions.
 Custom ID prefixes isolate inline copies. Provider colours have a white backing
 plate in both themes. Asset source digests, normalized digests, licences and
-attributions accompany the catalog under `pkgs/diagrams-svg/icons`.
+attributions accompany the catalog under `pkgs/diagrams-svg/internal/icons`.
 
 Unknown annotators keep their identity. They produce
 `zenuml/unknown-annotator` and `svg/unknown-icon` warnings, show a generic symbol
@@ -113,5 +114,5 @@ step through calls and download the canonical static SVG. The
 [exception scenario](/assets/examples/zenuml-exceptions-light.html) selects the
 try section, one catch and finally explicitly; the other catch remains visible.
 The gallery includes the complete symbol contact sheet. See the
-[asset notices](https://github.com/moonrockz/diagrams.mbt/blob/main/pkgs/diagrams-svg/icons/NOTICE.md)
+[asset notices](https://github.com/moonrockz/diagrams.mbt/blob/main/pkgs/diagrams-svg/internal/icons/NOTICE.md)
 for source digests, attribution and provider terms.

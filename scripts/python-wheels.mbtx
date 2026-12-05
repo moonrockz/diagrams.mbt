@@ -140,10 +140,12 @@ let license_files : Array[(String, String)] = [
   ("THIRD-PARTY-NOTICES.md", "apps/python-native/python/THIRD-PARTY-NOTICES.md"),
   ("third_party/mimalloc/LICENSE", "{mimalloc}/LICENSE"),
   ("third_party/whatwg/NOTICE-WHATWG", "pkgs/diagrams-mermaid/NOTICE-WHATWG"),
-  ("third_party/icons/NOTICE.md", "pkgs/diagrams-svg/icons/NOTICE.md"),
-  ("third_party/icons/LICENSE-ZENUML", "pkgs/diagrams-svg/icons/LICENSE-ZENUML"),
+  ("third_party/icons/NOTICE.md", "pkgs/diagrams-svg/internal/icons/NOTICE.md"),
   (
-    "third_party/icons/LICENSE-CC-BY-SA-4.0", "pkgs/diagrams-svg/icons/LICENSE-CC-BY-SA-4.0",
+    "third_party/icons/LICENSE-ZENUML", "pkgs/diagrams-svg/internal/icons/LICENSE-ZENUML",
+  ),
+  (
+    "third_party/icons/LICENSE-CC-BY-SA-4.0", "pkgs/diagrams-svg/internal/icons/LICENSE-CC-BY-SA-4.0",
   ),
 ]
 

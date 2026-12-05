@@ -9,6 +9,6 @@ import {
   "moonrockz/diagrams/swimlane" @model,
   "moonrockz/diagrams-mermaid" @mermaid,
   "moonrockz/diagrams-mermaid/swimlane-syntax" @syntax,
-  "moonrockz/diagrams-mermaid/swimlane-printer" @printer,
-  "moonrockz/diagrams-mermaid/swimlane" @conversion,
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/swimlane-ast" @ast,
 } for "test"

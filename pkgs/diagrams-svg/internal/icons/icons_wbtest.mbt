@@ -53,3 +53,8 @@ test "share alike asset retains its explicit author and licence on export" {
   )
   assert_true(vector.contains("Normalization preserves geometry"))
 }
+
+///|
+test "the public registry lists the keys of the catalog" {
+  assert_eq(@icon_ref.registry_keys(), registry_keys())
+}

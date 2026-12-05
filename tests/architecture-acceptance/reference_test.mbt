@@ -99,7 +99,7 @@ test "complete architecture frozen oracle agrees with typed conversion" {
     let name = string(field(fixture, "name"))
     let source = string(field(fixture, "source"))
     let expected = field(fixture, "normalized")
-    let parsed = @syntax.read(source)
+    let parsed = read_source_text(source)
     assert_eq(parsed.tree.text(), source)
     if !parsed.diagnostics.is_empty() {
       if field(expected, "accepted") == Json(false) {
@@ -115,7 +115,7 @@ test "complete architecture frozen oracle agrees with typed conversion" {
         .join("; "),
       )
     }
-    let converted = @conversion.to_architecture(parsed.ast.unwrap())
+    let converted = @mermaid.to_architecture(parsed.ast.unwrap())
     if field(expected, "accepted") == Json(false) {
       assert_eq(converted.architecture, None)
       continue
@@ -140,11 +140,11 @@ test "complete architecture frozen oracle agrees with typed conversion" {
         expected.stringify(),
       )
     }
-    let canonical = @printer.print(parsed.ast.unwrap()).output.unwrap()
-    let again = @syntax.read(canonical)
+    let canonical = print_tree(parsed.ast.unwrap()).output.unwrap()
+    let again = read_source_text(canonical)
     assert_eq(again.diagnostics.length(), 0)
     assert_eq(again.ast, parsed.ast)
-    assert_eq(@printer.print(again.ast.unwrap()).output, Some(canonical))
+    assert_eq(print_tree(again.ast.unwrap()).output, Some(canonical))
   }
 }
 
@@ -156,7 +156,7 @@ test "all accepted architecture fixtures lay out with readable themes" {
     }
     let name = string(field(fixture, "name"))
     let source = string(field(fixture, "source"))
-    let model = @conversion.to_architecture(@syntax.read(source).ast.unwrap()).architecture.unwrap()
+    let model = @mermaid.to_architecture(read_source_text(source).ast.unwrap()).architecture.unwrap()
     let result = @layout.layout(model)
     guard result.geometry is Some(g) else {
       fail(
@@ -196,8 +196,8 @@ test "canonical architecture corpus is deterministic on all four targets" {
     values.push(
       Json([
         string(field(fixture, "name")),
-        @printer.print(
-          @syntax.read(string(field(fixture, "source"))).ast.unwrap(),
+        print_tree(
+          read_source_text(string(field(fixture, "source"))).ast.unwrap(),
         ).output.unwrap(),
       ]),
     )

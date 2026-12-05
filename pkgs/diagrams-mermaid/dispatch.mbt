@@ -310,6 +310,10 @@ pub let swimlane_diagnostic_codes : ReadOnlyArray[String] = @swimlane_syntax.dia
 pub let swimlane_conversion_diagnostic_codes : ReadOnlyArray[String] = @swimlane_conversion.diagnostic_codes
 
 ///|
+/// The codes of the findings that `print_diagram` can report for a swimlane diagram.
+pub let swimlane_print_diagnostic_codes : ReadOnlyArray[String] = @swimlane_printer.diagnostic_codes
+
+///|
 pub fn to_zenuml_sequence(
   diagram : @zenuml_ast.Diagram,
   limits~ : @zenuml_syntax.Limits = @zenuml_syntax.Limits::new(),
@@ -331,6 +335,10 @@ pub let zenuml_diagnostic_codes : ReadOnlyArray[String] = @zenuml_syntax.diagnos
 
 ///|
 pub let zenuml_conversion_diagnostic_codes : ReadOnlyArray[String] = @zenuml_conversion.diagnostic_codes
+
+///|
+/// The codes of the findings that `print_diagram` can report for a ZenUML diagram.
+pub let zenuml_print_diagnostic_codes : ReadOnlyArray[String] = @zenuml_printer.diagnostic_codes
 
 ///|
 pub let architecture_diagnostic_codes : ReadOnlyArray[String] = @architecture_syntax.diagnostic_codes

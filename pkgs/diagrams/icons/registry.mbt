@@ -16,3 +16,11 @@ pub fn known(reference : Reference) -> Bool {
     _ => false
   }
 }
+
+///|
+/// The keys of the pinned participant registry, in stable lexical order.
+pub fn registry_keys() -> ReadOnlyArray[String] {
+  let keys = participant_keys.keys().to_array()
+  keys.sort_by((a, b) => a.lexical_compare(b))
+  ReadOnlyArray::from_array(keys)
+}

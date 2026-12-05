@@ -626,7 +626,7 @@ async fn main {
   save(
     "icon-contact-sheet.svg",
     @fs.read_file(
-      "tests/zenuml-integration/__snapshot__/icon-contact-sheet.svg",
+      "pkgs/diagrams-svg/internal/icons/__snapshot__/icon-contact-sheet.svg",
     ).text(),
     check,
     false,

@@ -4,7 +4,7 @@ test "every supported frozen vector flowchart has legible fixed-theme SVG" {
   for fixture in array(field(@json.parse(@corpus.reference), "fixtures")) {
     let name = string(field(fixture, "name"))
     let source = string(field(fixture, "source"))
-    let model = @conversion.to_flowchart(@syntax.read(source).ast.unwrap()).flowchart.unwrap()
+    let model = @mermaid.to_flowchart(read_source_text(source).ast.unwrap()).flowchart.unwrap()
     if model.nodes
       .iter()
       .any(node => !@model.built_in_shapes.contains(node.shape)) {

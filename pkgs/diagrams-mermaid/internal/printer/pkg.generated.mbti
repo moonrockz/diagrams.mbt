@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonrockz/diagrams-mermaid/printer"
+package "moonrockz/diagrams-mermaid/internal/printer"
 
 import {
   "moonrockz/diagrams-mermaid/ast",

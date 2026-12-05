@@ -4,8 +4,8 @@ test "all supported pinned state topologies render and pass geometry in both the
   for fixture in array(field(@json.parse(@corpus.reference), "fixtures")) {
     let name = string(field(fixture, "name"))
     let source = string(field(fixture, "source"))
-    guard @syntax.read(source).ast is Some(ast) else { continue }
-    guard @conversion.to_state(ast).state is Some(model) else { continue }
+    guard read_source_text(source).ast is Some(ast) else { continue }
+    guard @mermaid.to_state(ast).state is Some(model) else { continue }
     let result = @layout.layout(model)
     guard result.geometry is Some(geometry) else {
       failures.push(

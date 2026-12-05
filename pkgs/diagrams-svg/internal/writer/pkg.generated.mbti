@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonrockz/diagrams-svg/writer"
+package "moonrockz/diagrams-svg/internal/writer"
 
 import {
   "moonbitlang/core/debug",

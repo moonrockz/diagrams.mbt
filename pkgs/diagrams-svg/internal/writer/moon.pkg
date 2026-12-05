@@ -3,5 +3,5 @@ import {
 }
 
 import {
-  "moonrockz/diagrams-svg/writer",
+  "moonrockz/diagrams-svg/internal/writer",
 } for "test"

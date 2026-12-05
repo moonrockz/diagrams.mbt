@@ -6,5 +6,5 @@ import {
 import {
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/cst",
-  "moonrockz/diagrams-mermaid/syntax",
+  "moonrockz/diagrams-mermaid/internal/syntax",
 } for "test"

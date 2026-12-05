@@ -10,7 +10,7 @@ import {
   "moonrockz/diagrams/state",
   "moonrockz/diagrams-svg/state-layout" @state_layout,
   "moonrockz/diagrams/architecture",
-  "moonrockz/diagrams-svg/icons" @symbols,
+  "moonrockz/diagrams-svg/internal/icons" @symbols,
   "moonrockz/diagrams-svg/architecture-layout" @architecture_layout,
   "moonrockz/diagrams-svg/swimlane-layout" @swimlane_layout,
   "moonrockz/diagrams-svg/flowchart-layout" @flowchart_layout,
@@ -24,7 +24,7 @@ import {
   "moonrockz/diagrams-svg/layout",
   "moonrockz/diagrams-svg/bpmn-layout" @bpmn_layout,
   "moonrockz/diagrams-svg/theme",
-  "moonrockz/diagrams-svg/writer",
+  "moonrockz/diagrams-svg/internal/writer",
 }
 
 import {

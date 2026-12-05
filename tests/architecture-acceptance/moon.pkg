@@ -9,7 +9,8 @@ import {
   "moonrockz/diagrams-svg" @svg,
   "moonrockz/diagrams-svg/architecture-layout" @layout,
   "moonrockz/diagrams-mermaid/architecture-syntax" @syntax,
-  "moonrockz/diagrams-mermaid/architecture-printer" @printer,
-  "moonrockz/diagrams-mermaid/architecture" @conversion,
   "moonrockz/diagrams-animated" @animated,
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid" @mermaid,
+  "moonrockz/diagrams-mermaid/architecture-ast" @ast,
 } for "test"

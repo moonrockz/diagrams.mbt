@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonrockz/diagrams-svg/icons"
+package "moonrockz/diagrams-svg/internal/icons"
 
 import {
-  "moonrockz/diagrams-svg/writer",
+  "moonrockz/diagrams-svg/internal/writer",
 }
 
 // Values

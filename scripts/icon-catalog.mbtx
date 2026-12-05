@@ -93,7 +93,7 @@ async fn main {
   if args.length() != 2 || (!generate && args[1] != "check") {
     @env.exit(1)
   }
-  let dir = "pkgs/diagrams-svg/icons/"
+  let dir = "pkgs/diagrams-svg/internal/icons/"
   let catalog = @json.parse(@fs.read_file(dir + "catalog.json").text())
   let records = array(field(catalog, "records"))
   if records.length() != 523 {
