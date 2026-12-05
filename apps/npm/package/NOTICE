@@ -1,0 +1,19 @@
+Third-party notices for the npm package @moonrockz/diagrams
+
+The compiled MoonBit module of each entry point (`*.core.js`) contains code and data
+from these sources.
+
+| Component | License | Notice file in the package |
+| --- | --- | --- |
+| diagrams.mbt | Apache-2.0 | `LICENSE` |
+| MoonBit core library, International Digital Economy Academy | Apache-2.0 | `LICENSE` (same license text) |
+| moonbitstack/moonyaml | Apache-2.0 | `LICENSE` (same license text) |
+| moonbit-community/metrics | Apache-2.0 | `LICENSE` (same license text) |
+| moonbit-community/yaml, International Digital Economy Academy | MIT | `third_party/yaml/LICENSE` |
+| WHATWG HTML named character references | BSD-3-Clause | `third_party/whatwg/NOTICE-WHATWG` |
+| ZenUML participant symbol catalog | MIT, and provider terms | `third_party/icons/NOTICE.md`, `third_party/icons/LICENSE-ZENUML` |
+| `externalsystem` icon, Paul Mackenzie | CC-BY-SA-4.0 | `third_party/icons/LICENSE-CC-BY-SA-4.0` |
+
+Provider icons identify Amazon Web Services, Microsoft Azure and Google Cloud
+products. The provider terms and trademark notes are in
+`third_party/icons/NOTICE.md`.

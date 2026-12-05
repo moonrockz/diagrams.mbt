@@ -121,9 +121,13 @@ svg { max-width: 100%; height: auto; }
     "index.js", "index.d.ts",
     "mermaid.js", "mermaid.d.ts", "mermaid.core.js",
     "runtime.js", "runtime.d.ts",
-    "README.md", "LICENSE", "NOTICE"
+    "README.md", "LICENSE", "NOTICE",
+    "third_party/yaml/LICENSE", "third_party/whatwg/NOTICE-WHATWG",
+    "third_party/icons/NOTICE.md", "third_party/icons/LICENSE-ZENUML",
+    "third_party/icons/LICENSE-CC-BY-SA-4.0"
   ]
 }</code></pre>
+<p>The root entry point <code>index.js</code> exports <code>version</code>, <code>libraryVersion</code> and <code>DiagramsInputError</code>. The generator writes it from the version of <code>package.json</code> and of the root <code>moon.mod</code>, so the generator check fails when either version changes and the file is not written again. <code>NOTICE</code> lists the third-party code and data in the compiled module; the build copies <code>LICENSE</code> and each notice file of <code>third_party/</code> from the repository. The license of the dependency <code>moonbit-community/yaml</code> is checked in at <code>apps/npm/third_party/yaml/LICENSE</code>, because <code>.mooncakes</code> is not.</p>
 <p>The package has ES modules only, no dependency and no script. The <code>files</code> list is an allow-list of file names, so a new file is not published by accident. <code>mermaid.core.js</code> is the compiled MoonBit module, which the build copies into the directory and which is not checked in; <code>runtime.js</code> is the hand-written runtime of the wrappers (<a href="#err-1">ERR-1</a>). The checked-in version is <code>0.0.0</code> with <code>"private": true</code> until the release pull request (<a href="#rel-1">REL-1</a>); npm refuses to publish a private package. A CommonJS caller on Node.js 22 or later can load an ES module with <code>require</code>; the design adds no second build for older callers.</p>
 
 <h3 id="surf-1">SURF-1. The Mermaid entry point maps the facade one to one <span class="label">Owner</span></h3>

@@ -16,6 +16,9 @@ bun = "1.4.3"
 # version of the site build workflow.
 "npm:@playwright/test" = "1.64.1"
 
+# Type-checks the TypeScript consumer of the npm package @moonrockz/diagrams (apps/npm/tests/consumer)
+"npm:typescript" = "5.9.3"
+
 # YAML linting, pinned so lint results do not change between machines
 yamllint = "1.38.0"
 
@@ -161,6 +164,11 @@ run = "moonx scripts/npm-package.mbtx build"
 [tasks."test:npm"]
 description = "Build the npm package, write the oracle results and run the Node.js tests"
 run = "moonx scripts/npm-package.mbtx test"
+
+[tasks."test:npm-consumer"]
+description = "Pack the npm package, install it in an empty project and run it on Node.js 20, the pinned Node.js and Chromium"
+depends = ["npm:build"]
+run = "moonx scripts/test-npm-consumer.mbtx"
 
 [tasks."validate:packages"]
 description = "Verify the workspace package structure against moon.work"

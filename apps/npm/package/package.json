@@ -15,6 +15,10 @@
     "node": ">=20"
   },
   "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./mermaid": {
       "types": "./mermaid.d.ts",
       "default": "./mermaid.js"
@@ -22,10 +26,20 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "index.js",
+    "index.d.ts",
     "mermaid.js",
     "mermaid.d.ts",
     "mermaid.core.js",
     "runtime.js",
-    "runtime.d.ts"
+    "runtime.d.ts",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "third_party/yaml/LICENSE",
+    "third_party/whatwg/NOTICE-WHATWG",
+    "third_party/icons/NOTICE.md",
+    "third_party/icons/LICENSE-ZENUML",
+    "third_party/icons/LICENSE-CC-BY-SA-4.0"
   ]
 }
