@@ -177,6 +177,7 @@ fn BpmnPaint::event_border(
   self : BpmnPaint,
   node : @bpmn.Node,
   stroke : String,
+  fill : String,
 ) -> Array[@writer.Node] {
   let dash = if !node.markers.interrupting { Some("4 3") } else { None }
   let parts = [
@@ -185,7 +186,7 @@ fn BpmnPaint::event_border(
       "50",
       "50",
       stroke,
-      fill=self.paint.color("bg"),
+      fill~,
       width=if node.kind == EndEvent { "4" } else { "1.5" },
       dash?,
     ),
@@ -204,10 +205,19 @@ fn BpmnPaint::outline(
   shape : @bpmn_layout.Shape,
 ) -> @writer.Node {
   let node = shape.node
-  let stroke = self.paint.color(
-    "\{@support.bpmn_family(node.kind).name()}-stroke",
-  )
-  let fill = self.paint.color("\{@support.bpmn_family(node.kind).name()}-fill")
+  let appearance = self.overrides.element(node.id)
+  let stroke = appearance
+    .bind(p => p.stroke)
+    .unwrap_or(
+      self.paint.color("\{@support.bpmn_family(node.kind).name()}-stroke"),
+    )
+  let fill = appearance
+    .bind(p => p.fill)
+    .unwrap_or(
+      self.paint.color("\{@support.bpmn_family(node.kind).name()}-fill"),
+    )
+  // Shapes on the canvas color take an override fill on their primary shape.
+  let canvas = appearance.bind(p => p.fill).unwrap_or(self.paint.color("bg"))
   let mut normalize = "scale(0.01 0.0125)"
   let parts = match node.kind {
     StartEvent
@@ -216,7 +226,7 @@ fn BpmnPaint::outline(
     | IntermediateThrowEvent
     | BoundaryEvent => {
       normalize = "scale(0.01 0.01)"
-      self.event_border(node, stroke)
+      self.event_border(node, stroke, canvas)
     }
     ExclusiveGateway
     | InclusiveGateway
@@ -224,16 +234,10 @@ fn BpmnPaint::outline(
     | ComplexGateway
     | EventBasedGateway => {
       normalize = "scale(0.01 0.01)"
-      [
-        self.path(
-          "M50 0 L100 50 L50 100 L0 50 Z",
-          stroke,
-          fill=self.paint.color("bg"),
-        ),
-      ]
+      [self.path("M50 0 L100 50 L50 100 L0 50 Z", stroke, fill=canvas)]
     }
     Participant | Lane =>
-      [self.rect("0", "0", "100", "80", stroke, fill=self.paint.color("bg"))]
+      [self.rect("0", "0", "100", "80", stroke, fill=canvas)]
     Group =>
       [self.rect("0", "0", "100", "80", stroke, radius="10", dash="4 3 1 3")]
     TextAnnotation => [self.path("M12 0 H0 V80 H12", stroke)]
@@ -242,7 +246,7 @@ fn BpmnPaint::outline(
         self.path(
           "M0 0 H75 L100 20 V80 H0 Z M75 0 V20 H100",
           stroke,
-          fill=self.paint.color("bg"),
+          fill=canvas,
         ),
       ]
     DataStore | DataStoreReference =>
@@ -250,12 +254,12 @@ fn BpmnPaint::outline(
         self.path(
           "M0 12 A50 12 0 0 1 100 12 V68 A50 12 0 0 1 0 68 Z M0 12 A50 12 0 0 0 100 12 M0 18 A50 12 0 0 0 100 18 M0 24 A50 12 0 0 0 100 24",
           stroke,
-          fill=self.paint.color("bg"),
+          fill=canvas,
         ),
       ]
     Message =>
       [
-        self.rect("0", "0", "100", "80", stroke, fill=self.paint.color("bg")),
+        self.rect("0", "0", "100", "80", stroke, fill=canvas),
         self.path("M0 0 L50 45 L100 0", stroke),
       ]
     Transaction =>
@@ -331,9 +335,12 @@ fn BpmnPaint::markers(
 ) -> Array[@writer.Node] {
   let node = shape.node
   let r = shape.box
-  let stroke = self.paint.color(
-    "\{@support.bpmn_family(node.kind).name()}-stroke",
-  )
+  let stroke = self.overrides
+    .element(node.id)
+    .bind(p => p.stroke)
+    .unwrap_or(
+      self.paint.color("\{@support.bpmn_family(node.kind).name()}-stroke"),
+    )
   let parts = []
   fn place(
     x : Double,
@@ -398,7 +405,7 @@ fn BpmnPaint::markers(
       if starts.length() == 1 {
         let start = starts[0]
         let badge = @bpmn.Node::new("badge", StartEvent, markers=start.markers)
-        let border = self.event_border(badge, stroke)
+        let border = self.event_border(badge, stroke, self.paint.color("bg"))
         parts.push(
           self.element(
             "g",

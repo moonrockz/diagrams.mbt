@@ -79,7 +79,10 @@ fn BpmnPaint::connection(
   source_kind : @bpmn.NodeKind?,
 ) -> @writer.Node {
   let flow = edge.flow
-  let stroke = self.paint.color("arrow")
+  let stroke = self.overrides
+    .element(flow.id)
+    .bind(p => p.stroke)
+    .unwrap_or(self.paint.color("arrow"))
   guard bpmn_geometry_path(edge, max_units=self.limit - self.used) is Some(d) else {
     self.fail("bpmn/render-limit", "Connection path exceeds the output budget")
     return self.element("g")
@@ -133,6 +136,21 @@ fn BpmnPaint::connection(
     }
   }
   let children = [self.element("path", attrs=line_attrs)]
+  let decorations = self.overrides.decorations_of(flow.id)
+  if !decorations.is_empty() && !edge.line.is_empty() {
+    let first = edge.line[0]
+    let mut x1 = first.x
+    let mut y1 = first.y
+    let mut x2 = first.x
+    let mut y2 = first.y
+    for p in edge.line {
+      x1 = x1.min(p.x)
+      y1 = y1.min(p.y)
+      x2 = x2.max(p.x)
+      y2 = y2.max(p.y)
+    }
+    children.append(decoration_nodes(decorations[:], x1, y1, x2 - x1, y2 - y1))
+  }
   if flow.kind == MessageFlow &&
     flow.geometry.bind(g => g.message_visible) is Some(visibility) {
     let point = @bpmn_layout.midpoint(edge.line).unwrap()

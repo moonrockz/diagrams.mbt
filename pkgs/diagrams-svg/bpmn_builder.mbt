@@ -1,6 +1,7 @@
 ///|
 priv struct BpmnPaint {
   paint : Paint
+  overrides : Overrides
   limit : Int32
   diagnostics : Array[@diagrams.Diagnostic]
   mut used : Int32
