@@ -6,6 +6,7 @@ fn paint_flowchart(
   id_prefix : String?,
   limits : @flowchart_layout.Limits,
   geometry? : @flowchart_layout.Geometry,
+  overrides~ : Overrides = Overrides::none(),
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
 ) -> @render.Rendered {
   if !connector_options_valid(connectors) {
@@ -61,6 +62,7 @@ fn paint_flowchart(
     intentional_containment=geometry.intentional_containment()[:],
     hidden_containers=geometry.hidden_containers()[:],
     parent_overrides=parents[:],
+    overrides~,
   )
   let diagnostics = @support.flowchart_diagnostics(
     geometry

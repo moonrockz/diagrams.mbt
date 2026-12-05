@@ -1,0 +1,163 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/projection"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/observation",
+  "moonrockz/diagrams/render",
+}
+
+// Values
+pub fn apply_overrides(Model, ArrayView[Override], revision? : Int32) -> Result[View, ProjectionError]
+
+pub fn[A, V] project(Model, A, V, policies? : ArrayView[Policy[A, V]], revision? : Int32) -> Result[View, ProjectionError]
+
+pub fn visual_key(Int32, Role) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Appearance {
+  status : Status?
+  fill : Paint?
+  stroke : Paint?
+  ink : Paint?
+}
+pub fn Appearance::equal(Self, Self) -> Bool
+pub fn Appearance::is_baseline(Self) -> Bool
+pub fn Appearance::new(status? : Status, fill? : Paint, stroke? : Paint, ink? : Paint) -> Self
+pub fn Appearance::not_equal(Self, Self) -> Bool
+pub fn Appearance::to_repr(Self) -> @debug.Repr
+
+pub struct Context[A, V] {
+  model : Model
+  state : A
+  view : V
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Decoration {
+  Outline(Paint)
+  Badge(String, Paint)
+}
+pub fn Decoration::equal(Self, Self) -> Bool
+pub fn Decoration::not_equal(Self, Self) -> Bool
+pub fn Decoration::to_repr(Self) -> @debug.Repr
+
+pub struct Model {
+  diagram : @render.Diagram
+  tree : @observation.Tree
+}
+pub fn Model::new(@render.Diagram, limits? : @observation.IndexLimits, revision? : Int32) -> Result[Self, String]
+
+#derive(Eq, @debug.Debug)
+pub struct Override {
+  target : @observation.Handle
+  label : String?
+  shape : String?
+  status : Status?
+  fill : Paint?
+  stroke : Paint?
+  ink : Paint?
+  hidden : Bool?
+  collapsed : Bool?
+  decorations : ReadOnlyArray[(String, Decoration)]
+}
+pub fn Override::equal(Self, Self) -> Bool
+pub fn Override::new(@observation.Handle, label? : String, shape? : String, status? : Status, fill? : Paint, stroke? : Paint, ink? : Paint, hidden? : Bool, collapsed? : Bool, decorations? : ArrayView[(String, Decoration)]) -> Self
+pub fn Override::not_equal(Self, Self) -> Bool
+pub fn Override::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Paint {
+  Status(Status)
+  Literal(String)
+  Variants(dark~ : String, light~ : String)
+}
+pub fn Paint::equal(Self, Self) -> Bool
+pub fn Paint::not_equal(Self, Self) -> Bool
+pub fn Paint::to_repr(Self) -> @debug.Repr
+
+pub struct Policy[A, V] {
+  // private fields
+}
+pub fn[A, V] Policy::each((Context[A, V], @observation.Handle, @observation.Element) -> Override?) -> Self[A, V]
+pub fn[A, V] Policy::new((Context[A, V]) -> Array[Override]) -> Self[A, V]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ProjectionError {
+  Index(String)
+  RevisionMismatch
+  DuplicateKey(String)
+}
+pub fn ProjectionError::equal(Self, Self) -> Bool
+pub fn ProjectionError::message(Self) -> String
+pub fn ProjectionError::not_equal(Self, Self) -> Bool
+pub fn ProjectionError::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Role {
+  Body
+  Decoration(String)
+}
+pub fn Role::equal(Self, Self) -> Bool
+pub fn Role::not_equal(Self, Self) -> Bool
+pub fn Role::to_repr(Self) -> @debug.Repr
+
+pub struct Session[A, V] {
+  // private fields
+}
+pub fn[A, V] Session::error(Self[A, V]) -> ProjectionError?
+pub fn[A, V] Session::model(Self[A, V]) -> Model
+pub fn[A, V] Session::new(Model, A, V, policies? : ArrayView[Policy[A, V]]) -> Result[Self[A, V], ProjectionError]
+pub fn[A, V] Session::revision(Self[A, V]) -> Int32
+pub fn[A, V] Session::state(Self[A, V]) -> A
+pub fn[A, V] Session::update(Self[A, V], model? : Model, state? : A, view? : V, policies? : ArrayView[Policy[A, V]]) -> Result[View, ProjectionError]
+pub fn[A, V] Session::view(Self[A, V]) -> View
+pub fn[A, V] Session::view_state(Self[A, V]) -> V
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Active
+  Selected
+  Warning
+  Failed
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::not_equal(Self, Self) -> Bool
+pub fn Status::to_repr(Self) -> @debug.Repr
+
+pub struct View {
+  model : Model
+  layout : @render.Diagram
+  visuals : ReadOnlyArray[Visual]
+  revision : Int32
+  findings : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn View::equivalent(Self, Self) -> Bool
+pub fn View::visual(Self, String) -> Visual?
+pub fn View::visuals_of(Self, @observation.Handle) -> ReadOnlyArray[Visual]
+
+#derive(Eq, @debug.Debug)
+pub struct Visual {
+  key : String
+  origin : @observation.Handle
+  role : Role
+  element : @observation.Element
+  label : String?
+  shape : String?
+  appearance : Appearance
+  decoration : Decoration?
+  hidden : Bool
+  collapsed : Bool
+  collapsed_into : @observation.Handle?
+}
+pub fn Visual::equal(Self, Self) -> Bool
+pub fn Visual::not_equal(Self, Self) -> Bool
+pub fn Visual::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

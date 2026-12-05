@@ -45,8 +45,36 @@ export function toArchitecture(diagram, options) {
   return call(core.toArchitecture(structured(diagram, "diagram"), structured(options ?? {}, "options")));
 }
 
+export function toDiagram(source) {
+  return call(core.toDiagram(text(source, "source")));
+}
+
 export function renderSvg(source, options) {
   return call(core.renderSvg(text(source, "source"), structured(options ?? {}, "options")));
+}
+
+export function openTraversal(source, options) {
+  return call(core.openTraversal(text(source, "source"), structured(options ?? {}, "options")));
+}
+
+export function nextTraversal(value, options) {
+  return call(core.nextTraversal(structured(value, "value"), structured(options ?? {}, "options")));
+}
+
+export function closeTraversal(value) {
+  return call(core.closeTraversal(structured(value, "value")));
+}
+
+export function renderProjection(source, options) {
+  return call(core.renderProjection(text(source, "source"), structured(options ?? {}, "options")));
+}
+
+export function projectView(source, options) {
+  return call(core.projectView(text(source, "source"), structured(options ?? {}, "options")));
+}
+
+export function nextTraversalBatch(value, options) {
+  return call(core.nextTraversalBatch(structured(value, "value"), structured(options ?? {}, "options")));
 }
 
 export const diagnosticCodes = Object.freeze(call(core.diagnosticCodes()));
@@ -78,3 +106,20 @@ export const architectureDiagnosticCodes = Object.freeze(call(core.architectureD
 export const architectureConversionDiagnosticCodes = Object.freeze(call(core.architectureConversionDiagnosticCodes()));
 
 export const maxMetadataDepth = Object.freeze(call(core.maxMetadataDepth()));
+
+export { createDecider, createSession, waitForInput } from "./decision.js";
+
+import { walkWith, overridesWith, renderWith as renderWithApi, projectWith as projectWithApi } from "./traversal.js";
+const api = { openTraversal, nextTraversal, closeTraversal, renderProjection, projectView };
+export function walk(source, consume, options) {
+  return walkWith(api, source, consume, options);
+}
+export function overrides(source, policies) {
+  return overridesWith(api, source, policies);
+}
+export function renderWith(source, policies, options) {
+  return renderWithApi(api, source, policies, options);
+}
+export function projectWith(source, policies, options) {
+  return projectWithApi(api, source, policies, options);
+}

@@ -1,0 +1,25 @@
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/observation",
+  "moonrockz/diagrams/render",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/swimlane",
+  "moonrockz/diagrams/state",
+  "moonrockz/diagrams/sequence",
+  "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/architecture",
+}
+
+import {
+  "moonrockz/diagrams/projection",
+  "moonrockz/diagrams/observation",
+  "moonrockz/diagrams/render",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/swimlane",
+  "moonrockz/diagrams/state",
+  "moonrockz/diagrams/sequence",
+  "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/regex",
+} for "test"

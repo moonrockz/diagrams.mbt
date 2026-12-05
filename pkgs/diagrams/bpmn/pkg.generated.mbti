@@ -47,6 +47,8 @@ pub fn Bpmn::new(String, ArrayView[Node], ArrayView[Flow], label? : String, sour
 pub fn Bpmn::not_equal(Self, Self) -> Bool
 pub fn Bpmn::scope(Self, limits? : ScopeLimits) -> ScopeResult
 pub fn Bpmn::to_repr(Self) -> @debug.Repr
+pub fn Bpmn::with_flows(Self, ArrayView[Flow]) -> Self
+pub fn Bpmn::with_nodes(Self, ArrayView[Node]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ConnectionKind {
@@ -147,6 +149,7 @@ pub fn Flow::equal(Self, Self) -> Bool
 pub fn Flow::new(String, String, String, points? : ArrayView[Point], identity? : SourceIdentity, kind? : ConnectionKind, has_source? : Bool, semantic_source? : SourceIdentity, semantic_target? : SourceIdentity, geometry? : EdgeGeometry, label? : String, condition? : String, is_default? : Bool, direction? : AssociationDirection, properties? : RenderProperties) -> Self
 pub fn Flow::not_equal(Self, Self) -> Bool
 pub fn Flow::to_repr(Self) -> @debug.Repr
+pub fn Flow::with_label(Self, String) -> Self
 pub fn Flow::with_properties(Self, RenderProperties) -> Self
 
 #derive(Eq, @debug.Debug)
@@ -251,6 +254,8 @@ pub fn Node::new(String, NodeKind, bounds? : Bounds, label? : String, source? : 
 pub fn Node::not_equal(Self, Self) -> Bool
 pub fn Node::to_repr(Self) -> @debug.Repr
 pub fn Node::with_black_box(Self, Bool) -> Self
+pub fn Node::with_expanded(Self, Bool?) -> Self
+pub fn Node::with_label(Self, String) -> Self
 pub fn Node::with_ownership(Self, Ownership) -> Self
 pub fn Node::with_properties(Self, RenderProperties) -> Self
 

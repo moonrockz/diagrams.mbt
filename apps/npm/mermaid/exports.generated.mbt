@@ -61,9 +61,51 @@ pub fn to_architecture(diagram : String, options : String) -> String {
 }
 
 ///|
+#export_name("toDiagram")
+pub fn to_diagram(source : String) -> String {
+  @codec.mermaid__to_diagram(source)
+}
+
+///|
 #export_name("renderSvg")
 pub fn render_svg(source : String, options : String) -> String {
   @codec.mermaid__render_svg(source, options)
+}
+
+///|
+#export_name("openTraversal")
+pub fn open_traversal(source : String, options : String) -> String {
+  @codec.mermaid__open_traversal(source, options)
+}
+
+///|
+#export_name("nextTraversal")
+pub fn next_traversal(value : String, options : String) -> String {
+  @codec.mermaid__next_traversal(value, options)
+}
+
+///|
+#export_name("closeTraversal")
+pub fn close_traversal(value : String) -> String {
+  @codec.mermaid__close_traversal(value)
+}
+
+///|
+#export_name("renderProjection")
+pub fn render_projection(source : String, options : String) -> String {
+  @codec.mermaid__render_projection(source, options)
+}
+
+///|
+#export_name("projectView")
+pub fn project_view(source : String, options : String) -> String {
+  @codec.mermaid__project_view(source, options)
+}
+
+///|
+#export_name("nextTraversalBatch")
+pub fn next_traversal_batch(value : String, options : String) -> String {
+  @codec.mermaid__next_traversal_batch(value, options)
 }
 
 ///|

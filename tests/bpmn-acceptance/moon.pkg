@@ -3,6 +3,7 @@ import {
   "moonrockz/diagrams-bpmn" @adapter,
   "moonrockz/diagrams-animated" @animated,
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/observation",
   "moonrockz/diagrams/animation",
   "moonrockz/diagrams/bpmn" @model,
   "moonbitlang/core/debug",

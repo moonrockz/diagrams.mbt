@@ -51,7 +51,7 @@ model and equal diagnostics in equal order.
 
 ### Requirement: Plain data values
 
-Each value that an operation accepts or returns SHALL be plain data: strings,
+Each domain value that an operation accepts or returns SHALL be plain data: strings,
 numbers, booleans, arrays and objects. An object SHALL have the field names of
 its MoonBit type in camel case. A value with alternatives SHALL be an object
 with a string `kind` that names the alternative, or a string when no
@@ -287,3 +287,62 @@ version. The validation of the repository SHALL fail when the two versions diffe
 
 - **WHEN** a change sets a version in one package manifest and not in the other
 - **THEN** the validation fails and names both versions
+
+### Requirement: Observation and projection entry parity
+
+The entry points `@moonrockz/diagrams/mermaid` and
+`@moonrockz/diagrams-wasm/mermaid` SHALL expose equal observation, decision protocol and
+projection operations for every Mermaid facade family. Equal data and equivalent
+pure consumer policies SHALL give equal event order, controls, identities, views,
+SVG and failures. Types SHALL remain equivalent between the packages. Existing
+operations and runtime requirements SHALL remain unchanged.
+
+#### Scenario: Flowchart failure and recovery
+
+- **WHEN** both packages walk the same flowchart, apply failure and recovery inputs, and project with equal themes and policies
+- **THEN** their observation streams, final views, SVG and diagnostics are deeply equal
+
+### Requirement: Host callback adapter control
+
+Host adapters SHALL drive the shared traversal protocol and apply callback control
+before requesting the next observation. Adapters SHALL accept functions separately
+from domain values; consumer callbacks SHALL remain host-side and SHALL NOT be
+serialized into domain data.
+An exception SHALL stop traversal, release session resources and propagate the
+original exception. Nested callbacks SHALL use independent sessions. Data-only
+operations SHALL remain usable without callbacks.
+
+#### Scenario: Prune before delivery
+
+- **WHEN** a JavaScript callback skips a group
+- **THEN** neither package delivers that group's descendant observations and both deliver its leave
+
+#### Scenario: Callback exception
+
+- **WHEN** a callback throws a particular error object
+- **THEN** the caller receives that object and no later callback executes
+
+### Requirement: Typed sessions and host action completion
+
+Callback, policy and session adapters SHALL have strict generic TypeScript types
+without exported any types. Action handlers SHALL be able to return completion or
+a promise of completion; resolved inputs SHALL enter the explicit ordered session
+queue. Rendering and traversal calls SHALL remain synchronous after import.
+Closed or mismatched sessions SHALL reject subsequent operations consistently.
+
+#### Scenario: Asynchronous action
+
+- **WHEN** a registered handler resolves a promise for an action request
+- **THEN** its correlated completion is processed after the current transition without changing synchronous rendering behavior
+
+### Requirement: Fresh consumer qualification of reactive APIs
+
+The packed package SHALL qualify observation, custom decisions, themed projection
+and action handling through each installed package in Node.js and a browser. A strict
+TypeScript consumer SHALL exercise custom state and event types. Tests SHALL cover
+stop, pruning, exceptions, replay without effects and repeated session disposal.
+
+#### Scenario: Independent installed consumer
+
+- **WHEN** the package is installed in an empty project on each supported runtime
+- **THEN** the rendering and action examples pass with no access to repository internals

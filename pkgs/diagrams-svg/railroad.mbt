@@ -1,6 +1,7 @@
 ///|
 priv struct RailPaint {
   paint : Paint
+  overrides : Overrides
   diagnostics : Array[@diagrams.Diagnostic]
   limit : Int32
   mut used : Int32
@@ -228,10 +229,15 @@ fn RailPaint::term(
   box : @railroad_layout.TermBox,
 ) -> @writer.Node {
   let family = term_family(box.shape)
-  let fill = self.paint.color(family + "-fill")
-  let stroke = self.paint.color(family + "-stroke")
-  let ink = self.paint.color("text")
   let t = box.term
+  let appearance = self.overrides.element(t.id)
+  let fill = appearance
+    .bind(p => p.fill)
+    .unwrap_or(self.paint.color(family + "-fill"))
+  let stroke = appearance
+    .bind(p => p.stroke)
+    .unwrap_or(self.paint.color(family + "-stroke"))
+  let ink = appearance.bind(p => p.ink)
   let attrs = [
     ("class", "rr-term rr-" + shape_name(box.shape)),
     ("data-term", t.id),
@@ -272,7 +278,7 @@ fn RailPaint::term(
           ("cx", rail_number(r.x + r.width / 2.0)),
           ("cy", rail_number(r.y + r.height / 2.0)),
           ("r", "5"),
-          ("fill", stroke),
+          ("fill", appearance.bind(p => p.fill).unwrap_or(stroke)),
         ]),
       )
     Pill =>
@@ -290,11 +296,13 @@ fn RailPaint::term(
     children.push(
       self.label(
         box.label,
-        if box.shape == Lookaround {
-          self.paint.color("muted")
-        } else {
-          ink
-        },
+        ink.unwrap_or_else(() => {
+          if box.shape == Lookaround {
+            self.paint.color("muted")
+          } else {
+            self.paint.color("text")
+          }
+        }),
         "rr-label",
       ),
     )
@@ -302,7 +310,22 @@ fn RailPaint::term(
   for note in box.notes {
     children.push(self.label(note, self.paint.color("muted"), "rr-note-text"))
   }
+  children.append(self.decorations(t.id, r))
   self.element("g", attrs~, children~)
+}
+
+///|
+/// Projection decorations of an element around a box; none without overrides.
+fn RailPaint::decorations(
+  self : RailPaint,
+  id : String,
+  r : @railroad_layout.Rect,
+) -> Array[@writer.Node] {
+  let decorations = self.overrides.decorations_of(id)
+  if decorations.is_empty() {
+    return []
+  }
+  decoration_nodes(decorations[:], r.x, r.y, r.width, r.height)
 }
 
 ///|
@@ -762,6 +785,7 @@ fn railroad_model(diagram : @render.Diagram) -> @railroad_layout.Model? {
 fn paint_railroad(
   diagram : @render.Diagram,
   renderer : SvgRenderer,
+  overrides~ : Overrides = Overrides::none(),
 ) -> RailroadPaint {
   fn failed(diagnostics : ArrayView[@diagrams.Diagnostic]) -> RailroadPaint {
     {
@@ -794,6 +818,7 @@ fn paint_railroad(
   let mode = renderer.mode
   let c = RailPaint::{
     paint: Paint::{ theme, mode, },
+    overrides,
     diagnostics,
     limit: limits.output_units,
     used: 0,
@@ -801,7 +826,9 @@ fn paint_railroad(
   }
   let defs = []
   if mode == Adaptive {
-    defs.push(c.element("style", children=[c.text(style_sheet(theme))]))
+    defs.push(
+      c.element("style", children=[c.text(style_sheet(theme) + overrides.css())]),
+    )
   }
   let arrow = c.paint.color("arrow")
   defs.push(
@@ -837,17 +864,30 @@ fn paint_railroad(
   }
   let notes = []
   for note in geometry.notes {
+    let appearance = overrides.element(note.id)
+    let children = [
+      c.rect(
+        "rr-note-box",
+        note.rect,
+        4.0,
+        appearance.bind(p => p.fill).unwrap_or(c.paint.color("external-fill")),
+        appearance
+        .bind(p => p.stroke)
+        .unwrap_or(c.paint.color("external-stroke")),
+      ),
+      c.label(
+        note.label,
+        appearance.bind(p => p.ink).unwrap_or(c.paint.color("text")),
+        "rr-note-text",
+      ),
+    ]
+    children.append(c.decorations(note.id, note.rect))
     notes.push(
-      c.element("g", attrs=[("class", "rr-note"), ("data-note", note.id)], children=[
-        c.rect(
-          "rr-note-box",
-          note.rect,
-          4.0,
-          c.paint.color("external-fill"),
-          c.paint.color("external-stroke"),
-        ),
-        c.label(note.label, c.paint.color("text"), "rr-note-text"),
-      ]),
+      c.element(
+        "g",
+        attrs=[("class", "rr-note"), ("data-note", note.id)],
+        children~,
+      ),
     )
   }
   let tracks = []
@@ -855,7 +895,10 @@ fn paint_railroad(
     let children = [
       c.label(
         track.label,
-        c.paint.color("text"),
+        overrides
+        .element(track.track.id)
+        .bind(p => p.ink)
+        .unwrap_or(c.paint.color("text")),
         "rr-rule-name",
         anchor="start",
       ),
@@ -893,6 +936,7 @@ fn paint_railroad(
         ("fill", arrow),
       ]),
     )
+    children.append(c.decorations(track.track.id, track.label.box))
     tracks.push(
       c.element(
         "g",
@@ -904,38 +948,49 @@ fn paint_railroad(
   let frames = []
   for frame in geometry.frames {
     let role = if frame.role == Except { "except" } else { "group" }
+    let appearance = overrides.element(frame.owner)
+    let children = [
+      c.rect(
+        "rr-frame-box",
+        frame.rect,
+        8.0,
+        appearance.bind(p => p.fill).unwrap_or("none"),
+        appearance
+        .bind(p => p.stroke)
+        .unwrap_or(
+          c.paint.color(
+            if frame.role == Except {
+              "security-stroke"
+            } else {
+              "muted"
+            },
+          ),
+        ),
+        dash="5 4",
+        width="1.2",
+      ),
+      c.label(
+        frame.label,
+        appearance
+        .bind(p => p.ink)
+        .unwrap_or(
+          c.paint.color(
+            if frame.role == Except {
+              "security-ink"
+            } else {
+              "muted"
+            },
+          ),
+        ),
+        "rr-frame-label",
+      ),
+    ]
+    children.append(c.decorations(frame.owner, frame.rect))
     frames.push(
       c.element(
         "g",
         attrs=[("class", "rr-frame rr-" + role), ("data-owner", frame.owner)],
-        children=[
-          c.rect(
-            "rr-frame-box",
-            frame.rect,
-            8.0,
-            "none",
-            c.paint.color(
-              if frame.role == Except {
-                "security-stroke"
-              } else {
-                "muted"
-              },
-            ),
-            dash="5 4",
-            width="1.2",
-          ),
-          c.label(
-            frame.label,
-            c.paint.color(
-              if frame.role == Except {
-                "security-ink"
-              } else {
-                "muted"
-              },
-            ),
-            "rr-frame-label",
-          ),
-        ],
+        children~,
       ),
     )
   }
@@ -1133,7 +1188,7 @@ fn paint_railroad(
       "rr-\{hash.to_string(radix=16)}-"
     }
   }
-  let output = @writer.to_string(scope_svg(root, prefix, theme))
+  let output = @writer.to_string(scope_svg(root, prefix, theme, overrides~))
   if output.length() > limits.output_units {
     return failed([
       @diagrams.Diagnostic::error(

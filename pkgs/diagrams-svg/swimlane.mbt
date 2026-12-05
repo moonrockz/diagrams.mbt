@@ -1,6 +1,7 @@
 ///|
 priv struct SwimlanePaint {
   paint : Paint
+  overrides : Overrides
   kind : String
   state_roles : Map[String, @state.State]
   state_regions : Map[String, @state.Region]
@@ -175,14 +176,17 @@ fn SwimlanePaint::label(
   self : SwimlanePaint,
   label : @swimlane_layout.Label,
   inverted~ : Bool = false,
+  ink? : String,
 ) -> @writer.Node {
-  let color = if inverted {
-    self.paint.color("bg")
-  } else {
-    label.family
-    .map(f => self.paint.color(f.name() + "-ink"))
-    .unwrap_or(self.paint.color("text"))
-  }
+  let color = ink.unwrap_or_else(() => {
+    if inverted {
+      self.paint.color("bg")
+    } else {
+      label.family
+      .map(f => self.paint.color(f.name() + "-ink"))
+      .unwrap_or(self.paint.color("text"))
+    }
+  })
   let children = []
   for i, line in label.text.split("\n") {
     children.push(
@@ -378,6 +382,9 @@ fn SwimlanePaint::shape(
   } else {
     self.paint.color("bg")
   }
+  let appearance = self.overrides.element(shape.id)
+  let stroke = appearance.bind(p => p.stroke).unwrap_or(stroke)
+  let fill = appearance.bind(p => p.fill).unwrap_or(fill)
   let empty = ["text"].contains(shape.shape)
   let attrs = [
     (
@@ -510,7 +517,15 @@ fn SwimlanePaint::shape(
       self.label(
         label,
         inverted=filled && shape.outline_box.contains(label.box),
+        ink?=appearance.bind(p => p.ink),
       ),
+    )
+  }
+  let decorations = self.overrides.decorations_of(shape.id)
+  if !decorations.is_empty() {
+    let b = shape.outline_box
+    children.append(
+      decoration_nodes(decorations[:], b.x, b.y, b.width, b.height),
     )
   }
   self.element("g", attrs~, children~)
@@ -592,6 +607,7 @@ fn paint_swimlane(
   hidden_containers~ : ArrayView[String] = [],
   parent_overrides~ : ArrayView[(String, String?)] = [],
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  overrides~ : Overrides = Overrides::none(),
 ) -> @render.Rendered {
   if !connector_options_valid(connectors) {
     return @render.Rendered::failed("image/svg+xml", [
@@ -626,6 +642,7 @@ fn paint_swimlane(
   }
   let c = SwimlanePaint::{
     kind,
+    overrides,
     state_separators,
     state_bounds: Map(geometry.shapes.map(s => (s.id, s))),
     state_roles: Map(
@@ -647,7 +664,9 @@ fn paint_swimlane(
   }
   let defs = []
   if mode == Adaptive {
-    defs.push(c.element("style", children=[c.text(style_sheet(theme))]))
+    defs.push(
+      c.element("style", children=[c.text(style_sheet(theme) + overrides.css())]),
+    )
   }
   let color = c.paint.color("arrow")
   for
@@ -863,7 +882,7 @@ fn paint_swimlane(
       Text(_) => ()
       Element(name, attrs, children) => {
         if name == "style" {
-          occurrences += 4
+          occurrences += 4 + overrides.selectors()
         }
         for (key, _) in attrs {
           if key == "id" || key == "marker-start" || key == "marker-end" {
@@ -906,7 +925,7 @@ fn paint_swimlane(
   if prefix.length() > prefix_limit {
     return prefix_failure()
   }
-  let output = @writer.to_string(scope_svg(root, prefix, theme))
+  let output = @writer.to_string(scope_svg(root, prefix, theme, overrides~))
   if output.length() > limits.output_units {
     return @render.Rendered::failed("image/svg+xml", [
       @diagrams.Diagnostic::error(

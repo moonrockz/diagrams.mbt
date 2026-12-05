@@ -63,9 +63,13 @@ fn BpmnPaint::label(
   let family = label.font.name
     .map(name => self.font_name(name))
     .unwrap_or(font_stack)
-  let color = label.family
-    .map(f => self.paint.color("\{f.name()}-ink"))
-    .unwrap_or(self.paint.color("text"))
+  let color = match self.overrides.element(label.owner).bind(p => p.ink) {
+    Some(ink) => ink
+    None =>
+      label.family
+      .map(f => self.paint.color("\{f.name()}-ink"))
+      .unwrap_or(self.paint.color("text"))
+  }
   for i, line in lines {
     let y = center_y -
       height / 2.0 +

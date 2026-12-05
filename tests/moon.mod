@@ -1,17 +1,17 @@
 name = "moonrockz/diagrams-tests"
 
-version = "0.6.0"
+version = "0.7.0"
 
 import {
-  "moonrockz/bpmn@0.6.0",
-  "moonrockz/diagrams-query@0.6.0",
-  "moonrockz/diagrams-bpmn@0.6.0",
-  "moonrockz/diagrams-animated@0.6.0",
-  "moonrockz/diagrams@0.6.0",
-  "moonrockz/diagrams-mermaid@0.6.0",
-  "moonrockz/diagrams-plantuml@0.6.0",
-  "moonrockz/diagrams-svg@0.6.0",
-  "moonrockz/diagrams-raster@0.6.0",
+  "moonrockz/bpmn@0.7.0",
+  "moonrockz/diagrams-query@0.7.0",
+  "moonrockz/diagrams-bpmn@0.7.0",
+  "moonrockz/diagrams-animated@0.7.0",
+  "moonrockz/diagrams@0.7.0",
+  "moonrockz/diagrams-mermaid@0.7.0",
+  "moonrockz/diagrams-plantuml@0.7.0",
+  "moonrockz/diagrams-svg@0.7.0",
+  "moonrockz/diagrams-raster@0.7.0",
   "moonbitlang/x@0.5.10",
   "mizchi/svg@0.2.4",
   "Milky2018/xml@0.6.1",

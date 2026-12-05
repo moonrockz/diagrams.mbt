@@ -1,0 +1,279 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/observation"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/data-tree",
+  "moonrockz/diagrams/ebnf",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/regex",
+  "moonrockz/diagrams/render",
+  "moonrockz/diagrams/sequence",
+  "moonrockz/diagrams/state",
+  "moonrockz/diagrams/swimlane",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ArchitectureElement {
+  Diagram(String)
+  Group(@architecture.Group)
+  Service(@architecture.Service)
+  Junction(@architecture.Junction)
+  Connection(@architecture.Connection)
+  Alignment(@architecture.Alignment)
+}
+pub fn ArchitectureElement::equal(Self, Self) -> Bool
+pub fn ArchitectureElement::id(Self) -> String?
+pub fn ArchitectureElement::kind_name(Self) -> String
+pub fn ArchitectureElement::not_equal(Self, Self) -> Bool
+pub fn ArchitectureElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BpmnElement {
+  Diagram(String)
+  Node(@bpmn.Node)
+  Flow(@bpmn.Flow)
+}
+pub fn BpmnElement::equal(Self, Self) -> Bool
+pub fn BpmnElement::id(Self) -> String?
+pub fn BpmnElement::kind_name(Self) -> String
+pub fn BpmnElement::not_equal(Self, Self) -> Bool
+pub fn BpmnElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Control {
+  Continue
+  SkipChildren
+  Stop
+}
+pub fn Control::equal(Self, Self) -> Bool
+pub fn Control::not_equal(Self, Self) -> Bool
+pub fn Control::to_repr(Self) -> @debug.Repr
+
+pub struct Cursor {
+  // private fields
+}
+pub fn Cursor::fail(Self) -> Unit
+pub fn Cursor::next(Self, control? : Control) -> Observation?
+pub fn Cursor::outcome(Self) -> Outcome
+pub fn Cursor::stop(Self) -> Unit
+pub fn Cursor::tree(Self) -> Tree
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DataTreeElement {
+  Diagram(String)
+  Node(@data-tree.Node)
+  Member(@data-tree.Member)
+  Highlight(@data-tree.Highlight)
+}
+pub fn DataTreeElement::equal(Self, Self) -> Bool
+pub fn DataTreeElement::id(Self) -> String?
+pub fn DataTreeElement::kind_name(Self) -> String
+pub fn DataTreeElement::not_equal(Self, Self) -> Bool
+pub fn DataTreeElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EbnfElement {
+  Diagram(String)
+  Rule(@ebnf.Rule)
+  Note(String, String)
+  Node(@ebnf.Node)
+}
+pub fn EbnfElement::equal(Self, Self) -> Bool
+pub fn EbnfElement::id(Self) -> String?
+pub fn EbnfElement::kind_name(Self) -> String
+pub fn EbnfElement::not_equal(Self, Self) -> Bool
+pub fn EbnfElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Element {
+  Sequence(SequenceElement)
+  Bpmn(BpmnElement)
+  Swimlane(SwimlaneElement)
+  State(StateElement)
+  Flowchart(FlowchartElement)
+  Architecture(ArchitectureElement)
+  Regex(RegexElement)
+  Ebnf(EbnfElement)
+  DataTree(DataTreeElement)
+}
+pub fn Element::equal(Self, Self) -> Bool
+pub fn Element::family(Self) -> String
+pub fn Element::id(Self) -> String?
+pub fn Element::kind_name(Self) -> String
+pub fn Element::not_equal(Self, Self) -> Bool
+pub fn Element::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FlowchartElement {
+  Diagram(String)
+  Lane(@flowchart.Lane)
+  Group(@flowchart.Group)
+  Node(@flowchart.Node)
+  Connection(@flowchart.Connection)
+  Note(@flowchart.Note)
+  Region(@flowchart.Region)
+  Branch(@flowchart.Branch)
+}
+pub fn FlowchartElement::equal(Self, Self) -> Bool
+pub fn FlowchartElement::id(Self) -> String?
+pub fn FlowchartElement::kind_name(Self) -> String
+pub fn FlowchartElement::not_equal(Self, Self) -> Bool
+pub fn FlowchartElement::to_repr(Self) -> @debug.Repr
+
+pub struct Handle {
+  ordinal : Int32
+  // private fields
+}
+pub fn Handle::equal(Self, Self) -> Bool
+pub fn Handle::not_equal(Self, Self) -> Bool
+pub fn Handle::ordinal(Self) -> Int32
+pub fn Handle::same(Self, Self) -> Bool
+pub fn Handle::to_repr(Self) -> @debug.Repr
+pub impl Eq for Handle
+pub impl @debug.Debug for Handle
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IdentityError {
+  RevisionMismatch
+  OutOfRange
+}
+pub fn IdentityError::equal(Self, Self) -> Bool
+pub fn IdentityError::not_equal(Self, Self) -> Bool
+pub fn IdentityError::to_repr(Self) -> @debug.Repr
+
+pub struct IndexLimits {
+  elements : Int32
+  depth : Int32
+  work : Int32
+}
+pub fn IndexLimits::new(elements? : Int32, depth? : Int32, work? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Observation {
+  phase : Phase
+  ordinal : Int32
+  parent : Int32?
+  path : ReadOnlyArray[Int32]
+  element : Element
+  span : @diagrams.Span?
+}
+pub fn Observation::equal(Self, Self) -> Bool
+pub fn Observation::not_equal(Self, Self) -> Bool
+pub fn Observation::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Outcome {
+  Running
+  Completed
+  Stopped
+  LimitExceeded
+  Failed
+}
+pub fn Outcome::equal(Self, Self) -> Bool
+pub fn Outcome::not_equal(Self, Self) -> Bool
+pub fn Outcome::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Phase {
+  Enter
+  Leave
+}
+pub fn Phase::equal(Self, Self) -> Bool
+pub fn Phase::not_equal(Self, Self) -> Bool
+pub fn Phase::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RegexElement {
+  Diagram(String)
+  Node(@regex.Node)
+}
+pub fn RegexElement::equal(Self, Self) -> Bool
+pub fn RegexElement::id(Self) -> String?
+pub fn RegexElement::kind_name(Self) -> String
+pub fn RegexElement::not_equal(Self, Self) -> Bool
+pub fn RegexElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SequenceElement {
+  Diagram(String?)
+  Box(@sequence.BoxGroup)
+  Participant(@sequence.Participant)
+  Event(@sequence.Event)
+  Section(@sequence.Section)
+}
+pub fn SequenceElement::equal(Self, Self) -> Bool
+pub fn SequenceElement::id(Self) -> String?
+pub fn SequenceElement::kind_name(Self) -> String
+pub fn SequenceElement::not_equal(Self, Self) -> Bool
+pub fn SequenceElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StateElement {
+  Diagram(String)
+  Region(@state.Region)
+  State(@state.State)
+  Note(@state.Note)
+  Transition(@state.Transition)
+}
+pub fn StateElement::equal(Self, Self) -> Bool
+pub fn StateElement::id(Self) -> String?
+pub fn StateElement::kind_name(Self) -> String
+pub fn StateElement::not_equal(Self, Self) -> Bool
+pub fn StateElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SwimlaneElement {
+  Diagram(String)
+  Lane(@swimlane.Lane)
+  Group(@swimlane.Group)
+  Node(@swimlane.Node)
+  Connection(@swimlane.Connection)
+}
+pub fn SwimlaneElement::equal(Self, Self) -> Bool
+pub fn SwimlaneElement::id(Self) -> String?
+pub fn SwimlaneElement::kind_name(Self) -> String
+pub fn SwimlaneElement::not_equal(Self, Self) -> Bool
+pub fn SwimlaneElement::to_repr(Self) -> @debug.Repr
+
+pub struct Tree {
+  // private fields
+}
+pub fn Tree::architecture(@architecture.Architecture, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::bpmn(@bpmn.Bpmn, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::children(Self, Int32) -> ReadOnlyArray[Int32]
+pub fn Tree::cursor(Self, observations_limit? : Int32, visits_limit? : Int32, depth_limit? : Int32) -> Cursor
+pub fn Tree::data_tree(@data-tree.DataTree, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::depth(Self) -> Int32
+pub fn Tree::ebnf(@ebnf.Grammar, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::element(Self, Int32) -> Element?
+pub fn Tree::find(Self, String) -> ReadOnlyArray[Int32]
+pub fn Tree::flowchart(@flowchart.Flowchart, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn[S] Tree::fold(Self, S, (S, Observation) -> (S, Control) raise?, observations_limit? : Int32) -> (S, Outcome) raise?
+pub fn Tree::handle(Self, Int32) -> Handle?
+pub fn Tree::length(Self) -> Int32
+pub fn Tree::lookup(Self, Handle) -> Result[Element, IdentityError]
+pub fn Tree::of(@render.Diagram, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::owns(Self, Handle) -> Bool
+pub fn Tree::parent(Self, Int32) -> Int32?
+pub fn Tree::regex(@regex.Regex, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::resolve(Self, Handle) -> Element?
+pub fn Tree::revision_label(Self) -> Int32
+pub fn Tree::sequence(@sequence.Sequence, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::slot(Self, Int32) -> Int32
+pub fn Tree::span(Self, Int32) -> @diagrams.Span?
+pub fn Tree::state(@state.StateDiagram, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::swimlane(@swimlane.Swimlane, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::walk(Self, (Observation) -> Control raise?, observations_limit? : Int32, visits_limit? : Int32, depth_limit? : Int32) -> Outcome raise?
+
+// Type aliases
+
+// Traits

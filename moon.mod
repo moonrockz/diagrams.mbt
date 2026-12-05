@@ -1,6 +1,6 @@
 name = "moonrockz/diagrams-workspace"
 
-version = "0.6.0"
+version = "0.7.0"
 
 description = "diagrams.mbt workspace"
 

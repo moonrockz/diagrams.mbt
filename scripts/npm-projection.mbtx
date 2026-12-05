@@ -1,0 +1,22 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// The Node harness measures the JS/Wasm boundary and host GC directly.
+async fn main {
+  let code = @process.run(
+    "node",
+    ["--expose-gc", "apps/npm/tests/measure-projection.mjs"],
+    stdout=@stdio.stdout,
+    stderr=@stdio.stderr,
+  )
+  if code != 0 {
+    @env.exit(if code > 0 { code } else { 1 })
+  }
+}

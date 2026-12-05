@@ -1783,6 +1783,18 @@ fn declarations_source(model : Model, entry : String) -> String {
       "\n/** Calls `\{op.pkg}.\{op.name}`. */\nexport declare function \{camel(op.name)}(\{params.join(", ")}): \{ts_type(op.sig.result, "", model, false)};\n",
     )
   }
+  if model.ops.any(op => op.entry == entry && op.name == "open_traversal") {
+    out.write_string(
+      "\nexport { createDecider, createSession, waitForInput } from \"./decision.js\";\nexport type * as Decision from \"./decision.js\";\n",
+    )
+    out.write_string(
+      "\n/** Push structural observations; callback control takes effect before advancing. */\nexport declare function walk(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenTraversalOptions): Observation.Outcome;\n" +
+      "\n/** A host policy: partial override data for an entered element, or nothing. The adapter supplies the ordinal. */\nexport type Policy = (observation: Observation.Observation) => Omit<Facade.OverrideData, \"ordinal\"> | readonly Omit<Facade.OverrideData, \"ordinal\">[] | undefined | void;\n" +
+      "\n/** Collect the overrides of host policies in caller order. */\nexport declare function overrides(source: string, policies: readonly Policy[]): Facade.OverrideData[];\n" +
+      "\n/** Render with host policies through the shared projection. */\nexport declare function renderWith(source: string, policies: readonly Policy[], options?: RenderProjectionOptions): Render.Rendered;\n" +
+      "\n/** The logical view with host policies, for custom renderers. */\nexport declare function projectWith(source: string, policies: readonly Policy[], options?: ProjectViewOptions): Facade.ProjectedView;\n",
+    )
+  }
   out.to_string()
 }
 
@@ -1831,6 +1843,14 @@ fn wrapper_source(model : Model, entry : String) -> String {
     }
     out.write_string(
       "\nexport function \{camel(op.name)}(\{names.join(", ")}) {\n  return call(core.\{camel(op.name)}(\{args.join(", ")}));\n}\n",
+    )
+  }
+  if model.ops.any(op => op.entry == entry && op.name == "open_traversal") {
+    out.write_string(
+      "\nexport { createDecider, createSession, waitForInput } from \"./decision.js\";\n",
+    )
+    out.write_string(
+      "\nimport { walkWith, overridesWith, renderWith as renderWithApi, projectWith as projectWithApi } from \"./traversal.js\";\nconst api = { openTraversal, nextTraversal, closeTraversal, renderProjection, projectView };\nexport function walk(source, consume, options) {\n  return walkWith(api, source, consume, options);\n}\nexport function overrides(source, policies) {\n  return overridesWith(api, source, policies);\n}\nexport function renderWith(source, policies, options) {\n  return renderWithApi(api, source, policies, options);\n}\nexport function projectWith(source, policies, options) {\n  return projectWithApi(api, source, policies, options);\n}\n",
     )
   }
   out.to_string()

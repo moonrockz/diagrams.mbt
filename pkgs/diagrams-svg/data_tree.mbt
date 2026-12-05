@@ -3,6 +3,7 @@
 /// characters that XML forbids and stops at the output limit.
 priv struct DataPaint {
   paint : Paint
+  overrides : Overrides
   diagnostics : Array[@diagrams.Diagnostic]
   limit : Int32
   mut used : Int32
@@ -149,6 +150,7 @@ fn DataPaint::label(
   self : DataPaint,
   class : String,
   label : @data_tree_layout.Label,
+  ink? : String,
 ) -> @writer.Node {
   let step = if label.size >= 16.0 { 21.0 } else { 17.0 }
   let x = data_number(label.box.x)
@@ -177,7 +179,7 @@ fn DataPaint::label(
       ("font-family", font_stack),
       ("font-size", data_number(label.size)),
       ("font-weight", label.weight.to_string()),
-      ("fill", self.paint.color(label.ink.token())),
+      ("fill", ink.unwrap_or_else(() => self.paint.color(label.ink.token()))),
     ],
     children=lines,
   )
@@ -197,17 +199,27 @@ fn DataPaint::row(
   if row.highlighted {
     attrs.push(("data-highlight", "true"))
   }
+  let appearance = self.overrides.element(row.entry)
+  let ink = appearance.bind(p => p.ink)
   let children = [
     self.rect(
       "data-row-bounds",
       row.box,
-      self.paint.color(if row.highlighted { "cloud-fill" } else { "mask" }),
-      self.paint.color(
-        if row.highlighted {
-          "cloud-stroke"
-        } else {
-          "external-stroke"
-        },
+      appearance
+      .bind(p => p.fill)
+      .unwrap_or(
+        self.paint.color(if row.highlighted { "cloud-fill" } else { "mask" }),
+      ),
+      appearance
+      .bind(p => p.stroke)
+      .unwrap_or(
+        self.paint.color(
+          if row.highlighted {
+            "cloud-stroke"
+          } else {
+            "external-stroke"
+          },
+        ),
       ),
       if row.highlighted {
         "1.5"
@@ -217,10 +229,10 @@ fn DataPaint::row(
     ),
   ]
   if row.key is Some(key) {
-    children.push(self.label("data-key", key))
+    children.push(self.label("data-key", key, ink?))
   }
   if row.value is Some(value) {
-    children.push(self.label("data-value", value))
+    children.push(self.label("data-value", value, ink?))
   }
   self.element("g", attrs~, children~)
 }
@@ -242,17 +254,22 @@ fn DataPaint::box(
   if box.highlighted {
     attrs.push(("data-highlight", "true"))
   }
+  let appearance = self.overrides.element(box.node)
   let children = [
     self.rect(
       "data-box-frame",
       box.box,
-      self.paint.color("mask"),
-      self.paint.color(
-        if box.highlighted {
-          "cloud-stroke"
-        } else {
-          "external-stroke"
-        },
+      appearance.bind(p => p.fill).unwrap_or(self.paint.color("mask")),
+      appearance
+      .bind(p => p.stroke)
+      .unwrap_or(
+        self.paint.color(
+          if box.highlighted {
+            "cloud-stroke"
+          } else {
+            "external-stroke"
+          },
+        ),
       ),
       if box.highlighted {
         "2.5"
@@ -263,7 +280,9 @@ fn DataPaint::box(
     ),
   ]
   if box.label is Some(label) {
-    children.push(self.label("data-value", label))
+    children.push(
+      self.label("data-value", label, ink?=appearance.bind(p => p.ink)),
+    )
   }
   for row in box.rows {
     if self.failed {
@@ -285,7 +304,26 @@ fn DataPaint::box(
       ]),
     )
   }
+  // Decorations draw above the rows: the box first, then each row in order.
+  children.append(self.decorations(box.node, box.box))
+  for row in box.rows {
+    children.append(self.decorations(row.entry, row.box))
+  }
   self.element("g", attrs~, children~)
+}
+
+///|
+/// Projection decorations of an element around a box; none without overrides.
+fn DataPaint::decorations(
+  self : DataPaint,
+  id : String,
+  r : @data_tree_layout.Rect,
+) -> Array[@writer.Node] {
+  let decorations = self.overrides.decorations_of(id)
+  if decorations.is_empty() {
+    return []
+  }
+  decoration_nodes(decorations[:], r.x, r.y, r.width, r.height)
 }
 
 ///|
@@ -311,6 +349,7 @@ fn paint_data_tree(
   limits : @data_tree_layout.Limits,
   precomputed? : @data_tree_layout.Result,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  overrides~ : Overrides = Overrides::none(),
 ) -> @render.Rendered {
   if !connector_options_valid(connectors) {
     return @render.Rendered::failed("image/svg+xml", [
@@ -331,6 +370,7 @@ fn paint_data_tree(
   let theme = data_theme(theme)
   let c : DataPaint = {
     paint: { theme, mode, },
+    overrides,
     diagnostics,
     limit: limits.output_units,
     used: 0,
@@ -338,7 +378,9 @@ fn paint_data_tree(
   }
   let defs = []
   if mode == Adaptive {
-    defs.push(c.element("style", children=[c.text(style_sheet(theme))]))
+    defs.push(
+      c.element("style", children=[c.text(style_sheet(theme) + overrides.css())]),
+    )
   }
   defs.push(
     c.element(
@@ -470,7 +512,11 @@ fn paint_data_tree(
   }
   // The scoped style sheet repeats the prefix four times; the marker and its
   // two references use it too.
-  let occurrences = (if mode == Adaptive { 4 } else { 0 }) +
+  let occurrences = (if mode == Adaptive {
+      4 + overrides.selectors()
+    } else {
+      0
+    }) +
     2 +
     connector_nodes.length()
   let prefix_limit = (limits.output_units - original.length() - 128) /
@@ -500,7 +546,7 @@ fn paint_data_tree(
   if prefix.length() > prefix_limit {
     return prefix_failure()
   }
-  let output = @writer.to_string(scope_svg(root, prefix, theme))
+  let output = @writer.to_string(scope_svg(root, prefix, theme, overrides~))
   if output.length() > limits.output_units {
     return @render.Rendered::failed("image/svg+xml", [
       @diagrams.Diagnostic::error(

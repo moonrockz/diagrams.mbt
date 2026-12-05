@@ -122,6 +122,7 @@ Tasks are MoonBit scripts under `scripts/`, run through `moonx` by mise.
 | `mise run test:python-native` | Build the Python extension for this host and test it with CPython 3.12 and 3.15 |
 | `mise run npm:generate` | Generate the npm binding, wrapper and types from the interfaces and `apps/npm/binding.json` |
 | `mise run test:npm` | Build the npm package, type-check its TypeScript consumer and compare it with the native library |
+| `mise run measure:projection` | Measure flowchart observation and projection costs in both npm builds |
 | `mise run test:npm-consumer` | Pack the npm package, install it in an empty project and run it on Node.js 20, the pinned Node.js and Chromium |
 | `mise run test:native-zig` | Test native code using external `moonrockz/zig-cross@0.5.0` |
 | `mise run clean` | Remove build artifacts |
@@ -133,7 +134,7 @@ Pass `--jobs=N` after the task separator to limit parallel work in `test` or
 
 ## Layout
 
-- `moon.mod` holds the shared version, currently `0.6.0`.
+- `moon.mod` holds the shared version, currently `0.7.0`.
 - `moon.work` lists the workspace members.
 - `pkgs/bpmn/` is the independent BPMN document module, with MoonBit core dependencies only.
 - `pkgs/diagrams-bpmn/` selects document views and adapts them to the shared BPMN model.

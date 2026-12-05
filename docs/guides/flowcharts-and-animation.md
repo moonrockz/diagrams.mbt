@@ -11,6 +11,9 @@ reader or renderer. Nodes keep typed roles independently of their shapes.
 Connections keep explicit identities, markers, directions and labels. Groups
 and explicit lanes remain separate. Notes and condition/join text stay data.
 
+For push observations, pure decisions and theme-based projections, see
+[Observe, decide and project a flowchart](reactive-flowcharts.md).
+
 ## Read native source
 
 For Mermaid, `read_diagram(source)` returns `ParsedDiagram::Flowchart(ast)` and a

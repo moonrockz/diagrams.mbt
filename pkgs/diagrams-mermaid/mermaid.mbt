@@ -34,28 +34,37 @@ pub fn to_sequence(diagram : @ast.Diagram) -> SequenceConversion {
 }
 
 ///|
-/// Read `source` and render it with archify's classic theme as adaptive SVG.
-/// The result has the diagnostics of reading, converting and rendering. A
-/// source without a diagram gives no output.
-pub fn render_svg(
-  source : String,
-  renderer~ : @svg.SvgRenderer = @svg.SvgRenderer::new(),
-) -> @render.Rendered {
+/// The shared model of a Mermaid source, with reading and conversion
+/// diagnostics. `diagram` is absent when reading or conversion has an error.
+pub struct DiagramResult {
+  diagram : @render.Diagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+/// Read `source` and convert it to the shared model of its family.
+pub fn to_diagram(source : String) -> DiagramResult {
   let r = read_diagram(source)
   if r.ast == None &&
     r.diagnostics.iter().any(d => d.code == "mermaid/unsupported-diagram") {
     let legacy = read(source)
     if !legacy.diagnostics.is_empty() &&
       legacy.diagnostics.iter().all(d => d.code != "mermaid/unknown-statement") {
-      return @render.Rendered::failed("image/svg+xml", legacy.diagnostics[:])
+      return { diagram: None, diagnostics: legacy.diagnostics, }
     }
   }
   let diagnostics = r.diagnostics.iter().to_array()
   if diagnostics.iter().any(d => d.severity == @diagrams.Severity::Error) {
-    return @render.Rendered::failed("image/svg+xml", diagnostics[:])
+    return {
+      diagram: None,
+      diagnostics: ReadOnlyArray::from_array(diagnostics),
+    }
   }
   guard r.ast is Some(ast) else {
-    return @render.Rendered::failed("image/svg+xml", diagnostics[:])
+    return {
+      diagram: None,
+      diagnostics: ReadOnlyArray::from_array(diagnostics),
+    }
   }
   let model = match ast {
     State(ast) => {
@@ -102,9 +111,31 @@ pub fn render_svg(
     }
   }
   guard model is Some(model) else {
-    return @render.Rendered::failed("image/svg+xml", diagnostics[:])
+    return {
+      diagram: None,
+      diagnostics: ReadOnlyArray::from_array(diagnostics),
+    }
   }
   if diagnostics.iter().any(d => d.severity == @diagrams.Severity::Error) {
+    return {
+      diagram: None,
+      diagnostics: ReadOnlyArray::from_array(diagnostics),
+    }
+  }
+  { diagram: Some(model), diagnostics: ReadOnlyArray::from_array(diagnostics), }
+}
+
+///|
+/// Read `source` and render it with archify's classic theme as adaptive SVG.
+/// The result has the diagnostics of reading, converting and rendering. A
+/// source without a diagram gives no output.
+pub fn render_svg(
+  source : String,
+  renderer~ : @svg.SvgRenderer = @svg.SvgRenderer::new(),
+) -> @render.Rendered {
+  let converted = to_diagram(source)
+  let diagnostics = converted.diagnostics.iter().to_array()
+  guard converted.diagram is Some(model) else {
     return @render.Rendered::failed("image/svg+xml", diagnostics[:])
   }
   let rendered = @render.Renderer::render(renderer, model)

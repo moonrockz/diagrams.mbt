@@ -82,7 +82,7 @@ let license_files : Array[(String, String)] = [
 /// The documents whose example blocks must be equal to the example files.
 let example_documents : Array[String] = [
   "apps/npm/package/README.md", "apps/npm/package-wasm/README.md", "docs/npm/getting-started.md",
-  "docs/npm/webassembly.md",
+  "docs/npm/projections.md", "docs/npm/webassembly.md",
 ]
 
 ///|
@@ -96,7 +96,9 @@ let wasm_dir : String = "apps/npm/package-wasm"
 ///|
 /// The files that the WebAssembly package shares with `apps/npm/package` besides the
 /// wrapper and the types of each entry point (design API-1 of add-npm-wasm-entry).
-let shared_files : Array[String] = ["runtime.js", "runtime.d.ts", "index.d.ts"]
+let shared_files : Array[String] = [
+  "runtime.js", "runtime.d.ts", "index.d.ts", "traversal.js", "decision.js", "decision.d.ts",
+]
 
 ///|
 /// The wasm-opt passes for the wasm-gc module of an entry point (openspec change
@@ -333,6 +335,25 @@ async fn check_consumer() -> Unit {
   for name in examples {
     println("▶️  \{name}")
     run("node", ["\{consumer_dir}/examples/\{name}"])
+    // Qualify the same examples against the WebAssembly package.
+    let source = @fs.read_file("\{consumer_dir}/examples/\{name}")
+      .text()
+      .replace_all(
+        old="\"@moonrockz/diagrams/mermaid\"",
+        new="\"../../apps/npm/package-wasm/mermaid.js\"",
+      )
+      .replace_all(
+        old="\"@moonrockz/diagrams-wasm/mermaid\"",
+        new="\"../../apps/npm/package-wasm/mermaid.js\"",
+      )
+      .replace_all(
+        old="\"@moonrockz/diagrams\"",
+        new="\"../../apps/npm/package-wasm/index.js\"",
+      )
+    let wasm_example = "\{out_dir}/wasm-example-\{name}"
+    @fs.write_file(wasm_example, source)
+    println("▶️  \{name} (wasm-gc)")
+    run("node", [wasm_example])
   }
   let problems = []
   for document in example_documents {

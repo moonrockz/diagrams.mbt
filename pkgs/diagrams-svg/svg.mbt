@@ -166,6 +166,7 @@ fn Paint::label(
   self : Paint,
   class : String,
   l : @layout.Label,
+  ink? : String,
 ) -> @writer.Node {
   let children = l.content
     .split("\n")
@@ -190,7 +191,7 @@ fn Paint::label(
       ("font-family", font_stack),
       ("font-size", l.size.to_string()),
       ("font-weight", l.weight.to_string()),
-      ("fill", self.ink(l.ink)),
+      ("fill", ink.unwrap_or_else(() => self.ink(l.ink))),
     ],
     children~,
   )
@@ -293,6 +294,7 @@ fn paint(
   id_prefix : String?,
   geometry? : @layout.Geometry,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  overrides~ : Overrides = Overrides::none(),
 ) -> (String, Array[@diagrams.Diagnostic]) {
   if !connector_options_valid(connectors) {
     return (
@@ -312,7 +314,9 @@ fn paint(
   let defs : Array[@writer.Node] = []
   if mode == Adaptive {
     defs.push(
-      @writer.element("style", children=[@writer.text(style_sheet(theme))]),
+      @writer.element("style", children=[
+        @writer.text(style_sheet(theme) + overrides.css()),
+      ]),
     )
   }
   let icon_ids : Map[String, Bool] = Map([])
@@ -337,8 +341,15 @@ fn paint(
   let arrow = p.color("arrow")
   let backgrounds : Array[@writer.Node] = []
   let foregrounds : Array[@writer.Node] = []
+  // Decorations of elements without their own group draw above everything.
+  let overlay : Array[@writer.Node] = []
   // A theme-background mask makes every author tint independent of nesting.
-  fn band(class : String, box : @layout.Rect, colour : String?) -> Unit {
+  fn band(
+    class : String,
+    box : @layout.Rect,
+    colour : String?,
+    appearance : ElementPaint?,
+  ) -> Unit {
     backgrounds.push(rect("band-mask", box, 6, bg))
     let fill = match colour {
       Some(raw) =>
@@ -356,15 +367,33 @@ fn paint(
         }
       None => p.color("external-fill")
     }
-    backgrounds.push(rect(class, box, 6, fill, stroke=arrow))
+    let fill = appearance.bind(a => a.fill).unwrap_or(fill)
+    let stroke = appearance.bind(a => a.stroke).unwrap_or(arrow)
+    backgrounds.push(rect(class, box, 6, fill, stroke~))
   }
   for group in g.groups {
-    band("box-group", group.box, group.group.colour)
+    let appearance = overrides.element(group.group.id)
+    band("box-group", group.box, group.group.colour, appearance)
     foregrounds.push(rect("mask", group.chip, 3, mask))
-    foregrounds.push(p.label("group-label", group.label))
+    foregrounds.push(
+      p.label("group-label", group.label, ink?=appearance.bind(a => a.ink)),
+    )
+    let decorations = overrides.decorations_of(group.group.id)
+    if !decorations.is_empty() {
+      let b = group.box
+      overlay.append(
+        decoration_nodes(
+          decorations[:],
+          b.x.to_double(),
+          b.y.to_double(),
+          b.width.to_double(),
+          b.height.to_double(),
+        ),
+      )
+    }
   }
   for frame in g.frames {
-    band("frame", frame.box, frame.colour)
+    band("frame", frame.box, frame.colour, None)
     if frame.chip is Some(c) {
       foregrounds.push(rect("mask", c, 3, mask))
     }
@@ -542,16 +571,21 @@ fn paint(
       part.participant.link,
       part.participant.properties.bind(props => props.description),
     )
+    let appearance = overrides.element(part.id)
     let children = [
       rect("mask", part.box, 6, mask),
       rect(
         "box",
         part.box,
         6,
-        p.color("\{part.family.name()}-fill"),
-        stroke=p.color("\{part.family.name()}-stroke"),
+        appearance
+        .bind(a => a.fill)
+        .unwrap_or(p.color("\{part.family.name()}-fill")),
+        stroke=appearance
+          .bind(a => a.stroke)
+          .unwrap_or(p.color("\{part.family.name()}-stroke")),
       ),
-      p.label("p-label", part.label),
+      p.label("p-label", part.label, ink?=appearance.bind(a => a.ink)),
     ]
     if part.participant.icon is Some(icon) {
       let icon_box = part.icon_box.unwrap()
@@ -598,6 +632,19 @@ fn paint(
     }
     if part.sublabel is Some(l) {
       children.push(p.label("sublabel", l))
+    }
+    let decorations = overrides.decorations_of(part.id)
+    if !decorations.is_empty() {
+      let b = part.box
+      children.append(
+        decoration_nodes(
+          decorations[:],
+          b.x.to_double(),
+          b.y.to_double(),
+          b.width.to_double(),
+          b.height.to_double(),
+        ),
+      )
     }
     participants.push(@writer.element("g", attrs~, children~))
   }
@@ -649,6 +696,17 @@ fn paint(
         attrs=[("class", "annotations")],
         children=foregrounds,
       ),
+      ..if overlay.is_empty() {
+        []
+      } else {
+        [
+          @writer.element(
+            "g",
+            attrs=[("class", "projection-decorations")],
+            children=overlay,
+          ),
+        ]
+      },
     ],
   )
   let obstacles : Array[ConnectorObstacle] = []
@@ -765,7 +823,7 @@ fn paint(
       "seq-\{hash.to_string(radix=16)}-"
     }
   }
-  (@writer.to_string(scope_svg(root, prefix, theme)), diagnostics)
+  (@writer.to_string(scope_svg(root, prefix, theme, overrides~)), diagnostics)
 }
 
 ///|
@@ -921,6 +979,104 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
 }
 
 ///|
+/// Paint a diagram with painter overrides from a resolved scene.
+fn SvgRenderer::paint_with(
+  self : SvgRenderer,
+  diagram : @render.Diagram,
+  overrides : Overrides,
+) -> @render.Rendered {
+  if overrides.is_empty() {
+    return self.render(diagram)
+  }
+  if !connector_options_valid(self.connectors) {
+    return self.render(diagram)
+  }
+  match diagram {
+    Swimlane(s) =>
+      paint_swimlane(
+        s,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.swimlane_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    State(view) =>
+      paint_state(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.state_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    Flowchart(view) =>
+      paint_flowchart(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.flowchart_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    Sequence(sequence) => {
+      let (svg, diagnostics) = paint(
+        sequence,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        connectors=self.connectors,
+        overrides~,
+      )
+      if diagnostics.iter().any(d => d.severity == Error) {
+        @render.Rendered::failed("image/svg+xml", diagnostics)
+      } else {
+        @render.Rendered::ok(svg, "image/svg+xml", diagnostics~)
+      }
+    }
+    Bpmn(view) =>
+      paint_bpmn(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.bpmn_policy,
+        self.bpmn_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    Architecture(view) =>
+      paint_architecture(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.architecture_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    Regex(_) | Ebnf(_) => paint_railroad(diagram, self, overrides~).rendered
+    DataTree(tree) =>
+      if self.trace is Some(_) {
+        trace_kind_mismatch()
+      } else {
+        paint_data_tree(
+          tree,
+          self.theme,
+          self.mode,
+          self.id_prefix,
+          self.data_tree_limits,
+          connectors=self.connectors,
+          overrides~,
+        )
+      }
+  }
+}
+
+///|
 fn trace_kind_mismatch() -> @render.Rendered {
   @render.Rendered::failed("image/svg+xml", [
     @diagrams.Diagnostic::error(
@@ -951,6 +1107,7 @@ fn scope_svg(
   node : @writer.Node,
   prefix : String,
   theme : @theme.Theme,
+  overrides~ : Overrides = Overrides::none(),
 ) -> @writer.Node {
   match node {
     Text(_) => node
@@ -981,9 +1138,17 @@ fn scope_svg(
         attrs.push(("id", prefix + "diagram"))
       }
       let children = if name == "style" {
-        [@writer.text(style_sheet(theme, selector="svg#\{prefix}diagram"))]
+        [
+          @writer.text(
+            style_sheet(theme, selector="svg#\{prefix}diagram") +
+            overrides.css(selector="svg#\{prefix}diagram"),
+          ),
+        ]
       } else {
-        children.map(c => scope_svg(c, prefix, theme)).iter().to_array()
+        children
+        .map(c => scope_svg(c, prefix, theme, overrides~))
+        .iter()
+        .to_array()
       }
       @writer.element(name, attrs~, children~)
     }
