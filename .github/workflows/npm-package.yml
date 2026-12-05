@@ -1,0 +1,47 @@
+name: npm package
+
+# Builds the npm package @moonrockz/diagrams, runs its parity, type and fresh consumer tests, and
+# gives the verified tarball to the caller as the artifact `npm-package` (openspec
+# publish-npm-package, designs TEST-1 and REL-1). CI and Release call this workflow. It publishes
+# nothing: the npm upload runs in release.yml, the workflow of the trusted publisher.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  MISE_EXPERIMENTAL: 'true'
+
+jobs:
+  package:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Install pinned tools
+        uses: ./.github/actions/setup
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      # Parity with the native oracle, the TypeScript consumer and the example blocks of the docs.
+      - name: Test the package
+        run: mise run test:npm
+      # The browser test installs Chromium with the Playwright CLI of apps/site/bun.lock. The cache
+      # keeps the download, so the install does nothing on a hit.
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: site-playwright-${{ runner.os }}-${{ hashFiles('apps/site/bun.lock') }}
+      # Pack, check the allow-list and the budget, install without the network, and run the
+      # scenarios on Node.js 20, the pinned Node.js and Chromium.
+      - name: Test a fresh consumer
+        run: mise run test:npm-consumer
+      - name: Upload the verified tarball
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: _build/npm/*.tgz
+          if-no-files-found: error

@@ -31,11 +31,11 @@ Bead: diagrams-5f2.3
 
 Depends on group 2.
 
-- [ ] 3.1 Complete the package format of design PKG-3 with the root entry point, `README.md`, `LICENSE` and `NOTICE`; verify `npm pack --dry-run` lists only the files of the allow-list and the package has no dependency and no script.
-- [ ] 3.2 Add the strict TypeScript consumer with a pinned `typescript`: narrowing from `kind`, a tree change, each example of the README, and one incorrect call that must not compile; verify `mise run test:npm` runs the compiler and fails when the incorrect call compiles.
-- [ ] 3.3 Add `scripts/test-npm-consumer.mbtx` and the mise task `test:npm-consumer` of design TEST-1: install the tarball in an empty project without the network, run the scenarios on Node.js 20 and on the pinned version, load the entry point in the pinned Chromium, and check the budget; verify the task fails for a tarball above the budget and for a file outside the allow-list.
-- [ ] 3.4 Add the reusable workflow `.github/workflows/npm-package.yml`, call it from the CI workflow and make `ci-ok` need it; verify the job passes on the pull request and uploads the tarball as an artifact.
-- [ ] 3.5 Add `docs/npm/` with the getting-started guide and the value contract page, and the tasks and one paragraph in the root `README.md`; verify each example is a file of the TypeScript consumer and `mise run validate:examples` and the site build pass.
+- [x] 3.1 Complete the package format of design PKG-3 with the root entry point, `README.md`, `LICENSE` and `NOTICE`; verify `npm pack --dry-run` lists only the files of the allow-list and the package has no dependency and no script.
+- [x] 3.2 Add the strict TypeScript consumer with a pinned `typescript`: narrowing from `kind`, a tree change, each example of the README, and one incorrect call that must not compile; verify `mise run test:npm` runs the compiler and fails when the incorrect call compiles.
+- [x] 3.3 Add `scripts/test-npm-consumer.mbtx` and the mise task `test:npm-consumer` of design TEST-1: install the tarball in an empty project without the network, run the scenarios on Node.js 20 and on the pinned version, load the entry point in the pinned Chromium, and check the budget; verify the task fails for a tarball above the budget and for a file outside the allow-list.
+- [x] 3.4 Add the reusable workflow `.github/workflows/npm-package.yml`, call it from the CI workflow and make `ci-ok` need it; verify the job passes on the pull request and uploads the tarball as an artifact.
+- [x] 3.5 Add `docs/npm/` with the getting-started guide and the value contract page, and the tasks and one paragraph in the root `README.md`; verify each example is a file of the TypeScript consumer and `mise run validate:examples` and the site build pass.
 
 ## 4. Add the publication path
 

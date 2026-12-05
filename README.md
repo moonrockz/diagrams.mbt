@@ -38,6 +38,20 @@ print(diagrams_mbt.render_svg("flowchart TD\n  A --> B\n").output)
 See the [Python quick start](docs/python/getting-started.md). The package is
 experimental (0.0.x).
 
+## JavaScript
+
+The npm package `@moonrockz/diagrams` reads, edits, prints, converts and renders
+Mermaid diagrams in JavaScript and TypeScript with the same MoonBit code. Its values
+are typed plain data, and it has no dependencies:
+
+```ts
+import { renderSvg } from "@moonrockz/diagrams/mermaid";
+console.log(renderSvg("flowchart TD\n  A --> B\n").output);
+```
+
+See the [JavaScript quick start](docs/npm/getting-started.md). The package is
+experimental (0.x).
+
 ## Development setup
 
 Install [mise](https://mise.jdx.dev/), then run:
@@ -106,6 +120,9 @@ Tasks are MoonBit scripts under `scripts/`, run through `moonx` by mise.
 | `mise run test:site` | Test the docs site packages and run the browser smoke test on the built site |
 | `mise run python-native:wheels` | Cross-build the Python wheels for Linux, macOS and Windows with zig |
 | `mise run test:python-native` | Build the Python extension for this host and test it with CPython 3.12 and 3.15 |
+| `mise run npm:generate` | Generate the npm binding, wrapper and types from the interfaces and `apps/npm/binding.json` |
+| `mise run test:npm` | Build the npm package, type-check its TypeScript consumer and compare it with the native library |
+| `mise run test:npm-consumer` | Pack the npm package, install it in an empty project and run it on Node.js 20, the pinned Node.js and Chromium |
 | `mise run test:native-zig` | Test native code using external `moonrockz/zig-cross@0.5.0` |
 | `mise run clean` | Remove build artifacts |
 | `mise run openspec:setup` | Refresh OpenSpec skills and commands for the supported agents |
@@ -134,6 +151,8 @@ Pass `--jobs=N` after the task separator to limit parallel work in `test` or
 - `tests/` contains the unpublished acceptance suites and frozen Mermaid/BPMN corpora.
 - `apps/python-native/` builds the Python package `diagrams.mbt` (import `diagrams_mbt`): a native MoonBit
   library, a CPython adapter and the wheel builder. Its MoonBit module is not published.
+- `apps/npm/` builds the npm package `@moonrockz/diagrams`: the binding manifest, the generated
+  codec and the package directory. Its MoonBit module is not published.
 - `apps/site/` is the unpublished docs site tool `moonrockz/diagrams-site`. It
   builds the static site at `https://moonrockz.github.io/diagrams.mbt/`.
 - `docs/` and `site/` hold the content of the docs site.

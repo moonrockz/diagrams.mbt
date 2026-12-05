@@ -17,10 +17,15 @@ import {
 /// `moonx scripts/npm-package.mbtx build|test`.
 ///
 /// - `build` builds each entry package of `apps/npm/binding.json` with
-///   `moon build --target js --release` and copies its module to
-///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports.
-/// - `test` runs `build`, builds the native oracle, writes the expected result of each
-///   fixture to `_build/npm/oracle`, and runs the Node.js tests of `apps/npm/tests`.
+///   `moon build --target js --release`, copies its module to
+///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports, and
+///   copies the license files of design PKG-3 into the package directory.
+/// - `test` runs `build` and type-checks the TypeScript consumer of
+///   `apps/npm/tests/consumer` with the pinned `tsc`: the examples must compile and
+///   each file of `errors` must not. It runs each example with Node.js and checks that
+///   each example block of the README and of `docs/npm` is equal to its file. Then
+///   it builds the native oracle, writes the expected result of each fixture to
+///   `_build/npm/oracle`, and runs the Node.js tests of `apps/npm/tests`.
 ///
 /// The script exits with a nonzero code on failure.
 
@@ -44,6 +49,31 @@ let fixture_dirs : Array[String] = [
   "tests/architecture-corpus/cases", "tests/architecture-corpus/docs", "apps/site/assets/examples",
   "apps/npm/tests/fixtures/state",
 ]
+
+///|
+/// The files that the build copies into the package directory, as (source, target in
+/// `apps/npm/package`). `NOTICE` names each of them.
+let license_files : Array[(String, String)] = [
+  ("LICENSE", "LICENSE"),
+  ("apps/npm/third_party/yaml/LICENSE", "third_party/yaml/LICENSE"),
+  ("pkgs/diagrams-mermaid/NOTICE-WHATWG", "third_party/whatwg/NOTICE-WHATWG"),
+  ("pkgs/diagrams-svg/internal/icons/NOTICE.md", "third_party/icons/NOTICE.md"),
+  (
+    "pkgs/diagrams-svg/internal/icons/LICENSE-ZENUML", "third_party/icons/LICENSE-ZENUML",
+  ),
+  (
+    "pkgs/diagrams-svg/internal/icons/LICENSE-CC-BY-SA-4.0", "third_party/icons/LICENSE-CC-BY-SA-4.0",
+  ),
+]
+
+///|
+/// The documents whose example blocks must be equal to the example files.
+let example_documents : Array[String] = [
+  "apps/npm/package/README.md", "docs/npm/getting-started.md",
+]
+
+///|
+let consumer_dir : String = "apps/npm/tests/consumer"
 
 ///|
 async fn run(
@@ -80,6 +110,114 @@ fn entries(manifest : String) -> Array[String] raise {
 }
 
 ///|
+/// The example blocks of a Markdown document: each fenced block after a line
+/// `<!-- example: NAME -->`, as (NAME, the text of the block with a final newline).
+fn example_blocks(text : String) -> Array[(String, String)] raise {
+  let lines = text.split("\n").map(line => line.to_owned()).to_array()
+  let blocks = []
+  let prefix = "<!-- example: "
+  let suffix = " -->"
+  let mut i = 0
+  while i < lines.length() {
+    let line = lines[i].trim_end().to_owned()
+    i = i + 1
+    guard line.has_prefix(prefix) && line.has_suffix(suffix) else { continue }
+    let name = line[prefix.length():line.length() - suffix.length()].to_owned()
+    guard i < lines.length() && lines[i].has_prefix("```") else {
+      fail("the example marker of \{name} is not followed by a fenced block")
+    }
+    let body = StringBuilder()
+    let mut j = i + 1
+    while j < lines.length() && !lines[j].has_prefix("```") {
+      body.write_string(lines[j])
+      body.write_char('\n')
+      j = j + 1
+    }
+    guard j < lines.length() else {
+      fail("the example block of \{name} has no end")
+    }
+    blocks.push((name, body.to_string()))
+    i = j + 1
+  }
+  blocks
+}
+
+///|
+/// Run a command and give its exit code, with its output on the standard streams.
+async fn exit_code(cmd : String, args : Array[String]) -> Int32 {
+  @process.run(cmd, args, stdout=@stdio.stdout, stderr=@stdio.stderr)
+}
+
+///|
+/// Type-check the TypeScript consumer, run its examples and check the example blocks
+/// of the documents (design TEST-1 and DOC-1).
+async fn check_consumer() -> Unit {
+  // The consumer imports the package by its name through this link.
+  @fs.mkdir(
+    "\{consumer_dir}/node_modules/@moonrockz",
+    recursive=true,
+    allow_exist=true,
+  )
+  let link = "\{consumer_dir}/node_modules/@moonrockz/diagrams"
+  @fs.remove(link, allow_missing=true)
+  @fs.symlink(target="../../../../package", link)
+  println("🔎 Type-checking the TypeScript consumer")
+  run("tsc", ["-p", "\{consumer_dir}/tsconfig.json"])
+  // Each file of `errors` must fail on its own, so it gets its own configuration.
+  let errors = @fs.readdir("\{consumer_dir}/errors")
+  errors.sort()
+  @fs.mkdir(out_dir, recursive=true, allow_exist=true)
+  let root = @fs.realpath(".")
+  for name in errors {
+    let file = "\{consumer_dir}/errors/\{name}"
+    let config = "\{out_dir}/tsconfig.\{name}.json"
+    @fs.write_file(
+      config,
+      "{\"extends\": \"\{root}/\{consumer_dir}/tsconfig.json\", \"include\": [], \"files\": [\"\{root}/\{file}\"]}\n",
+    )
+    println("🔎 \{file} must not compile")
+    if exit_code("tsc", ["-p", config]) == 0 {
+      eprintln("❌ \{file} compiles")
+      @env.exit(1)
+    }
+  }
+  let examples = @fs.readdir("\{consumer_dir}/examples")
+  examples.sort()
+  for name in examples {
+    println("▶️  \{name}")
+    run("node", ["\{consumer_dir}/examples/\{name}"])
+  }
+  let problems = []
+  for document in example_documents {
+    let blocks = example_blocks(@fs.read_file(document).text())
+    if blocks.is_empty() {
+      problems.push("\{document} has no example block")
+    }
+    for block in blocks {
+      let (name, body) = block
+      if !examples.contains(name) {
+        problems.push(
+          "\{document}: \{name} is not a file of \{consumer_dir}/examples",
+        )
+      } else if @fs.read_file("\{consumer_dir}/examples/\{name}").text() != body {
+        problems.push(
+          "\{document}: the block of \{name} is not equal to its file",
+        )
+      }
+    }
+  }
+  if !problems.is_empty() {
+    for problem in problems {
+      eprintln("❌ \{problem}")
+    }
+    @env.exit(1)
+  }
+  println(
+    "✅ \{examples.length()} examples compile and run; the documents agree with them",
+  )
+}
+
+///|
 async fn build() -> Unit {
   let names = entries(@fs.read_file("\{npm_dir}/binding.json").text())
   println("🔨 Building the entry packages (js, release): \{names.join(", ")}")
@@ -94,11 +232,22 @@ async fn build() -> Unit {
     @fs.write_file(target, @fs.read_file(compiled).binary())
     println("📦 \{target}")
   }
+  for file in license_files {
+    let (source, target) = file
+    let path = "\{npm_dir}/package/\{target}"
+    if target.contains("/") {
+      let dir = path[:path.rev_find("/").unwrap()].to_owned()
+      @fs.mkdir(dir, recursive=true, allow_exist=true)
+    }
+    @fs.write_file(path, @fs.read_file(source).binary())
+  }
+  println("📦 \{license_files.length()} license files")
 }
 
 ///|
 async fn run_tests() -> Unit {
   build()
+  check_consumer()
   println("🔨 Building the oracle (native, release)")
   run("moon", ["build", "--target", "native", "--release", "\{npm_dir}/oracle"])
   let oracle = "\{out_dir}/oracle"
@@ -111,7 +260,15 @@ async fn run_tests() -> Unit {
     [oracle] + fixture_dirs,
   )
   println("🧪 Running the Node.js tests")
-  run("node", ["--test", "\{npm_dir}/tests/"], extra_env={
+  // Node.js 24 does not accept a directory after `--test`, so the files are named.
+  let tests = @fs.readdir("\{npm_dir}/tests")
+    .filter(name => name.has_suffix(".test.mjs"))
+    .map(name => "\{npm_dir}/tests/\{name}")
+  if tests.is_empty() {
+    eprintln("❌ \{npm_dir}/tests has no test file")
+    @env.exit(1)
+  }
+  run("node", ["--test"] + tests, extra_env={
     "DIAGRAMS_NPM_ORACLE": @fs.realpath(oracle),
   })
 }
@@ -143,4 +300,32 @@ test "the entry names come from the binding manifest" {
     ),
     ["mermaid"],
   )
+}
+
+///|
+test "an example block follows its marker" {
+  let text =
+    #|# Title
+    #|
+    #|<!-- example: render.ts -->
+    #|```ts
+    #|const a = 1;
+    #|
+    #|console.log(a);
+    #|```
+    #|
+    #|```shell
+    #|npm install
+    #|```
+  assert_eq(example_blocks(text), [
+    ("render.ts", "const a = 1;\n\nconsole.log(a);\n"),
+  ])
+}
+
+///|
+test "an example marker without a block fails" {
+  let text =
+    #|<!-- example: render.ts -->
+    #|text
+  assert_true((Some(example_blocks(text)) catch { _ => None }) is None)
 }

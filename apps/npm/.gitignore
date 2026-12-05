@@ -1,4 +1,9 @@
 # The MoonBit module that the build copies into the package.
 package/*.core.js
+# The license files that the build copies into the package.
+package/LICENSE
+package/third_party/
 # The packed tarball.
 package/*.tgz
+# The link of the TypeScript consumer to the package directory.
+tests/consumer/node_modules/

@@ -315,7 +315,7 @@ export declare namespace StateCst {
 /** The types of `moonrockz/diagrams-mermaid/swimlane-ast`. */
 export declare namespace SwimlaneAst {
   interface Chain {
-    readonly endpoints: readonly readonly NodeDecl[][];
+    readonly endpoints: readonly (readonly NodeDecl[])[];
     readonly links: readonly Link[];
   }
   interface Diagram {
@@ -339,7 +339,7 @@ export declare namespace SwimlaneAst {
     readonly label?: string;
     readonly labelKind: string;
     readonly shape?: string;
-    readonly metadata: readonly readonly [string, JsonValue][];
+    readonly metadata: readonly (readonly [string, JsonValue])[];
     readonly classes: readonly string[];
     readonly spelling: string;
   }
@@ -525,7 +525,7 @@ export declare namespace Flowchart {
     readonly label: string;
     readonly labelKind: LabelKind;
     readonly shape: string;
-    readonly metadata: readonly readonly [string, string][];
+    readonly metadata: readonly (readonly [string, string])[];
     readonly lane?: string;
     readonly groups: readonly string[];
     readonly properties?: RenderProperties;
@@ -558,7 +558,7 @@ export declare namespace Flowchart {
   type RegionKind = "Conditional" | "Loop" | "Parallel" | "Split";
   interface RenderProperties {
     readonly link?: string;
-    readonly metadata: readonly readonly [string, string][];
+    readonly metadata: readonly (readonly [string, string])[];
   }
   type Role = "Generic" | "Action" | "Decision" | "Merge" | "Fork" | "Join" | "Start" | "ActivityFinal" | "FlowFinal" | "Connector";
   interface SourceBinding {
@@ -786,14 +786,14 @@ export declare namespace Swimlane {
     readonly label: string;
     readonly labelKind: LabelKind;
     readonly shape: string;
-    readonly metadata: readonly readonly [string, string][];
+    readonly metadata: readonly (readonly [string, string])[];
     readonly lane?: string;
     readonly groups: readonly string[];
     readonly properties?: RenderProperties;
   }
   interface RenderProperties {
     readonly link?: string;
-    readonly metadata: readonly readonly [string, string][];
+    readonly metadata: readonly (readonly [string, string])[];
   }
   interface Swimlane {
     readonly id: string;

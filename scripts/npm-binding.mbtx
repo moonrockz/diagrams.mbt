@@ -1592,7 +1592,9 @@ fn ts_type(ty : Ty, ns : String, model : Model, partial : Bool) -> String {
     Prim(_) => "number"
     Seq(_, element) => {
       let inner = ts_type(element, ns, model, false)
-      if inner.contains("|") {
+      // `readonly readonly T[][]` is not valid TypeScript, so a nested array or a
+      // union is in parentheses.
+      if inner.contains("|") || inner.has_prefix("readonly ") {
         "readonly (\{inner})[]"
       } else {
         "readonly \{inner}[]"
@@ -1826,6 +1828,60 @@ fn wrapper_source(model : Model, entry : String) -> String {
   out.to_string()
 }
 
+///|
+/// The version string of a `package.json` or `moon.mod` text: the value of its first
+/// `"version"` key or `version =` line.
+fn version_of(text : String, file : String) -> String raise Problem {
+  for line in text.split("\n") {
+    let line = line.trim().to_owned()
+    let rest = if line.has_prefix("\"version\"") {
+      line["\"version\"".length():].to_owned()
+    } else if line.has_prefix("version ") || line.has_prefix("version=") {
+      line["version".length():].to_owned()
+    } else {
+      continue
+    }
+    let parts = rest.split("\"").to_array()
+    if parts.length() >= 3 {
+      return parts[1].to_owned()
+    }
+  }
+  problem("\{file} has no version")
+}
+
+///|
+/// The module of the root entry point `@moonrockz/diagrams`: the package version, the
+/// library version and the shared error class (design PKG-3).
+fn index_source(version : String, library : String) -> String {
+  (
+    $|// \{generated_header}
+    $|
+    $|export { DiagramsInputError } from "./runtime.js";
+    $|
+    $|export const version = "\{version}";
+    $|
+    $|export const libraryVersion = "\{library}";
+    $|
+  )
+}
+
+///|
+/// The declarations of the root entry point.
+fn index_declarations() -> String {
+  (
+    $|// \{generated_header}
+    $|
+    $|export { DiagramsInputError } from "./runtime.js";
+    $|
+    $|/** The version of the npm package `@moonrockz/diagrams`. */
+    $|export declare const version: string;
+    $|
+    $|/** The version of the MoonBit library diagrams.mbt that the package is compiled from. */
+    $|export declare const libraryVersion: string;
+    $|
+  )
+}
+
 // ---------------------------------------------------------------------------
 // Files
 
@@ -2013,8 +2069,28 @@ async fn main {
       entries.push(op.entry)
     }
   }
+  let (version, library) = (
+    version_of(
+      @fs.read_file("apps/npm/package/package.json").text(),
+      "apps/npm/package/package.json",
+    ),
+    version_of(@fs.read_file("moon.mod").text(), "moon.mod"),
+  ) catch {
+    Problem(message) => {
+      eprintln("❌ \{message}")
+      @env.exit(1)
+      panic()
+    }
+    error => {
+      eprintln("❌ \{error}")
+      @env.exit(1)
+      panic()
+    }
+  }
   let files : Array[(String, String)] = [
     ("apps/npm/codec/binding.generated.mbt", codec_source(model)),
+    ("apps/npm/package/index.js", index_source(version, library)),
+    ("apps/npm/package/index.d.ts", index_declarations()),
   ]
   for entry in entries {
     files.push(
@@ -2428,9 +2504,9 @@ test "the generated types use kind unions, optional properties and namespaces" {
   assert_true(
     dts.contains(
       "    readonly meta: readonly (readonly [string, JsonValue])[];",
-    ) ||
-    dts.contains("    readonly meta: readonly readonly [string, JsonValue][];"),
+    ),
   )
+  assert_false(dts.contains("readonly readonly"))
   assert_true(
     dts.contains(
       "export declare function print(diagram: Ast.Diagram, options?: PrintOptions): string;",
@@ -2508,4 +2584,28 @@ test "a value is a frozen constant" {
       "#export_name(\"codes\")\npub fn codes() -> String {\n  @codec.demo__codes()\n}",
     ),
   )
+}
+
+///|
+test "the root entry point has the package and library versions" {
+  let manifest = "{\n  \"name\": \"@moonrockz/diagrams\",\n  \"version\": \"0.1.0\",\n}\n"
+  let module_text = "name = \"moonrockz/diagrams\"\n\nversion = \"0.6.0\"\n"
+  let source = index_source(
+    version_of(manifest, "package.json"),
+    version_of(module_text, "moon.mod"),
+  )
+  assert_true(source.contains("export const version = \"0.1.0\";"))
+  assert_true(source.contains("export const libraryVersion = \"0.6.0\";"))
+  assert_true(
+    index_declarations().contains(
+      "export declare const libraryVersion: string;",
+    ),
+  )
+  let message = try {
+    ignore(version_of("{}", "package.json"))
+    ""
+  } catch {
+    Problem(message) => message
+  }
+  assert_eq(message, "package.json has no version")
 }

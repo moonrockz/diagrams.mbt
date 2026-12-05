@@ -1,0 +1,314 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// The fresh consumer test of the npm package `@moonrockz/diagrams` (openspec change
+/// publish-npm-package, design TEST-1).
+///
+/// Usage: `mise run test:npm-consumer`, which builds the package first.
+///
+/// 1. Packs `apps/npm/package` into `_build/npm` and checks the tarball: each file is
+///    in the `files` allow-list of `package.json`, each file of the allow-list is
+///    there, the size is within the budget, and the package has no dependency and no
+///    script.
+/// 2. Installs the tarball into an empty project outside the workspace with
+///    `npm install --offline`, and checks that the install added no other package.
+/// 3. Runs the scenarios on Node.js 20 and on the pinned Node.js, runs the examples
+///    of the TypeScript consumer and type-checks them in strict mode against the
+///    installed package.
+/// 4. Loads the installed entry point in the pinned Chromium and renders a diagram.
+///
+/// The script exits with a nonzero code on failure.
+
+///|
+let package_dir : String = "apps/npm/package"
+
+///|
+let consumer_dir : String = "apps/npm/tests/consumer"
+
+///|
+let out_dir : String = "_build/npm"
+
+///|
+/// The budget of the packed tarball in bytes (design BLD-1).
+let budget : Int32 = 2_000_000
+
+///|
+/// The lowest supported Node.js version, from `engines` in `package.json`.
+let lowest_node : String = "node@20.20.2"
+
+///|
+/// Files that npm adds to each tarball whether the allow-list names them or not.
+let always_packed : Array[String] = ["package.json"]
+
+///|
+async fn run(cmd : String, args : Array[String], cwd? : String) -> Unit {
+  let code = match cwd {
+    Some(dir) =>
+      @process.run(
+        cmd,
+        args,
+        cwd=dir,
+        stdout=@stdio.stdout,
+        stderr=@stdio.stderr,
+      )
+    None => @process.run(cmd, args, stdout=@stdio.stdout, stderr=@stdio.stderr)
+  }
+  if code != 0 {
+    eprintln("❌ \{cmd} \{args.join(" ")} exited with \{code}")
+    @env.exit(if code > 0 { code } else { 1 })
+  }
+}
+
+///|
+/// The result of `npm pack --json`: the file name, the size and the packed paths.
+struct Packed {
+  filename : String
+  size : Int32
+  paths : Array[String]
+}
+
+///|
+fn parse_pack(text : String) -> Packed raise {
+  guard @json.parse(text) is Array(items) &&
+    items.length() == 1 &&
+    items[0] is Object(pack) &&
+    pack.get("filename") is Some(String(filename)) &&
+    pack.get("size") is Some(Number(size, ..)) &&
+    pack.get("files") is Some(Array(files)) else {
+    fail("npm pack --json gave an unexpected result")
+  }
+  let paths = files.map(file => {
+    guard file is Object(entry) && entry.get("path") is Some(String(path)) else {
+      fail("npm pack --json gave a file without a path")
+    }
+    path
+  })
+  { filename, size: size.to_int(), paths, }
+}
+
+///|
+/// The problems of a packed tarball against the manifest and the budget. The
+/// manifest is the text of `package.json`.
+fn pack_problems(
+  packed : Packed,
+  manifest : String,
+  budget : Int32,
+) -> Array[String] raise {
+  guard @json.parse(manifest) is Object(root) &&
+    root.get("files") is Some(Array(files)) else {
+    fail("package.json has no files allow-list")
+  }
+  let allowed = files.map(file => {
+    guard file is String(name) else {
+      fail(
+        "the files allow-list of package.json has a value that is not a string",
+      )
+    }
+    name
+  })
+  let problems = []
+  for path in packed.paths {
+    if !allowed.contains(path) && !always_packed.contains(path) {
+      problems.push(
+        "the tarball has \{path}, which is not in the files allow-list",
+      )
+    }
+  }
+  for name in allowed {
+    if !packed.paths.contains(name) {
+      problems.push("the tarball has no \{name}")
+    }
+  }
+  if packed.size > budget {
+    problems.push(
+      "the tarball is \{packed.size} bytes, above the budget of \{budget} bytes",
+    )
+  }
+  for
+    field in [
+      "dependencies", "peerDependencies", "optionalDependencies", "bundleDependencies",
+      "scripts",
+    ] {
+    if root.contains(field) {
+      problems.push("package.json has \{field}")
+    }
+  }
+  problems
+}
+
+///|
+async fn check_pack() -> String {
+  @fs.mkdir(out_dir, recursive=true, allow_exist=true)
+  let destination = @fs.realpath(out_dir)
+  for name in @fs.readdir(out_dir) {
+    if name.has_suffix(".tgz") {
+      @fs.remove("\{out_dir}/\{name}")
+    }
+  }
+  println("📦 npm pack")
+  let (code, out) = @process.collect_stdout(
+    "npm",
+    ["pack", "--json", "--pack-destination", destination],
+    cwd=package_dir,
+    stderr=@stdio.stderr,
+  )
+  if code != 0 {
+    eprintln("❌ npm pack exited with \{code}")
+    @env.exit(1)
+  }
+  let packed = parse_pack(out.text())
+  let problems = pack_problems(
+    packed,
+    @fs.read_file("\{package_dir}/package.json").text(),
+    budget,
+  )
+  if !problems.is_empty() {
+    for problem in problems {
+      eprintln("❌ \{problem}")
+    }
+    @env.exit(1)
+  }
+  println(
+    "✅ \{packed.filename}: \{packed.size} bytes (budget \{budget}), \{packed.paths.length()} files of the allow-list",
+  )
+  "\{destination}/\{packed.filename}"
+}
+
+///|
+async fn copy_file(source : String, target : String) -> Unit {
+  @fs.write_file(target, @fs.read_file(source).binary())
+}
+
+///|
+async fn main {
+  guard @env.args().length() == 1 else {
+    eprintln("Usage: test-npm-consumer.mbtx")
+    @env.exit(2)
+  }
+  let tarball = check_pack()
+  let project = @fs.tmpdir(prefix="npm-consumer-")
+  defer @fs.rmdir(project, recursive=true)
+  @fs.write_file(
+    "\{project}/package.json",
+    "{\"name\": \"npm-consumer\", \"private\": true, \"type\": \"module\"}\n",
+  )
+  println("📥 npm install --offline in \{project}")
+  run(
+    "npm",
+    ["install", "--offline", "--no-audit", "--no-fund", tarball],
+    cwd=project,
+  )
+  // npm writes its own record `.package-lock.json` next to the packages.
+  let installed = @fs.readdir("\{project}/node_modules").filter(name => {
+    name != ".package-lock.json"
+  })
+  let scoped = @fs.readdir("\{project}/node_modules/@moonrockz")
+  if installed != ["@moonrockz"] || scoped != ["diagrams"] {
+    eprintln(
+      "❌ the install added other packages: \{installed.join(", ")}; @moonrockz: \{scoped.join(", ")}",
+    )
+    @env.exit(1)
+  }
+  copy_file("\{consumer_dir}/scenarios.mjs", "\{project}/scenarios.mjs")
+  copy_file("\{consumer_dir}/tsconfig.json", "\{project}/tsconfig.json")
+  @fs.mkdir("\{project}/examples")
+  let examples = @fs.readdir("\{consumer_dir}/examples")
+  examples.sort()
+  for name in examples {
+    copy_file("\{consumer_dir}/examples/\{name}", "\{project}/examples/\{name}")
+  }
+  // Node.js runs from the workspace through `mise exec`, which gives the version of
+  // the mise configuration (`node` without a version is the pinned one). Each import
+  // resolves from the location of its file, so from the empty project.
+  println("▶️  scenarios on \{lowest_node}")
+  run("mise", ["exec", lowest_node, "--", "node", "\{project}/scenarios.mjs"])
+  println("▶️  scenarios on the pinned Node.js")
+  run("mise", ["exec", "node", "--", "node", "\{project}/scenarios.mjs"])
+  for name in examples {
+    println("▶️  examples/\{name}")
+    run("mise", ["exec", "node", "--", "node", "\{project}/examples/\{name}"])
+  }
+  println("🔎 Type-checking the examples against the installed package")
+  run("tsc", ["-p", "\{project}/tsconfig.json"])
+  println("🌐 Loading the entry point in Chromium")
+  run("bun", ["install", "--frozen-lockfile", "--cwd", "apps/site"])
+  run("node", [
+    "apps/site/node_modules/playwright/cli.js", "install", "chromium",
+  ])
+  run("node", [
+    "\{consumer_dir}/browser.mjs",
+    "\{project}/node_modules/@moonrockz/diagrams",
+  ])
+  println("✅ The fresh consumer test passed")
+}
+
+///|
+let sample_manifest : String =
+  #|{"name": "@moonrockz/diagrams", "files": ["index.js", "mermaid.core.js"]}
+
+///|
+test "a tarball of the allow-list within the budget has no problem" {
+  let packed = {
+    filename: "moonrockz-diagrams-0.0.0.tgz",
+    size: 100,
+    paths: ["index.js", "mermaid.core.js", "package.json"],
+  }
+  assert_eq(pack_problems(packed, sample_manifest, 1000), [])
+}
+
+///|
+test "a tarball above the budget fails with its size and the budget" {
+  let packed = {
+    filename: "moonrockz-diagrams-0.0.0.tgz",
+    size: 2_000_001,
+    paths: ["index.js", "mermaid.core.js", "package.json"],
+  }
+  assert_eq(pack_problems(packed, sample_manifest, 2_000_000), [
+    "the tarball is 2000001 bytes, above the budget of 2000000 bytes",
+  ])
+}
+
+///|
+test "a file outside the allow-list and a missing file fail" {
+  let packed = {
+    filename: "moonrockz-diagrams-0.0.0.tgz",
+    size: 100,
+    paths: ["index.js", "secret.txt", "package.json"],
+  }
+  assert_eq(pack_problems(packed, sample_manifest, 1000), [
+    "the tarball has secret.txt, which is not in the files allow-list", "the tarball has no mermaid.core.js",
+  ])
+}
+
+///|
+test "a dependency or a script fails" {
+  let manifest =
+    #|{"files": ["index.js"], "dependencies": {"x": "1"}, "scripts": {"postinstall": "x"}}
+  let packed = {
+    filename: "a.tgz",
+    size: 1,
+    paths: ["index.js", "package.json"],
+  }
+  assert_eq(pack_problems(packed, manifest, 1000), [
+    "package.json has dependencies", "package.json has scripts",
+  ])
+}
+
+///|
+test "the pack result gives the file name, the size and the paths" {
+  let text =
+    #|[{"filename": "moonrockz-diagrams-0.0.0.tgz", "size": 1234, "files": [{"path": "index.js", "size": 10}, {"path": "package.json", "size": 5}]}]
+  let packed = parse_pack(text)
+  assert_eq(packed.filename, "moonrockz-diagrams-0.0.0.tgz")
+  assert_eq(packed.size, 1234)
+  assert_eq(packed.paths, ["index.js", "package.json"])
+}

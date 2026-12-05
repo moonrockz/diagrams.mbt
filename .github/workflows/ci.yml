@@ -141,13 +141,19 @@ jobs:
     needs: [lint]
     uses: ./.github/workflows/python-wheels.yml
 
+  # The npm package: parity, type and fresh consumer tests, then the tarball as an artifact.
+  npm-package:
+    name: npm package
+    needs: [lint]
+    uses: ./.github/workflows/npm-package.yml
+
   # A single required check for branch protection.
   ci-ok:
     name: ci-ok
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [lint, build, test, test-native-zig, test-scripts, windows, site, python-wheels]
+    needs: [lint, build, test, test-native-zig, test-scripts, windows, site, python-wheels, npm-package]
     steps:
       - name: Require every job to succeed
         env:
