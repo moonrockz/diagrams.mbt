@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+}
+
+import {
+  "moonrockz/diagrams/observation",
+  "moonrockz/diagrams/flowchart",
+} for "test"

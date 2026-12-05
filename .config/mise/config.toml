@@ -171,6 +171,11 @@ run = "moonx scripts/npm-package.mbtx build"
 description = "Build the npm package, write the oracle results and run the Node.js tests"
 run = "moonx scripts/npm-package.mbtx test"
 
+[tasks."measure:projection"]
+description = "Measure flowchart traversal and projection across the JS/Wasm boundary"
+depends = ["npm:build"]
+run = "moonx scripts/npm-projection.mbtx"
+
 [tasks."test:npm-consumer"]
 description = "Pack the npm package, install it in an empty project and run it on Node.js 20, the pinned Node.js and Chromium"
 depends = ["npm:build"]

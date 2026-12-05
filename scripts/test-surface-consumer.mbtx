@@ -186,6 +186,16 @@ let scenarios : Array[Scenario] = [
     ],
     fixture: "tests/surface-consumer/geometry.mbt.txt",
   },
+  {
+    name: "projection",
+    imports: [
+      ("moonrockz/diagrams/flowchart", "flowchart"),
+      ("moonrockz/diagrams/projection", "projection"),
+      ("moonrockz/diagrams/decision", "decision"),
+      ("moonrockz/diagrams-svg", "svg"),
+    ],
+    fixture: "tests/surface-consumer/projection.mbt.txt",
+  },
 ]
 
 ///|

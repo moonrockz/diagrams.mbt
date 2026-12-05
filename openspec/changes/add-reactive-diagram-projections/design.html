@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-reactive-diagram-projections</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.meta { color: var(--muted); }
+.toc, pre, details { background: var(--panel); border: 1px solid var(--line);
+  border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { overflow-x: auto; } pre code { overflow-wrap: normal; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left;
+  overflow-wrap: anywhere; }
+svg { max-width: 100%; height: auto; }
+@media print { main { max-width: none; padding: 0; } pre, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>add-reactive-diagram-projections</h1><p class="meta">OpenSpec change | 2026-12-05 | Proposed implementation design</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#context">Context</a></li><li><a href="#goals">Goals and non-goals</a></li><li><a href="#decisions">Decisions</a></li><li><a href="#risks">Risks and trade-offs</a></li><li><a href="#migration">Migration and verification</a></li></ul></nav>
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a> for motivation and coverage. <code>pkgs/bpmn/events.mbt</code> already has EventReader, push_events, fold, Continue, SkipChildren and Stop. Its document views cannot directly represent every shared Diagram model. <code>pkgs/diagrams/render</code> defines nine Diagram alternatives and the Renderer contract.</p><p><code>pkgs/diagrams-svg/theme</code> defines Theme, two Palettes and FamilyColors with fill, stroke and ink. SvgRenderer accepts the theme and fixed/adaptive mode. Its current Scene contains SVG strings and playback bindings; it is not a general virtual view tree. Preserve it as a compatibility facade.</p><p>The npm runtime serializes structured values as JSON and rejects functions. PR <a href="https://github.com/moonrockz/diagrams.mbt/pull/66">#66</a> merged at <code>a0517357528bf84b47a3f7cc812a1c26315fecf0</code>. It proves the Wasm build. Remaining packaging belongs to add-npm-wasm-entry; final packed-consumer work depends on that change.</p>
+<h2 id="goals">Goals and non-goals</h2>
+<p>Provide one public foundation for custom consumers and built-in starters. Keep model, application, view and traversal state distinct. Treat full pure projection as the correctness reference.</p><p>Do not make the core depend on SVG themes, a browser DOM, automatic signals or an effect runtime. This design does not promise minimal updates, graph execution semantics or durable delivery.</p>
+<h2 id="decisions">Decisions</h2>
+<h3 id="core-1">CORE-1. One foundation and useful starters</h3><p><strong>Owner:</strong> The owner requested both custom consumers and built-in rendering and execution solutions, with Deciders and event folding. Built-in starters use the public contracts. A renderer-only visitor would exclude analysis and execution; a general core without defaults would make common customization too costly.</p>
+<h3 id="wasm-1">WASM-1. Build on #66</h3><p><strong>Owner:</strong> Use the merged Wasm build and the owning entry-point change. Preserve equal public behavior in JavaScript and WebAssembly. Do not introduce a separate loader, runtime policy or Wasm-only feature set.</p>
+<h3 id="obs-1">OBS-1. Model adapters and resumable traversal</h3><p><strong>Call:</strong> Add public observation contracts under pkgs/diagrams and family adapters over immutable shared models. Use an explicit stack and revision-owned node table. Push is a loop over the same resumable engine as pull. Each family declares containment fields and model order; edges are records with endpoint references, not recursive child links. BPMN document traversal retains its existing API and independent module. Test its control semantics against the common contract where representations overlap.</p>
+<h3 id="id-1">ID-1. Revision ownership and visual roles</h3><p><strong>Call:</strong> Use an explicit revision identity plus structural ordinal for element handles. Do not assume source IDs are unique. A view key combines origin identity, visual role and a stable local key supplied for repeated decorations. Detect duplicate visual keys. Across model revisions require explicit mappings; within a revision a theme or state update preserves keys. Source spans are optional. Host handles carry owner and generation checks; disposal invalidates only their own session.</p>
+<h3 id="dec-1">DEC-1. Pure Deciders with explicit context</h3><p><strong>Call:</strong> The conceptual signatures are decide(command, state, context) -&gt; ordered events and evolve(state, event) -&gt; state. Context is immutable input, never a hidden clock, random source or current theme lookup. An observation-to-command adapter is optional. Consumer command, event and state types remain generic. Replay runs evolve only. An explicit policy adapter combines decisions in registration order; shared state evolves after each ordered event sequence. No parallel decision merge is implied.</p>
+<h3 id="exec-1">EXEC-1. Small execution protocol</h3><p><strong>Call:</strong> Provide activation, action-request, success, failure and stop records with session and request identities. The default runner waits for caller activation and completion. A host dispatcher invokes registered handlers; missing handlers become failures. Process inputs in submission order through a bounded queue. Promise completion order is explicit arrival order. Reentrant input queues behind the current transition. Reject duplicate, stale and foreign completion. Do not retry automatically or claim to cancel effects already running. A caller policy supplies progression; source guard and action strings stay inert.</p>
+<h3 id="view-1">VIEW-1. Logical views and reactive state</h3><p><strong>Owner:</strong> The owner accepted a logical view between model and output, with application state separate from view state. Projection combines model revision, application state, view state, theme and policies. A view can contain several visuals for a model element, or one collapsed visual for a group. Graph endpoints remain references. A custom renderer can consume this same result.</p>
+<h3 id="view-2">VIEW-2. Two projection phases</h3><p><strong>Call:</strong> Use a public logical scene algebra for groups, shapes, text, decorations and connectors, with typed family data where needed. Semantic projection selects content and layout inputs. A theme adapter resolves appearance; family layout adapters compute geometry and routes. Expose the resolved scene for custom renderers as well as the logical view. Keep SVG syntax and writer details inside diagrams-svg. Reuse current family layout engines through adapters instead of replacing their algorithms. The first tracer bullet must demonstrate that custom shape and label choices can reach layout without private hooks.</p>
+<h3 id="theme-1">THEME-1. Existing themes are the baseline</h3><p><strong>Owner:</strong> The owner requested theme/colorscheme context for state-driven changes. Preserve Theme dark/light palettes, family colors and supported authored styles. Add a separate status scheme for active, selected, warning and failed. Keep status roles distinct from semantic element families. Theme context belongs to the rendering starter, not the observation or execution core.</p>
+<h3 id="theme-2">THEME-2. Composition and removal</h3><p><strong>Call:</strong> Compute baseline from existing renderer rules, then apply registered partial policies in order; later values win per property. An omitted property inherits. Use unique decoration keys to compose outlines and badges. Removing a policy or state condition recomputes from current baseline. Keep semantic status references until color resolution, with literal colors as an explicit alternative. Adaptive output resolves both variants; fixed output resolves one. Check contrast against final composed backgrounds, including tints.</p>
+<h3 id="react-1">REACT-1. Explicit updates before incremental evaluation</h3><p><strong>Call:</strong> Provide a session that owns explicit input snapshots and returns an immutable view tagged with its input revision. A successful update atomically replaces the current view; failed updates retain it. Start with full projection and full layout when necessary. Cache only when equivalence is proved. No automatic tracking of arbitrary callback dependencies is required. Painting a color may later avoid layout, but geometry changes must account for their effects on connected elements. Effects never run as part of projection or replay.</p>
+<h3 id="bind-1">BIND-1. Data protocol with host functions</h3><p><strong>Call:</strong> Keep generic JavaScript functions on the host. Drive the shared resumable engine through typed data records and an owner-scoped session registry; do not serialize functions or rebuild the entire model per event. Host adapters invoke callbacks, then submit control or decisions before advancing. MoonBit consumers call the same core directly. Close registry entries on completion, stop, failure and explicit disposal. Data APIs remain plain-data and synchronous after import; optional async action handlers return correlated inputs through the queue. Generate domain codecs and types through the existing binding tooling, and maintain strict generic adapter declarations separately.</p>
+<h3 id="perf-1">PERF-1. Measure the full path early</h3><p><strong>Call:</strong> The first group measures callback crossings, JSON envelope cost, retained memory after repeated disposal, full projection time and output size on small and large flowcharts in both builds. Compare single-observation control with bounded observational batches. Interactive pruning never batches past an undecided enter. Record results and tune transport within these contracts; do not invent a performance promise from #66 compute benchmarks.</p>
+<h3 id="compat-1">COMPAT-1. Additive adoption</h3><p><strong>Call:</strong> Keep existing render entry points and defaults. Add optional projection entry points and adapt built-in painting to the public scene contract without changing default SVG bytes or diagnostics. Existing Scene playback bindings retain their identities and behavior. Register new public packages in the contract tier; keep helpers internal. No package version or release change is included.</p>
+<pre><code class="language-console">external input -&gt; decide -&gt; ordered events -&gt; evolve -&gt; application state
+                                            |
+                                            +-> explicit action dispatch
+model + application state + view state + theme + policies
+    -&gt; logical view -&gt; resolved scene -&gt; renderer
+structural observations -&gt; optional consumer command adapter
+replay -&gt; evolve only; projection -&gt; no action dispatch</code></pre>
+<h2 id="risks">Risks and trade-offs</h2>
+<table><thead><tr><th>Risk</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Nine model families make a broad migration.</td><td>Prove flowchart first; add adapters in family groups with frozen default outputs.</td></tr>
+<tr><td>A universal scene loses family meaning.</td><td>Preserve typed family payloads and semantic origins; use existing geometry adapters.</td></tr>
+<tr><td>Callbacks dominate Wasm execution time.</td><td>Measure actual crossing and serialization cost in the first group; retain the model once per session.</td></tr>
+<tr><td>Status overrides reduce legibility.</td><td>Check both theme variants after composition, including literal overrides.</td></tr>
+<tr><td>Reactive updates repeat effects or mix state.</td><td>Pure projection, separate sessions and explicit correlated action dispatch.</td></tr>
+<tr><td>Full projection is expensive for rapid updates.</td><td>Document full recomputation; allow hosts to batch input replacements. Incremental evaluation is separate work.</td></tr>
+<tr><td>Worktrees do not all locate the existing tracker.</td><td>Use the verified database in the Wasm worktree. Epic diagrams-ehg holds the stories; do not initialize a replacement tracker.</td></tr>
+</tbody></table>
+<h2 id="migration">Migration and verification</h2>
+<p>The first group is a flowchart tracer bullet through MoonBit and both generated npm builds, using #66. It delivers failure/recovery styling and explicit activation/action completion examples. Later groups complete model adapters, view and theme coverage, execution limits, package qualification and documentation.</p><p>Compare every new session result with a fresh pure projection. Run observation/control parity, revision mismatch, duplicate-key, contrast, callback failure, late completion and replay tests. Use all four MoonBit targets, strict TypeScript consumers and installed Node/browser consumers. Preserve existing SVG snapshots and playback tests. Run mise run check for each implementation group.</p><p>Adoption is opt-in. Callers can return to existing render APIs without migrating source documents. Do not publish packages in this change. Archive in the final group's pull request; close beads after merge with PR and merge SHA. See <a href="tasks.md">tasks.md</a> and the <a href="specs/diagram-projection/spec.md">projection contract</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+///|
+enum Command { Activate; Complete }
+
+///|
+enum Event { Activated; ActionRequested; Completed }
+
+///|
+test "a public consumer projects labels and records explicit actions" {
+  let source = @flowchart.Flowchart::new("consumer", [@flowchart.Node::new("work")], [])
+  let decider = @decision.Decider::new(0, (command, state) => match (command, state) {
+    (Activate, 0) => [Activated, ActionRequested]
+    (Complete, 1) => [Completed]
+    _ => []
+  }, (state, event) => match event {
+    Activated => 1
+    Completed => 2
+    ActionRequested => state
+  })
+  let activated = decider.handle(decider.initial, Activate)
+  let actions = []
+  for event in activated.events {
+    if event is ActionRequested { actions.push("work") }
+  }
+  let completed = decider.handle(activated.state, Complete)
+  let history = activated.events.iter().concat(completed.events.iter()).to_array()
+  assert_eq(decider.replay(decider.initial, history), 2)
+  assert_eq(actions, ["work"])
+  let view = @projection.flowchart(source, overrides=[
+    { index: 0, label: Some("A longer custom label"), shape: Some("diamond"), status: Some(Failed) },
+  ]).unwrap()
+  // A text renderer needs only public logical values.
+  let text = view.nodes.iter().map(node => node.key + ": " + node.node.label).to_array()
+  assert_eq(text, ["node/1/body: A longer custom label"])
+  assert_true(view.tree.resolve(view.nodes[0].origin) is Some(_))
+  assert_eq(source.nodes[0].label, "work")
+  let rendered = @svg.render_flowchart_view(view).output.unwrap()
+  assert_true(rendered.contains("A longer custom label"))
+  assert_true(rendered.contains("data-shape=\"diamond\""))
+  let recovered = @projection.flowchart(source).unwrap()
+  assert_eq(@svg.render_flowchart_view(recovered), @svg.render_flowchart(source))
+  assert_eq(actions, ["work"])
+}

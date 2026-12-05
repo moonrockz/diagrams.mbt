@@ -1778,6 +1778,14 @@ fn declarations_source(model : Model, entry : String) -> String {
       "\n/** Calls `\{op.pkg}.\{op.name}`. */\nexport declare function \{camel(op.name)}(\{params.join(", ")}): \{ts_type(op.sig.result, "", model, false)};\n",
     )
   }
+  if model.ops.any(op => {
+      op.entry == entry && op.name == "open_flowchart_traversal"
+    }) {
+    out.write_string("\nexport { createDecider } from \"./decision.js\";\n")
+    out.write_string(
+      "\n/** Push structural observations; callback control takes effect before advancing. */\nexport declare function walkFlowchart(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenFlowchartTraversalOptions): Observation.Outcome;\n",
+    )
+  }
   out.to_string()
 }
 
@@ -1823,6 +1831,14 @@ fn wrapper_source(model : Model, entry : String) -> String {
     }
     out.write_string(
       "\nexport function \{camel(op.name)}(\{names.join(", ")}) {\n  return call(core.\{camel(op.name)}(\{args.join(", ")}));\n}\n",
+    )
+  }
+  if model.ops.any(op => {
+      op.entry == entry && op.name == "open_flowchart_traversal"
+    }) {
+    out.write_string("\nexport { createDecider } from \"./decision.js\";\n")
+    out.write_string(
+      "\nimport { walkFlowchartWith } from \"./traversal.js\";\nexport function walkFlowchart(source, consume, options) {\n  return walkFlowchartWith({ openFlowchartTraversal, nextTraversal, closeTraversal }, source, consume, options);\n}\n",
     )
   }
   out.to_string()

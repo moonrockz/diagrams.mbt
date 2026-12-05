@@ -1621,6 +1621,43 @@ pub fn encode__diagrams_mermaid_zenuml_cst__node(value : @diagrams_mermaid_zenum
 }
 
 ///|
+pub fn encode__diagrams_npm_facade__open_traversal(value : @diagrams_npm_facade.OpenTraversal) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.session is Some(v) {
+    props["session"] = encode_int(v)
+  }
+  if value.error is Some(v) {
+    props["error"] = encode_string(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_npm_facade__traversal_batch(value : @diagrams_npm_facade.TraversalBatch) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["observations"] = encode_array(value.observations.iter(), x0 => encode__diagrams_observation__observation(x0))
+  props["outcome"] = encode__diagrams_observation__outcome(value.outcome)
+  if value.error is Some(v) {
+    props["error"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_npm_facade__traversal_step(value : @diagrams_npm_facade.TraversalStep) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.observation is Some(v) {
+    props["observation"] = encode__diagrams_observation__observation(v)
+  }
+  props["outcome"] = encode__diagrams_observation__outcome(value.outcome)
+  if value.error is Some(v) {
+    props["error"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
 pub fn decode__diagrams_svg__mode(json : Json, path : Path) -> @diagrams_svg.Mode raise DecodeError {
   let (kind, props) = kind(json, path, ["Adaptive", "Fixed"])
   match kind {
@@ -2058,6 +2095,113 @@ pub fn encode__diagrams_icons__reference(value : @diagrams_icons.Reference) -> J
   props["pack"] = encode_string(value.pack)
   props["key"] = encode_string(value.key)
   Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_observation__control(json : Json, path : Path) -> @diagrams_observation.Control raise DecodeError {
+  match tag(json, path, ["Continue", "SkipChildren", "Stop"]) {
+    "Continue" => Continue
+    "SkipChildren" => SkipChildren
+    "Stop" => Stop
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_observation__element(value : @diagrams_observation.Element) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Flowchart(f0) => {
+      props["kind"] = Json::string("Flowchart")
+      props["value"] = encode_string(f0)
+    }
+    Lane(f0) => {
+      props["kind"] = Json::string("Lane")
+      props["value"] = encode__diagrams_flowchart__lane(f0)
+    }
+    Group(f0) => {
+      props["kind"] = Json::string("Group")
+      props["value"] = encode__diagrams_flowchart__group(f0)
+    }
+    Node(f0) => {
+      props["kind"] = Json::string("Node")
+      props["value"] = encode__diagrams_flowchart__node(f0)
+    }
+    Connection(f0) => {
+      props["kind"] = Json::string("Connection")
+      props["value"] = encode__diagrams_flowchart__connection(f0)
+    }
+    Note(f0) => {
+      props["kind"] = Json::string("Note")
+      props["value"] = encode__diagrams_flowchart__note(f0)
+    }
+    Region(f0) => {
+      props["kind"] = Json::string("Region")
+      props["value"] = encode__diagrams_flowchart__region(f0)
+    }
+    Branch(f0) => {
+      props["kind"] = Json::string("Branch")
+      props["value"] = encode__diagrams_flowchart__branch(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_observation__observation(value : @diagrams_observation.Observation) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["phase"] = encode__diagrams_observation__phase(value.phase)
+  props["ordinal"] = encode_int(value.ordinal)
+  if value.parent is Some(v) {
+    props["parent"] = encode_int(v)
+  }
+  props["path"] = encode_array(value.path.iter(), x0 => encode_int(x0))
+  props["element"] = encode__diagrams_observation__element(value.element)
+  if value.span is Some(v) {
+    props["span"] = encode__diagrams__span(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_observation__outcome(value : @diagrams_observation.Outcome) -> Json {
+  match value {
+    Running => Json::string("Running")
+    Completed => Json::string("Completed")
+    Stopped => Json::string("Stopped")
+    LimitExceeded => Json::string("LimitExceeded")
+    Failed => Json::string("Failed")
+  }
+}
+
+///|
+pub fn encode__diagrams_observation__phase(value : @diagrams_observation.Phase) -> Json {
+  match value {
+    Enter => Json::string("Enter")
+    Leave => Json::string("Leave")
+  }
+}
+
+///|
+pub fn decode__diagrams_projection__node_override(json : Json, path : Path) -> @diagrams_projection.NodeOverride raise DecodeError {
+  let props = object(json, path, ["index", "label", "shape", "status"])
+  {
+    index: decode_int(required(props, "index", path), Field(path, "index")),
+    label: (match optional(props, "label") { None => None; Some(v) => Some(decode_string(v, Field(path, "label"))) }),
+    shape: (match optional(props, "shape") { None => None; Some(v) => Some(decode_string(v, Field(path, "shape"))) }),
+    status: (match optional(props, "status") { None => None; Some(v) => Some(decode__diagrams_projection__status(v, Field(path, "status"))) }),
+  }
+}
+
+///|
+pub fn decode__diagrams_projection__status(json : Json, path : Path) -> @diagrams_projection.Status raise DecodeError {
+  match tag(json, path, ["Active", "Selected", "Warning", "Failed"]) {
+    "Active" => Active
+    "Selected" => Selected
+    "Warning" => Warning
+    "Failed" => Failed
+    _ => abort("unreachable")
+  }
 }
 
 ///|
@@ -2796,6 +2940,65 @@ pub fn mermaid__render_svg(arg0 : String, opts : String) -> String {
     let o_mode = (match optional(props, "mode") { None => None; Some(v) => Some(decode__diagrams_svg__mode(v, Field(Root("options"), "mode"))) })
     let o_id_prefix = (match optional(props, "idPrefix") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "idPrefix"))) })
     ok(encode__diagrams_render__rendered(@diagrams_npm_facade.render_svg(arg0, mode?=o_mode, id_prefix?=o_id_prefix)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__open_flowchart_traversal(arg0 : String, opts : String) -> String {
+  try {
+    let props = options(opts, Root("options"), ["elementsLimit", "observationsLimit"])
+    let o_elements_limit = (match optional(props, "elementsLimit") { None => None; Some(v) => Some(decode_int(v, Field(Root("options"), "elementsLimit"))) })
+    let o_observations_limit = (match optional(props, "observationsLimit") { None => None; Some(v) => Some(decode_int(v, Field(Root("options"), "observationsLimit"))) })
+    ok(encode__diagrams_npm_facade__open_traversal(@diagrams_npm_facade.open_flowchart_traversal(arg0, elements_limit?=o_elements_limit, observations_limit?=o_observations_limit)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__next_traversal(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode_int(parse(arg0, Root("value")), Root("value"))
+    let props = options(opts, Root("options"), ["control"])
+    let o_control = (match optional(props, "control") { None => None; Some(v) => Some(decode__diagrams_observation__control(v, Field(Root("options"), "control"))) })
+    ok(encode__diagrams_npm_facade__traversal_step(@diagrams_npm_facade.next_traversal(a0, control?=o_control)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__close_traversal(arg0 : String) -> String {
+  try {
+    let a0 = decode_int(parse(arg0, Root("value")), Root("value"))
+    ok(encode_bool(@diagrams_npm_facade.close_traversal(a0)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__render_flowchart_projection(arg0 : String, opts : String) -> String {
+  try {
+    let props = options(opts, Root("options"), ["overrides", "mode", "idPrefix"])
+    let o_overrides = (match optional(props, "overrides") { None => None; Some(v) => Some(decode_array(v, Field(Root("options"), "overrides"), (j0, p0) => decode__diagrams_projection__node_override(j0, p0))[:]) })
+    let o_mode = (match optional(props, "mode") { None => None; Some(v) => Some(decode__diagrams_svg__mode(v, Field(Root("options"), "mode"))) })
+    let o_id_prefix = (match optional(props, "idPrefix") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "idPrefix"))) })
+    ok(encode__diagrams_render__rendered(@diagrams_npm_facade.render_flowchart_projection(arg0, overrides?=o_overrides, mode?=o_mode, id_prefix?=o_id_prefix)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__next_traversal_batch(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode_int(parse(arg0, Root("value")), Root("value"))
+    let props = options(opts, Root("options"), ["count"])
+    let o_count = (match optional(props, "count") { None => None; Some(v) => Some(decode_int(v, Field(Root("options"), "count"))) })
+    ok(encode__diagrams_npm_facade__traversal_batch(@diagrams_npm_facade.next_traversal_batch(a0, count?=o_count)))
   } catch {
     error => input_error(error)
   }

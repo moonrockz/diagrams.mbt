@@ -77,7 +77,7 @@ let license_files : Array[(String, String)] = [
 ///|
 /// The documents whose example blocks must be equal to the example files.
 let example_documents : Array[String] = [
-  "apps/npm/package/README.md", "docs/npm/getting-started.md",
+  "apps/npm/package/README.md", "docs/npm/getting-started.md", "docs/npm/projections.md",
 ]
 
 ///|
@@ -329,6 +329,22 @@ async fn check_consumer() -> Unit {
   for name in examples {
     println("▶️  \{name}")
     run("node", ["\{consumer_dir}/examples/\{name}"])
+    // Qualify the same examples against the local Wasm build from #66 without
+    // changing the package exports that the packaging change owns.
+    let source = @fs.read_file("\{consumer_dir}/examples/\{name}")
+      .text()
+      .replace_all(
+        old="\"@moonrockz/diagrams/mermaid\"",
+        new="\"../../apps/npm/package/mermaid-wasm.js\"",
+      )
+      .replace_all(
+        old="\"@moonrockz/diagrams\"",
+        new="\"../../apps/npm/package/index.js\"",
+      )
+    let wasm_example = "\{out_dir}/wasm-example-\{name}"
+    @fs.write_file(wasm_example, source)
+    println("▶️  \{name} (wasm-gc)")
+    run("node", [wasm_example])
   }
   let problems = []
   for document in example_documents {

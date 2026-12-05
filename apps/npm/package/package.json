@@ -39,6 +39,9 @@
     "third_party/whatwg/NOTICE-WHATWG",
     "third_party/icons/NOTICE.md",
     "third_party/icons/LICENSE-ZENUML",
-    "third_party/icons/LICENSE-CC-BY-SA-4.0"
+    "third_party/icons/LICENSE-CC-BY-SA-4.0",
+    "traversal.js",
+    "decision.js",
+    "decision.d.ts"
   ]
 }

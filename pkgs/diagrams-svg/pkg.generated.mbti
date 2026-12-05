@@ -18,6 +18,7 @@ import {
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/projection",
   "moonrockz/diagrams/railroad-trace",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
@@ -44,6 +45,8 @@ pub fn render_data_tree(@data-tree.DataTree, theme? : @theme.Theme, mode? : Mode
 pub fn render_ebnf(@ebnf.Grammar, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @railroad-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions) -> @render.Rendered
 
 pub fn render_flowchart(@flowchart.Flowchart, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @flowchart-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
+
+pub fn render_flowchart_view(@projection.FlowchartView, theme? : @theme.Theme, mode? : Mode, status_scheme? : StatusScheme, id_prefix? : String) -> @render.Rendered
 
 pub fn render_regex(@regex.Regex, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @railroad-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions) -> @render.Rendered
 
@@ -181,6 +184,11 @@ pub fn Mode::equal(Self, Self) -> Bool
 pub fn Mode::not_equal(Self, Self) -> Bool
 pub fn Mode::to_repr(Self) -> @debug.Repr
 
+pub(all) struct NodeAppearance {
+  dark : @theme.FamilyColors
+  light : @theme.FamilyColors
+}
+
 pub struct NodeBinding {
   endpoint : String
   kind : NodeBindingKind
@@ -235,6 +243,14 @@ pub struct SceneResult {
   scene : Scene?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
 }
+
+pub(all) struct StatusScheme {
+  active : NodeAppearance
+  selected : NodeAppearance
+  warning : NodeAppearance
+  failed : NodeAppearance
+}
+pub fn StatusScheme::from_theme(@theme.Theme) -> Self
 
 pub struct SvgRenderer {
   theme : @theme.Theme

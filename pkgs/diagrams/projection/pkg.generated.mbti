@@ -1,0 +1,49 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/projection"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/observation",
+}
+
+// Values
+pub fn flowchart(@flowchart.Flowchart, overrides? : ArrayView[NodeOverride]) -> Result[FlowchartView, String]
+
+// Errors
+
+// Types and methods
+pub struct FlowchartView {
+  model : @flowchart.Flowchart
+  tree : @observation.Tree
+  nodes : ReadOnlyArray[VisualNode]
+}
+
+pub(all) struct NodeOverride {
+  index : Int32
+  label : String?
+  shape : String?
+  status : Status?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Active
+  Selected
+  Warning
+  Failed
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::not_equal(Self, Self) -> Bool
+pub fn Status::to_repr(Self) -> @debug.Repr
+
+pub struct VisualNode {
+  key : String
+  origin : @observation.Handle
+  node : @flowchart.Node
+  status : Status?
+}
+
+// Type aliases
+
+// Traits

@@ -951,6 +951,7 @@ fn scope_svg(
   node : @writer.Node,
   prefix : String,
   theme : @theme.Theme,
+  appearances~ : ArrayView[(String, NodeAppearance)] = [],
 ) -> @writer.Node {
   match node {
     Text(_) => node
@@ -981,9 +982,17 @@ fn scope_svg(
         attrs.push(("id", prefix + "diagram"))
       }
       let children = if name == "style" {
-        [@writer.text(style_sheet(theme, selector="svg#\{prefix}diagram"))]
+        [
+          @writer.text(
+            style_sheet(theme, selector="svg#\{prefix}diagram") +
+            appearance_styles(appearances, selector="svg#\{prefix}diagram"),
+          ),
+        ]
       } else {
-        children.map(c => scope_svg(c, prefix, theme)).iter().to_array()
+        children
+        .map(c => scope_svg(c, prefix, theme, appearances~))
+        .iter()
+        .to_array()
       }
       @writer.element(name, attrs~, children~)
     }

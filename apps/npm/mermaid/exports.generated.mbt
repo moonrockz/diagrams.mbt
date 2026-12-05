@@ -67,6 +67,36 @@ pub fn render_svg(source : String, options : String) -> String {
 }
 
 ///|
+#export_name("openFlowchartTraversal")
+pub fn open_flowchart_traversal(source : String, options : String) -> String {
+  @codec.mermaid__open_flowchart_traversal(source, options)
+}
+
+///|
+#export_name("nextTraversal")
+pub fn next_traversal(value : String, options : String) -> String {
+  @codec.mermaid__next_traversal(value, options)
+}
+
+///|
+#export_name("closeTraversal")
+pub fn close_traversal(value : String) -> String {
+  @codec.mermaid__close_traversal(value)
+}
+
+///|
+#export_name("renderFlowchartProjection")
+pub fn render_flowchart_projection(source : String, options : String) -> String {
+  @codec.mermaid__render_flowchart_projection(source, options)
+}
+
+///|
+#export_name("nextTraversalBatch")
+pub fn next_traversal_batch(value : String, options : String) -> String {
+  @codec.mermaid__next_traversal_batch(value, options)
+}
+
+///|
 #export_name("diagnosticCodes")
 pub fn diagnostic_codes() -> String {
   @codec.mermaid__diagnostic_codes()

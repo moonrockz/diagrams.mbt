@@ -1,6 +1,8 @@
 // The packages that the generated codec reaches. `mise run npm:generate` names a missing
 // package with the alias that the generated code uses.
 import {
+  "moonrockz/diagrams/projection" @diagrams_projection,
+  "moonrockz/diagrams/observation" @diagrams_observation,
   "moonbitlang/core/double",
   "moonbitlang/core/json",
   "moonrockz/diagrams",

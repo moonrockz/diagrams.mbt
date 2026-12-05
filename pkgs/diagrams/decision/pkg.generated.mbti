@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/decision"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Decider[C, E, S] {
+  initial : S
+  // private fields
+}
+pub fn[C, E, S] Decider::handle(Self[C, E, S], S, C) -> Decision[E, S]
+pub fn[C, E, S] Decider::new(S, (C, S) -> Array[E], (S, E) -> S) -> Self[C, E, S]
+pub fn[C, E, S] Decider::replay(Self[C, E, S], S, ArrayView[E]) -> S
+
+pub struct Decision[E, S] {
+  events : ReadOnlyArray[E]
+  state : S
+}
+
+// Type aliases
+
+// Traits

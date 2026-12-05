@@ -404,6 +404,25 @@ export declare namespace ZenumlCst {
   }
 }
 
+/** The types of `moonrockz/diagrams-npm/facade`. */
+export declare namespace Facade {
+  interface OpenTraversal {
+    readonly session?: number;
+    readonly error?: string;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+  interface TraversalBatch {
+    readonly observations: readonly Observation.Observation[];
+    readonly outcome: Observation.Outcome;
+    readonly error?: string;
+  }
+  interface TraversalStep {
+    readonly observation?: Observation.Observation;
+    readonly outcome: Observation.Outcome;
+    readonly error?: string;
+  }
+}
+
 /** The types of `moonrockz/diagrams-svg`. */
 export declare namespace DiagramsSvg {
   type Mode =
@@ -574,6 +593,41 @@ export declare namespace Icons {
     readonly pack: string;
     readonly key: string;
   }
+}
+
+/** The types of `moonrockz/diagrams/observation`. */
+export declare namespace Observation {
+  type Control = "Continue" | "SkipChildren" | "Stop";
+  type Element =
+    | { readonly kind: "Flowchart"; readonly value: string }
+    | { readonly kind: "Lane"; readonly value: Flowchart.Lane }
+    | { readonly kind: "Group"; readonly value: Flowchart.Group }
+    | { readonly kind: "Node"; readonly value: Flowchart.Node }
+    | { readonly kind: "Connection"; readonly value: Flowchart.Connection }
+    | { readonly kind: "Note"; readonly value: Flowchart.Note }
+    | { readonly kind: "Region"; readonly value: Flowchart.Region }
+    | { readonly kind: "Branch"; readonly value: Flowchart.Branch };
+  interface Observation {
+    readonly phase: Phase;
+    readonly ordinal: number;
+    readonly parent?: number;
+    readonly path: readonly number[];
+    readonly element: Element;
+    readonly span?: Diagrams.Span;
+  }
+  type Outcome = "Running" | "Completed" | "Stopped" | "LimitExceeded" | "Failed";
+  type Phase = "Enter" | "Leave";
+}
+
+/** The types of `moonrockz/diagrams/projection`. */
+export declare namespace Projection {
+  interface NodeOverride {
+    readonly index: number;
+    readonly label?: string;
+    readonly shape?: string;
+    readonly status?: Status;
+  }
+  type Status = "Active" | "Selected" | "Warning" | "Failed";
 }
 
 /** The types of `moonrockz/diagrams/render`. */
@@ -892,6 +946,44 @@ export interface RenderSvgOptions {
 /** Calls `moonrockz/diagrams-npm/facade.render_svg`. */
 export declare function renderSvg(source: string, options?: RenderSvgOptions): Render.Rendered;
 
+/** The options of `openFlowchartTraversal`. */
+export interface OpenFlowchartTraversalOptions {
+  readonly elementsLimit?: number;
+  readonly observationsLimit?: number;
+}
+
+/** Calls `moonrockz/diagrams-npm/facade.open_flowchart_traversal`. */
+export declare function openFlowchartTraversal(source: string, options?: OpenFlowchartTraversalOptions): Facade.OpenTraversal;
+
+/** The options of `nextTraversal`. */
+export interface NextTraversalOptions {
+  readonly control?: Observation.Control;
+}
+
+/** Calls `moonrockz/diagrams-npm/facade.next_traversal`. */
+export declare function nextTraversal(value: number, options?: NextTraversalOptions): Facade.TraversalStep;
+
+/** Calls `moonrockz/diagrams-npm/facade.close_traversal`. */
+export declare function closeTraversal(value: number): boolean;
+
+/** The options of `renderFlowchartProjection`. */
+export interface RenderFlowchartProjectionOptions {
+  readonly overrides?: readonly Projection.NodeOverride[];
+  readonly mode?: DiagramsSvg.Mode;
+  readonly idPrefix?: string;
+}
+
+/** Calls `moonrockz/diagrams-npm/facade.render_flowchart_projection`. */
+export declare function renderFlowchartProjection(source: string, options?: RenderFlowchartProjectionOptions): Render.Rendered;
+
+/** The options of `nextTraversalBatch`. */
+export interface NextTraversalBatchOptions {
+  readonly count?: number;
+}
+
+/** Calls `moonrockz/diagrams-npm/facade.next_traversal_batch`. */
+export declare function nextTraversalBatch(value: number, options?: NextTraversalBatchOptions): Facade.TraversalBatch;
+
 /** The value of `moonrockz/diagrams-mermaid.diagnostic_codes`. */
 export declare const diagnosticCodes: readonly string[];
 
@@ -936,3 +1028,8 @@ export declare const architectureConversionDiagnosticCodes: readonly string[];
 
 /** The value of `moonrockz/diagrams-mermaid/limits.max_metadata_depth`. */
 export declare const maxMetadataDepth: number;
+
+export { createDecider } from "./decision.js";
+
+/** Push structural observations; callback control takes effect before advancing. */
+export declare function walkFlowchart(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenFlowchartTraversalOptions): Observation.Outcome;

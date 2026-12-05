@@ -2,16 +2,46 @@
 package "moonrockz/diagrams-npm/facade"
 
 import {
+  "moonrockz/diagrams",
   "moonrockz/diagrams-svg",
+  "moonrockz/diagrams/observation",
+  "moonrockz/diagrams/projection",
   "moonrockz/diagrams/render",
 }
 
 // Values
+pub fn close_traversal(Int32) -> Bool
+
+pub fn next_traversal(Int32, control? : @observation.Control) -> TraversalStep
+
+pub fn next_traversal_batch(Int32, count? : Int32) -> TraversalBatch
+
+pub fn open_flowchart_traversal(String, elements_limit? : Int32, observations_limit? : Int32) -> OpenTraversal
+
+pub fn render_flowchart_projection(String, overrides? : ArrayView[@projection.NodeOverride], mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
+
 pub fn render_svg(String, mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
 
 // Errors
 
 // Types and methods
+pub struct OpenTraversal {
+  session : Int32?
+  error : String?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub struct TraversalBatch {
+  observations : ReadOnlyArray[@observation.Observation]
+  outcome : @observation.Outcome
+  error : String?
+}
+
+pub struct TraversalStep {
+  observation : @observation.Observation?
+  outcome : @observation.Outcome
+  error : String?
+}
 
 // Type aliases
 

@@ -17,10 +17,13 @@ import {
   "moonrockz/diagrams-mermaid/swimlane-cst",
   "moonrockz/diagrams-mermaid/zenuml-ast",
   "moonrockz/diagrams-mermaid/zenuml-cst",
+  "moonrockz/diagrams-npm/facade",
   "moonrockz/diagrams-svg",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/icons",
+  "moonrockz/diagrams/observation",
+  "moonrockz/diagrams/projection",
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
@@ -111,6 +114,12 @@ pub fn decode__diagrams_mermaid_zenuml_ast__diagram(@json.Json, Path) -> @zenuml
 pub fn decode__diagrams_mermaid_zenuml_ast__statement(@json.Json, Path) -> @zenuml-ast.Statement raise DecodeError
 
 pub fn decode__diagrams_mermaid_zenuml_ast__statement_kind(@json.Json, Path) -> @zenuml-ast.StatementKind raise DecodeError
+
+pub fn decode__diagrams_observation__control(@json.Json, Path) -> @observation.Control raise DecodeError
+
+pub fn decode__diagrams_projection__node_override(@json.Json, Path) -> @projection.NodeOverride raise DecodeError
+
+pub fn decode__diagrams_projection__status(@json.Json, Path) -> @projection.Status raise DecodeError
 
 pub fn decode__diagrams_svg__mode(@json.Json, Path) -> @diagrams-svg.Mode raise DecodeError
 
@@ -310,6 +319,20 @@ pub fn encode__diagrams_mermaid_zenuml_ast__statement_kind(@zenuml-ast.Statement
 
 pub fn encode__diagrams_mermaid_zenuml_cst__node(@zenuml-cst.Node) -> @json.Json
 
+pub fn encode__diagrams_npm_facade__open_traversal(@facade.OpenTraversal) -> @json.Json
+
+pub fn encode__diagrams_npm_facade__traversal_batch(@facade.TraversalBatch) -> @json.Json
+
+pub fn encode__diagrams_npm_facade__traversal_step(@facade.TraversalStep) -> @json.Json
+
+pub fn encode__diagrams_observation__element(@observation.Element) -> @json.Json
+
+pub fn encode__diagrams_observation__observation(@observation.Observation) -> @json.Json
+
+pub fn encode__diagrams_observation__outcome(@observation.Outcome) -> @json.Json
+
+pub fn encode__diagrams_observation__phase(@observation.Phase) -> @json.Json
+
 pub fn encode__diagrams_render__rendered(@render.Rendered) -> @json.Json
 
 pub fn encode__diagrams_sequence__autonumber(@sequence.Autonumber) -> @json.Json
@@ -408,6 +431,8 @@ pub fn mermaid__architecture_conversion_diagnostic_codes() -> String
 
 pub fn mermaid__architecture_diagnostic_codes() -> String
 
+pub fn mermaid__close_traversal(String) -> String
+
 pub fn mermaid__conversion_diagnostic_codes() -> String
 
 pub fn mermaid__diagnostic_codes() -> String
@@ -418,6 +443,12 @@ pub fn mermaid__flowchart_diagnostic_codes() -> String
 
 pub fn mermaid__max_metadata_depth() -> String
 
+pub fn mermaid__next_traversal(String, String) -> String
+
+pub fn mermaid__next_traversal_batch(String, String) -> String
+
+pub fn mermaid__open_flowchart_traversal(String, String) -> String
+
 pub fn mermaid__print(String) -> String
 
 pub fn mermaid__print_diagram(String, String) -> String
@@ -425,6 +456,8 @@ pub fn mermaid__print_diagram(String, String) -> String
 pub fn mermaid__read(String) -> String
 
 pub fn mermaid__read_diagram(String, String) -> String
+
+pub fn mermaid__render_flowchart_projection(String, String) -> String
 
 pub fn mermaid__render_svg(String, String) -> String
 

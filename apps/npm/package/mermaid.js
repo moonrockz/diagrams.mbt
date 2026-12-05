@@ -49,6 +49,26 @@ export function renderSvg(source, options) {
   return call(core.renderSvg(text(source, "source"), structured(options ?? {}, "options")));
 }
 
+export function openFlowchartTraversal(source, options) {
+  return call(core.openFlowchartTraversal(text(source, "source"), structured(options ?? {}, "options")));
+}
+
+export function nextTraversal(value, options) {
+  return call(core.nextTraversal(structured(value, "value"), structured(options ?? {}, "options")));
+}
+
+export function closeTraversal(value) {
+  return call(core.closeTraversal(structured(value, "value")));
+}
+
+export function renderFlowchartProjection(source, options) {
+  return call(core.renderFlowchartProjection(text(source, "source"), structured(options ?? {}, "options")));
+}
+
+export function nextTraversalBatch(value, options) {
+  return call(core.nextTraversalBatch(structured(value, "value"), structured(options ?? {}, "options")));
+}
+
 export const diagnosticCodes = Object.freeze(call(core.diagnosticCodes()));
 
 export const conversionDiagnosticCodes = Object.freeze(call(core.conversionDiagnosticCodes()));
@@ -78,3 +98,10 @@ export const architectureDiagnosticCodes = Object.freeze(call(core.architectureD
 export const architectureConversionDiagnosticCodes = Object.freeze(call(core.architectureConversionDiagnosticCodes()));
 
 export const maxMetadataDepth = Object.freeze(call(core.maxMetadataDepth()));
+
+export { createDecider } from "./decision.js";
+
+import { walkFlowchartWith } from "./traversal.js";
+export function walkFlowchart(source, consume, options) {
+  return walkFlowchartWith({ openFlowchartTraversal, nextTraversal, closeTraversal }, source, consume, options);
+}
