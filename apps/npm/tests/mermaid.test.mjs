@@ -323,3 +323,93 @@ describe("code lists", () => {
     }
   });
 });
+
+// Design TEST-2 of add-npm-wasm-entry: the WebAssembly entry point has the exports, the
+// values and the validation errors of the JavaScript entry point.
+describe("the JavaScript entry point and this entry point", { skip: entry === "mermaid" && "the JavaScript entry point" }, () => {
+  const sources = {
+    State: "stateDiagram-v2\n    [*] --> A\n    A --> B\n",
+    Flowchart: "flowchart LR\n    A --> B\n",
+    Swimlane: "swimlane-beta LR\n  subgraph Sales\n    a[A]\n  end\n  a --> a\n",
+    Zenuml: "zenuml\nA.start() {\n  B.go()\n}\n",
+    Architecture: "architecture-beta\n    service a(server)[A]\n    service b(server)[B]\n    a:R --> L:b\n",
+    Sequence: "sequenceDiagram\n    A->>B: hello\n",
+  };
+
+  async function javascript() {
+    return import("../package/mermaid.js");
+  }
+
+  function failure(call) {
+    try {
+      call();
+    } catch (error) {
+      return error;
+    }
+    assert.fail("no error");
+  }
+
+  test("the exports and the values are the same", async () => {
+    const js = await javascript();
+    assert.deepStrictEqual(Object.keys(mermaid).sort(), Object.keys(js).sort());
+    for (const [name, value] of Object.entries(js)) {
+      if (typeof value === "function") assert.equal(typeof mermaid[name], "function", name);
+      else assert.deepStrictEqual(mermaid[name], value, name);
+    }
+    assert.equal(mermaid.DiagramsInputError, js.DiagramsInputError);
+  });
+
+  test("each validation error has the class, path and message of the JavaScript entry point", async () => {
+    const js = await javascript();
+    const cycle = {};
+    cycle.self = cycle;
+    const calls = [
+      (m) => m.readDiagram(42),
+      (m) => m.readDiagram(sources.State, { stateLimits: { states: 1.5 } }),
+      (m) => m.readDiagram(sources.State, { stateLimits: new Map() }),
+      (m) => m.readDiagram(sources.State, { stateLimit: {} }),
+      (m) => m.renderSvg(sources.State, { idPrefix: () => "x" }),
+      (m) => m.renderSvg(sources.State, cycle),
+      (m) => m.printDiagram({ kind: "Gantt" }),
+    ];
+    for (const [family, source] of Object.entries(sources)) {
+      const { ast } = js.readDiagram(source);
+      const { statements, ...rest } = ast.value;
+      calls.push((m) => m.printDiagram({ kind: family, value: rest }));
+      calls.push((m) => m.printDiagram({ kind: family, value: 7 }));
+      calls.push((m) => m.printDiagram({ ...ast, value: { ...ast.value, statements: [{ kind: { kind: "Gantt" } }] } }));
+    }
+    for (const call of calls) {
+      const expected = failure(() => call(js));
+      const actual = failure(() => call(mermaid));
+      assert.ok(expected instanceof js.DiagramsInputError, String(expected));
+      assert.ok(actual instanceof js.DiagramsInputError, String(actual));
+      assert.deepStrictEqual(
+        { path: actual.path, expected: actual.expected, message: actual.message },
+        { path: expected.path, expected: expected.expected, message: expected.message },
+      );
+    }
+  });
+
+  test("many calls of each operation give the results of the JavaScript entry point", async () => {
+    const js = await javascript();
+    const converters = {
+      State: "toState",
+      Flowchart: "toFlowchart",
+      Swimlane: "toSwimlane",
+      Zenuml: "toZenumlSequence",
+      Architecture: "toArchitecture",
+      Sequence: "toSequence",
+    };
+    for (let i = 0; i < 200; i++) {
+      for (const [family, source] of Object.entries(sources)) {
+        const text = `${source}%% ${i}\n`;
+        const read = mermaid.readDiagram(text);
+        assert.deepStrictEqual(read, js.readDiagram(text));
+        assert.deepStrictEqual(mermaid.printDiagram(read.ast), js.printDiagram(read.ast));
+        assert.deepStrictEqual(mermaid[converters[family]](read.ast.value), js[converters[family]](read.ast.value));
+        if (i % 50 === 0) assert.deepStrictEqual(mermaid.renderSvg(text), js.renderSvg(text));
+      }
+    }
+  });
+});

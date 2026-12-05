@@ -19,11 +19,11 @@ Bead: diagrams-no5.2
 
 Depends on group 1 and the owner decision.
 
-- [ ] 2.1 Make `scripts/npm-binding.mbtx` write the `wasm-gc` export list, `mermaid-wasm.js` and the one-line `mermaid-wasm.d.ts` of design API-1 for all 26 functions, and make its check compare them; verify the script tests cover the new files and `mise run validate:npm-binding` fails when one is not current.
-- [ ] 2.2 Make `scripts/npm-package.mbtx build` compile the `wasm-gc` module and write `mermaid-wasm.core.js`; verify `mise run npm:build` writes it from a clean tree, and add the new built files to `apps/npm/.gitignore`.
-- [ ] 2.3 Run all parity fixtures, the limits scenarios and the validation scenarios of `apps/npm/tests` against both entry points (design TEST-2); verify each WebAssembly result is equal to its oracle file and each validation error has the same path and message as the JavaScript entry point.
-- [ ] 2.4 Add a Node.js test for the error of design RT-1, with WebAssembly garbage collection not available; verify the error names the missing feature and `@moonrockz/diagrams/mermaid`.
-- [ ] 2.5 Update `apps/npm/README.md` with the new files and tasks; verify each named file and task exists.
+- [x] 2.1 Make `scripts/npm-binding.mbtx` write the `wasm-gc` export list, `mermaid-wasm.js` and the one-line `mermaid-wasm.d.ts` of design API-1 for all 26 functions, and make its check compare them; verify the script tests cover the new files and `mise run validate:npm-binding` fails when one is not current.
+- [x] 2.2 Make `scripts/npm-package.mbtx build` compile the `wasm-gc` module and write `mermaid-wasm.core.js`; verify `mise run npm:build` writes it from a clean tree, and add the new built files to `apps/npm/.gitignore`.
+- [x] 2.3 Run all parity fixtures, the limits scenarios and the validation scenarios of `apps/npm/tests` against both entry points (design TEST-2); verify each WebAssembly result is equal to its oracle file and each validation error has the same path and message as the JavaScript entry point.
+- [x] 2.4 Add a Node.js test for the error of design RT-1, with WebAssembly garbage collection not available; verify the error names the missing feature and `@moonrockz/diagrams/mermaid`.
+- [x] 2.5 Update `apps/npm/README.md` with the new files and tasks; verify each named file and task exists.
 
 ## 3. Package and verify a fresh consumer
 
