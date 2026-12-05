@@ -1786,7 +1786,9 @@ fn declarations_source(model : Model, entry : String) -> String {
   if model.ops.any(op => {
       op.entry == entry && op.name == "open_flowchart_traversal"
     }) {
-    out.write_string("\nexport { createDecider } from \"./decision.js\";\n")
+    out.write_string(
+      "\nexport { createDecider, createSession, waitForInput } from \"./decision.js\";\nexport type * as Decision from \"./decision.js\";\n",
+    )
     out.write_string(
       "\n/** Push structural observations; callback control takes effect before advancing. */\nexport declare function walkFlowchart(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenFlowchartTraversalOptions): Observation.Outcome;\n",
     )
@@ -1844,7 +1846,9 @@ fn wrapper_source(model : Model, entry : String, core~ : String) -> String {
   if model.ops.any(op => {
       op.entry == entry && op.name == "open_flowchart_traversal"
     }) {
-    out.write_string("\nexport { createDecider } from \"./decision.js\";\n")
+    out.write_string(
+      "\nexport { createDecider, createSession, waitForInput } from \"./decision.js\";\n",
+    )
     out.write_string(
       "\nimport { walkFlowchartWith } from \"./traversal.js\";\nexport function walkFlowchart(source, consume, options) {\n  return walkFlowchartWith({ openFlowchartTraversal, nextTraversal, closeTraversal }, source, consume, options);\n}\n",
     )

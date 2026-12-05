@@ -99,7 +99,7 @@ export const architectureConversionDiagnosticCodes = Object.freeze(call(core.arc
 
 export const maxMetadataDepth = Object.freeze(call(core.maxMetadataDepth()));
 
-export { createDecider } from "./decision.js";
+export { createDecider, createSession, waitForInput } from "./decision.js";
 
 import { walkFlowchartWith } from "./traversal.js";
 export function walkFlowchart(source, consume, options) {

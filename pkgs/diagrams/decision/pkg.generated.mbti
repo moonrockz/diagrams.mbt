@@ -1,23 +1,184 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/diagrams/decision"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
+pub fn[S, C, E, A, R] wait_for_input(S, ReadOnlyArray[Record[C, E, A, R]]) -> Array[C]
 
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) enum Completion[R] {
+  Succeeded(R)
+  Failed(Failure)
+}
+pub fn[R : Eq] Completion::equal(Self[R], Self[R]) -> Bool
+pub fn[R : Eq] Completion::not_equal(Self[R], Self[R]) -> Bool
+
 pub struct Decider[C, E, S] {
   initial : S
   // private fields
 }
+pub fn[C, E, S] Decider::compose(S, ArrayView[(C, S) -> Array[E]], (S, E) -> S) -> Self[C, E, S]
+pub fn[C, E, S] Decider::fold(Self[C, E, S], S, ArrayView[C]) -> Decision[E, S]
+pub fn[C, E, S, O] Decider::fold_observations(Self[C, E, S], S, Iter[O], (O) -> C?) -> Decision[E, S]
 pub fn[C, E, S] Decider::handle(Self[C, E, S], S, C) -> Decision[E, S]
 pub fn[C, E, S] Decider::new(S, (C, S) -> Array[E], (S, E) -> S) -> Self[C, E, S]
+pub fn[C, E, S, O] Decider::observe(Self[C, E, S], S, O, (O) -> C?) -> Decision[E, S]
 pub fn[C, E, S] Decider::replay(Self[C, E, S], S, ArrayView[E]) -> S
+pub fn[C, E, S, X] Decider::with_context(S, (C, S, X) -> Array[E], (S, E) -> S, context~ : X) -> Self[C, E, S]
 
 pub struct Decision[E, S] {
   events : ReadOnlyArray[E]
   state : S
 }
+
+pub struct Dispatcher[A, R] {
+  // private fields
+}
+pub fn[A, R] Dispatcher::dispatch(Self[A, R], Request[A]) -> Completion[R]?
+pub fn[A, R] Dispatcher::new((A) -> String, ArrayView[(String, (Request[A]) -> Reply[R] raise)]) -> Self[A, R]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Failure {
+  MissingHandler(String)
+  HandlerFailed(String)
+}
+pub fn Failure::equal(Self, Self) -> Bool
+pub fn Failure::not_equal(Self, Self) -> Bool
+pub fn Failure::to_repr(Self) -> @debug.Repr
+
+#derive(Eq)
+pub(all) enum Input[C, R] {
+  Activate(C)
+  Complete(RequestId, Completion[R])
+  Stop
+}
+pub fn[C : Eq, R : Eq] Input::equal(Self[C, R], Self[C, R]) -> Bool
+pub fn[C : Eq, R : Eq] Input::not_equal(Self[C, R], Self[C, R]) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Limit {
+  Queue
+  Events
+  Steps
+}
+pub fn Limit::equal(Self, Self) -> Bool
+pub fn Limit::not_equal(Self, Self) -> Bool
+pub fn Limit::to_repr(Self) -> @debug.Repr
+
+pub struct Limits {
+  queued : Int32
+  events : Int32
+  steps : Int32
+}
+pub fn Limits::new(queued? : Int32, events? : Int32, steps? : Int32) -> Self
+
+#derive(Eq)
+pub(all) enum Record[C, E, A, R] {
+  Activated(C)
+  Emitted(E)
+  Requested(Request[A])
+  Completed(Request[A], Completion[R])
+  Stopped
+}
+pub fn[C : Eq, E : Eq, A : Eq, R : Eq] Record::equal(Self[C, E, A, R], Self[C, E, A, R]) -> Bool
+pub fn[C : Eq, E : Eq, A : Eq, R : Eq] Record::not_equal(Self[C, E, A, R], Self[C, E, A, R]) -> Bool
+
+#derive(Eq)
+pub(all) enum Rejection {
+  Closed
+  Duplicate(RequestId)
+  Foreign(RequestId)
+  LimitReached(Limit)
+}
+pub fn Rejection::equal(Self, Self) -> Bool
+pub fn Rejection::not_equal(Self, Self) -> Bool
+
+pub(all) enum Reply[R] {
+  Done(R)
+  Deferred
+}
+
+#derive(Eq)
+pub struct Request[A] {
+  id : RequestId
+  action : A
+}
+pub fn[A : Eq] Request::equal(Self[A], Self[A]) -> Bool
+pub fn[A : Eq] Request::not_equal(Self[A], Self[A]) -> Bool
+
+pub struct RequestId {
+  ordinal : Int32
+  // private fields
+}
+pub fn RequestId::ordinal(Self) -> Int32
+pub fn RequestId::session(Self) -> SessionId
+pub impl Eq for RequestId
+
+pub struct Session[C, E, S, A, R] {
+  // private fields
+}
+pub fn[C, E, S, A, R] Session::activate(Self[C, E, S, A, R], C) -> ReadOnlyArray[Transition[C, E, A, R]]
+pub fn[C, E, S, A, R] Session::complete(Self[C, E, S, A, R], RequestId, Completion[R]) -> ReadOnlyArray[Transition[C, E, A, R]]
+pub fn[C, E, S, A, R] Session::id(Self[C, E, S, A, R]) -> SessionId
+pub fn[C, E, S, A, R] Session::log(Self[C, E, S, A, R]) -> ReadOnlyArray[Record[C, E, A, R]]
+pub fn[C, E, S, A, R] Session::new(Decider[Signal[C, A, R], E, S], actions? : (C, S) -> Array[A], progression? : (S, ReadOnlyArray[Record[C, E, A, R]]) -> Array[C], dispatcher? : Dispatcher[A, R], limits? : Limits, label? : String) -> Self[C, E, S, A, R]
+pub fn[C, E, S, A, R] Session::replay(Self[C, E, S, A, R], ArrayView[Record[C, E, A, R]]) -> Snapshot[S, A]
+pub fn[C, E, S, A, R] Session::snapshot(Self[C, E, S, A, R]) -> Snapshot[S, A]
+pub fn[C, E, S, A, R] Session::status(Self[C, E, S, A, R]) -> Status
+pub fn[C, E, S, A, R] Session::steps(Self[C, E, S, A, R]) -> Int32
+pub fn[C, E, S, A, R] Session::stop(Self[C, E, S, A, R]) -> ReadOnlyArray[Transition[C, E, A, R]]
+pub fn[C, E, S, A, R] Session::submit(Self[C, E, S, A, R], Input[C, R]) -> ReadOnlyArray[Transition[C, E, A, R]]
+
+pub struct SessionId {
+  // private fields
+}
+pub fn SessionId::label(Self) -> String
+pub fn SessionId::same(Self, Self) -> Bool
+pub impl Eq for SessionId
+
+#derive(Eq)
+pub(all) enum Signal[C, A, R] {
+  Activation(C)
+  Success(Request[A], R)
+  Failure(Request[A], Failure)
+}
+pub fn[C : Eq, A : Eq, R : Eq] Signal::equal(Self[C, A, R], Self[C, A, R]) -> Bool
+pub fn[C : Eq, A : Eq, R : Eq] Signal::not_equal(Self[C, A, R], Self[C, A, R]) -> Bool
+
+#derive(Eq)
+pub struct Snapshot[S, A] {
+  session : SessionId
+  state : S
+  pending : ReadOnlyArray[Request[A]]
+  issued : Int32
+  stopped : Bool
+}
+pub fn[S : Eq, A : Eq] Snapshot::equal(Self[S, A], Self[S, A]) -> Bool
+pub fn[S : Eq, A : Eq] Snapshot::not_equal(Self[S, A], Self[S, A]) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Open
+  Stopped
+  Exhausted(Limit)
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::not_equal(Self, Self) -> Bool
+pub fn Status::to_repr(Self) -> @debug.Repr
+
+#derive(Eq)
+pub(all) enum Transition[C, E, A, R] {
+  Applied(Input[C, R], ReadOnlyArray[Record[C, E, A, R]])
+  Rejected(Input[C, R], Rejection)
+}
+pub fn[C : Eq, E : Eq, A : Eq, R : Eq] Transition::equal(Self[C, E, A, R], Self[C, E, A, R]) -> Bool
+pub fn[C : Eq, E : Eq, A : Eq, R : Eq] Transition::not_equal(Self[C, E, A, R], Self[C, E, A, R]) -> Bool
 
 // Type aliases
 

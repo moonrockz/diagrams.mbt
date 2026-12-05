@@ -1315,7 +1315,8 @@ export declare const architectureConversionDiagnosticCodes: readonly string[];
 /** The value of `moonrockz/diagrams-mermaid/limits.max_metadata_depth`. */
 export declare const maxMetadataDepth: number;
 
-export { createDecider } from "./decision.js";
+export { createDecider, createSession, waitForInput } from "./decision.js";
+export type * as Decision from "./decision.js";
 
 /** Push structural observations; callback control takes effect before advancing. */
 export declare function walkFlowchart(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenFlowchartTraversalOptions): Observation.Outcome;
