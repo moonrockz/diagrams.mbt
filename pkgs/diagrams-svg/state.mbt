@@ -7,6 +7,7 @@ fn paint_state(
   limits : @state_layout.Limits,
   geometry? : @state_layout.Geometry,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  overrides~ : Overrides = Overrides::none(),
 ) -> @render.Rendered {
   if !connector_options_valid(connectors) {
     return @render.Rendered::failed("image/svg+xml", [
@@ -63,6 +64,7 @@ fn paint_state(
     intentional_containment=graph.intentional_containment()[:],
     hidden_containers=graph.hidden_containers()[:],
     parent_overrides=parents[:],
+    overrides~,
   )
   let diagnostics = @support.state_diagnostics(
     graph

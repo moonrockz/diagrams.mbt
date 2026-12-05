@@ -44,12 +44,16 @@
           "name": "to_architecture"
         },
         {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_diagram"
+        },
+        {
           "package": "moonrockz/diagrams-npm/facade",
           "name": "render_svg"
         },
         {
           "package": "moonrockz/diagrams-npm/facade",
-          "name": "open_flowchart_traversal"
+          "name": "open_traversal"
         },
         {
           "package": "moonrockz/diagrams-npm/facade",
@@ -61,7 +65,11 @@
         },
         {
           "package": "moonrockz/diagrams-npm/facade",
-          "name": "render_flowchart_projection"
+          "name": "render_projection"
+        },
+        {
+          "package": "moonrockz/diagrams-npm/facade",
+          "name": "project_view"
         },
         {
           "package": "moonrockz/diagrams-npm/facade",

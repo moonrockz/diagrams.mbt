@@ -44,12 +44,12 @@ pub fn Tree::bpmn(
 ) -> Result[Tree, String] {
   let b = Builder::new(Bpmn(Diagram(view.id)), limits)
   let nodes = view.nodes.map(node => {
-    let index = b.add(Bpmn(Node(node)))
+    let index = b.add(Bpmn(Node(node)), slot=b.slot("node"))
     b.register("node", node.id, index)
     index
   })
   for flow in view.flows {
-    b.add(Bpmn(Flow(flow))) |> ignore
+    b.add(Bpmn(Flow(flow)), slot=b.slot("flow")) |> ignore
   }
   for i, node in view.nodes {
     let own = node.ownership

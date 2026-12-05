@@ -921,6 +921,55 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
 }
 
 ///|
+/// Paint a diagram with painter overrides from a resolved scene. Families
+/// whose painters take no overrides render their default appearance.
+fn SvgRenderer::paint_with(
+  self : SvgRenderer,
+  diagram : @render.Diagram,
+  overrides : Overrides,
+) -> @render.Rendered {
+  if overrides.is_empty() {
+    return self.render(diagram)
+  }
+  if !connector_options_valid(self.connectors) {
+    return self.render(diagram)
+  }
+  match diagram {
+    Swimlane(s) =>
+      paint_swimlane(
+        s,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.swimlane_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    State(view) =>
+      paint_state(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.state_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    Flowchart(view) =>
+      paint_flowchart(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.flowchart_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    _ => self.render(diagram)
+  }
+}
+
+///|
 fn trace_kind_mismatch() -> @render.Rendered {
   @render.Rendered::failed("image/svg+xml", [
     @diagrams.Diagnostic::error(
@@ -951,7 +1000,7 @@ fn scope_svg(
   node : @writer.Node,
   prefix : String,
   theme : @theme.Theme,
-  appearances~ : ArrayView[(String, NodeAppearance)] = [],
+  overrides~ : Overrides = Overrides::none(),
 ) -> @writer.Node {
   match node {
     Text(_) => node
@@ -985,12 +1034,12 @@ fn scope_svg(
         [
           @writer.text(
             style_sheet(theme, selector="svg#\{prefix}diagram") +
-            appearance_styles(appearances, selector="svg#\{prefix}diagram"),
+            overrides.css(selector="svg#\{prefix}diagram"),
           ),
         ]
       } else {
         children
-        .map(c => scope_svg(c, prefix, theme, appearances~))
+        .map(c => scope_svg(c, prefix, theme, overrides~))
         .iter()
         .to_array()
       }

@@ -133,9 +133,13 @@ pub struct Handle {
   ordinal : Int32
   // private fields
 }
+pub fn Handle::equal(Self, Self) -> Bool
+pub fn Handle::not_equal(Self, Self) -> Bool
 pub fn Handle::ordinal(Self) -> Int32
 pub fn Handle::same(Self, Self) -> Bool
+pub fn Handle::to_repr(Self) -> @debug.Repr
 pub impl Eq for Handle
+pub impl @debug.Debug for Handle
 
 #derive(Eq, @debug.Debug)
 pub(all) enum IdentityError {
@@ -264,6 +268,7 @@ pub fn Tree::regex(@regex.Regex, limits? : IndexLimits, revision? : Int32) -> Re
 pub fn Tree::resolve(Self, Handle) -> Element?
 pub fn Tree::revision_label(Self) -> Int32
 pub fn Tree::sequence(@sequence.Sequence, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::slot(Self, Int32) -> Int32
 pub fn Tree::span(Self, Int32) -> @diagrams.Span?
 pub fn Tree::state(@state.StateDiagram, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::swimlane(@swimlane.Swimlane, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]

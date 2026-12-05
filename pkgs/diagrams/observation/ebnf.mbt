@@ -46,21 +46,23 @@ pub fn Tree::ebnf(
 ) -> Result[Tree, String] {
   let b = Builder::new(Ebnf(Diagram(view.id)), limits)
   let nodes : Map[String, @ebnf.Node] = Map([])
-  for node in view.nodes {
+  let slots : Map[String, Int32] = Map([])
+  for i, node in view.nodes {
     if !nodes.contains(node.id) {
       nodes[node.id] = node
+      slots[node.id] = i
     }
   }
   let visited : Map[String, Bool] = Map([])
   let add = (id : String, parent : Int32) => {
     visited[id] = true
     let node = nodes[id]
-    b.add(Ebnf(Node(node)), span=node.source, parent~)
+    b.add(Ebnf(Node(node)), span=node.source, parent~, slot=slots[id])
   }
-  for item in view.items {
+  for slot, item in view.items {
     match item {
       Rule(rule) => {
-        let index = b.add(Ebnf(Rule(rule)), span=rule.source)
+        let index = b.add(Ebnf(Rule(rule)), span=rule.source, slot~)
         if rule.body is Some(body) && !visited.contains(body) {
           b.graph(
             [(body, index)],
@@ -75,7 +77,7 @@ pub fn Tree::ebnf(
           )
         }
       }
-      Note(id, text) => b.add(Ebnf(Note(id, text))) |> ignore
+      Note(id, text) => b.add(Ebnf(Note(id, text)), slot~) |> ignore
     }
   }
   b.graph(

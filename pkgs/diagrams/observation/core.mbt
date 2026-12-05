@@ -154,6 +154,7 @@ priv struct Record {
   parent : Int32?
   children : ReadOnlyArray[Int32]
   span : @diagrams.Span?
+  slot : Int32
 }
 
 ///|
@@ -189,6 +190,17 @@ pub fn Handle::ordinal(self : Handle) -> Int32 {
 pub impl Eq for Handle with fn equal(self, other) {
   self.same(other)
 }
+
+///|
+pub extend Handle with Eq::{equal, not_equal}
+
+///|
+pub impl @debug.Debug for Handle with fn to_repr(self) {
+  @debug.Repr::Repr(("Handle", self.revision.label, self.ordinal))
+}
+
+///|
+pub extend Handle with @debug.Debug::{to_repr}
 
 ///|
 /// True when both handles name the same element of the same tree.
@@ -288,6 +300,18 @@ pub fn Tree::span(self : Tree, ordinal : Int32) -> @diagrams.Span? {
 }
 
 ///|
+/// The position of the element in the model array that holds it, for example
+/// the index of a flowchart node in `Flowchart::nodes`, or of a sequence event
+/// in the event list of its parent section. The root has slot -1.
+pub fn Tree::slot(self : Tree, ordinal : Int32) -> Int32 {
+  if ordinal < 0 || ordinal >= self.records.length() {
+    -1
+  } else {
+    self.records[ordinal].slot
+  }
+}
+
+///|
 /// The ordinals of the elements whose `Element::id` equals `id`, in model order.
 /// Identifiers can repeat, so the result can have several ordinals.
 pub fn Tree::find(self : Tree, id : String) -> ReadOnlyArray[Int32] {
@@ -325,6 +349,8 @@ priv struct Builder {
   values : Array[Element]
   owners : Array[Int32?]
   spans : Array[@diagrams.Span?]
+  slots : Array[Int32]
+  counters : Map[String, Int32]
   containers : Map[String, Int32]
   limits : IndexLimits
   mut overflow : Bool
@@ -338,6 +364,8 @@ fn Builder::new(root : Element, limits : IndexLimits) -> Builder {
     values: [root],
     owners: [None],
     spans: [None],
+    slots: [-1],
+    counters: Map([]),
     containers: Map([]),
     limits,
     overflow: limits.elements < 1 || limits.depth < 1 || limits.work < 1,
@@ -392,6 +420,7 @@ fn Builder::add(
   element : Element,
   span~ : @diagrams.Span? = None,
   parent~ : Int32 = 0,
+  slot~ : Int32 = -1,
 ) -> Int32 {
   let index = self.values.length()
   if self.overflow || index >= self.limits.elements {
@@ -401,7 +430,16 @@ fn Builder::add(
   self.values.push(element)
   self.owners.push(Some(parent))
   self.spans.push(span)
+  self.slots.push(slot)
   index
+}
+
+///|
+/// The next slot of a model array, for adapters that add each array in order.
+fn Builder::slot(self : Builder, field : String) -> Int32 {
+  let n = self.counters.get(field).unwrap_or(0)
+  self.counters[field] = n + 1
+  n
 }
 
 ///|
@@ -525,6 +563,7 @@ fn Builder::finish(self : Builder, revision : Int32) -> Result[Tree, String] {
         parent: self.owners[i],
         children: ReadOnlyArray::from_array(children[i]),
         span: self.spans[i],
+        slot: self.slots[i],
       }),
     ),
     revision: { label: revision, },

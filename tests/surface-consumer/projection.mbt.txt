@@ -5,7 +5,7 @@ enum Command { Activate; Complete }
 enum Event { Activated; ActionRequested; Completed }
 
 ///|
-test "a public consumer projects labels and records explicit actions" {
+test "a public consumer projects, renders its own view and records actions" {
   let source = @flowchart.Flowchart::new("consumer", [@flowchart.Node::new("work")], [])
   let decider = @decision.Decider::new(0, (command, state) => match (command, state) {
     (Activate, 0) => [Activated, ActionRequested]
@@ -25,18 +25,34 @@ test "a public consumer projects labels and records explicit actions" {
   let history = activated.events.iter().concat(completed.events.iter()).to_array()
   assert_eq(decider.replay(decider.initial, history), 2)
   assert_eq(actions, ["work"])
-  let view = @projection.flowchart(source, overrides=[
-    { index: 0, label: Some("A longer custom label"), shape: Some("diamond"), status: Some(Failed) },
-  ]).unwrap()
+  let model = @projection.Model::new(Flowchart(source)).unwrap()
+  let work : @observation.Handle = model.tree.handle(model.tree.find("work")[0]).unwrap()
+  let policy : @projection.Policy[Int, Unit] = @projection.Policy::each((context, handle, element) => {
+    if context.state == 1 && element.id() == Some("work") {
+      Some(@projection.Override::new(
+        handle,
+        label="A longer custom label",
+        shape="diamond",
+        status=Failed,
+        decorations=[("selection", Outline(Status(Selected)))],
+      ))
+    } else {
+      None
+    }
+  })
+  let view = @projection.project(model, activated.state, (), policies=[policy]).unwrap()
   // A text renderer needs only public logical values.
-  let text = view.nodes.iter().map(node => node.key + ": " + node.node.label).to_array()
-  assert_eq(text, ["node/1/body: A longer custom label"])
-  assert_true(view.tree.resolve(view.nodes[0].origin) is Some(_))
-  assert_eq(source.nodes[0].label, "work")
-  let rendered = @svg.render_flowchart_view(view).output.unwrap()
+  let text = view.visuals.iter()
+    .filter(v => v.origin == work)
+    .map(v => v.key + ": " + v.label.unwrap_or(""))
+    .to_array()
+  assert_eq(text, ["1/body: A longer custom label", "1/decoration/selection: "])
+  let scene = @svg.resolve(view)
+  assert_eq(scene.visual("1/body").unwrap().family, Some(@theme.Family::Cloud))
+  let rendered = @svg.SvgRenderer::new().render_view(view).output.unwrap()
   assert_true(rendered.contains("A longer custom label"))
   assert_true(rendered.contains("data-shape=\"diamond\""))
-  let recovered = @projection.flowchart(source).unwrap()
-  assert_eq(@svg.render_flowchart_view(recovered), @svg.render_flowchart(source))
-  assert_eq(actions, ["work"])
+  assert_eq(source.nodes[0].label, "work")
+  let recovered = @projection.project(model, completed.state, (), policies=[policy]).unwrap()
+  assert_eq(@svg.SvgRenderer::new().render_view(recovered), @svg.render_flowchart(source))
 }

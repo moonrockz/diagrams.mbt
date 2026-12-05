@@ -16,19 +16,71 @@ pub fn next_traversal(Int32, control? : @observation.Control) -> TraversalStep
 
 pub fn next_traversal_batch(Int32, count? : Int32) -> TraversalBatch
 
-pub fn open_flowchart_traversal(String, elements_limit? : Int32, observations_limit? : Int32) -> OpenTraversal
+pub fn open_traversal(String, elements_limit? : Int32, observations_limit? : Int32, depth_limit? : Int32) -> OpenTraversal
 
-pub fn render_flowchart_projection(String, overrides? : ArrayView[@projection.NodeOverride], mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
+pub fn project_view(String, overrides? : ArrayView[OverrideData], mode? : @diagrams-svg.Mode) -> ProjectedView
+
+pub fn render_projection(String, overrides? : ArrayView[OverrideData], mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
 
 pub fn render_svg(String, mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
 
 // Errors
 
 // Types and methods
+pub(all) struct DecorationData {
+  key : String
+  decoration : @projection.Decoration
+}
+
 pub struct OpenTraversal {
   session : Int32?
   error : String?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub(all) struct OverrideData {
+  ordinal : Int32
+  label : String?
+  shape : String?
+  status : @projection.Status?
+  fill : @projection.Paint?
+  stroke : @projection.Paint?
+  ink : @projection.Paint?
+  hidden : Bool?
+  collapsed : Bool?
+  decorations : ReadOnlyArray[DecorationData]?
+}
+
+pub struct ProjectedView {
+  visuals : ReadOnlyArray[ProjectedVisual]
+  error : String?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub struct ProjectedVisual {
+  key : String
+  ordinal : Int32
+  role : @projection.Role
+  family : String
+  kind : String
+  id : String?
+  label : String?
+  shape : String?
+  appearance : @projection.Appearance
+  decoration : @projection.Decoration?
+  hidden : Bool
+  collapsed : Bool
+  collapsed_into : Int32?
+  baseline_dark : Swatch
+  baseline_light : Swatch
+  composed_dark : Swatch
+  composed_light : Swatch
+}
+
+pub struct Swatch {
+  fill : String
+  stroke : String
+  ink : String
 }
 
 pub struct TraversalBatch {

@@ -51,17 +51,22 @@ pub fn Tree::architecture(
 ) -> Result[Tree, String] {
   let b = Builder::new(Architecture(Diagram(view.id)), limits)
   let groups = view.groups.map(group => {
-    let index = b.add(Architecture(Group(group)))
+    let index = b.add(Architecture(Group(group)), slot=b.slot("group"))
     b.register("group", group.id, index)
     index
   })
-  let services = view.services.map(s => b.add(Architecture(Service(s))))
-  let junctions = view.junctions.map(j => b.add(Architecture(Junction(j))))
+  let services = view.services.map(s => {
+    b.add(Architecture(Service(s)), slot=b.slot("service"))
+  })
+  let junctions = view.junctions.map(j => {
+    b.add(Architecture(Junction(j)), slot=b.slot("junction"))
+  })
   for edge in view.connections {
-    b.add(Architecture(Connection(edge))) |> ignore
+    b.add(Architecture(Connection(edge)), slot=b.slot("connection")) |> ignore
   }
   for alignment in view.alignments {
-    b.add(Architecture(Alignment(alignment))) |> ignore
+    b.add(Architecture(Alignment(alignment)), slot=b.slot("alignment"))
+    |> ignore
   }
   fn place(index : Int32, parent : String?) -> Unit {
     if parent is Some(id) {

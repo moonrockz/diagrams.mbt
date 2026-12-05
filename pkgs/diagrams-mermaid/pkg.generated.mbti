@@ -60,6 +60,8 @@ pub let swimlane_print_diagnostic_codes : ReadOnlyArray[String]
 
 pub fn to_architecture(@architecture-ast.Diagram, limits? : @limits.ArchitectureLimits, id? : String) -> ArchitectureConversion
 
+pub fn to_diagram(String) -> DiagramResult
+
 pub fn to_flowchart(@flowchart-ast.Diagram, limits? : @limits.SwimlaneLimits, id? : String) -> FlowchartConversion
 
 pub fn to_sequence(@ast.Diagram) -> SequenceConversion
@@ -102,6 +104,11 @@ pub struct DiagramReadResult {
 pub fn DiagramReadResult::equal(Self, Self) -> Bool
 pub fn DiagramReadResult::not_equal(Self, Self) -> Bool
 pub fn DiagramReadResult::to_repr(Self) -> @debug.Repr
+
+pub struct DiagramResult {
+  diagram : @render.Diagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum DiagramTree {

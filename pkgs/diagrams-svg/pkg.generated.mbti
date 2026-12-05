@@ -46,8 +46,6 @@ pub fn render_ebnf(@ebnf.Grammar, theme? : @theme.Theme, mode? : Mode, id_prefix
 
 pub fn render_flowchart(@flowchart.Flowchart, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @flowchart-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
 
-pub fn render_flowchart_view(@projection.FlowchartView, theme? : @theme.Theme, mode? : Mode, status_scheme? : StatusScheme, id_prefix? : String) -> @render.Rendered
-
 pub fn render_regex(@regex.Regex, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @railroad-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions) -> @render.Rendered
 
 pub fn render_sequence(@sequence.Sequence, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, connectors? : ConnectorOptions) -> String
@@ -55,6 +53,8 @@ pub fn render_sequence(@sequence.Sequence, theme? : @theme.Theme, mode? : Mode, 
 pub fn render_state(@state.StateDiagram, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @state-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
 
 pub fn render_swimlane(@swimlane.Swimlane, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @swimlane-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
+
+pub fn resolve(@projection.View, context? : RenderContext, policies? : ArrayView[RenderPolicy]) -> ResolvedScene
 
 pub fn state_path(@state-layout.Connection) -> String
 
@@ -75,6 +75,28 @@ pub fn ChannelStyle::hidden() -> Self
 pub fn ChannelStyle::new(visible? : Bool, color? : @theme.Color, width? : Double, dashed? : Bool) -> Self
 pub fn ChannelStyle::not_equal(Self, Self) -> Bool
 pub fn ChannelStyle::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColorPair {
+  dark : @theme.Color
+  light : @theme.Color
+}
+pub fn ColorPair::equal(Self, Self) -> Bool
+pub fn ColorPair::not_equal(Self, Self) -> Bool
+pub fn ColorPair::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Colors {
+  fill : ColorPair?
+  stroke : ColorPair?
+  ink : ColorPair?
+}
+pub fn Colors::equal(Self, Self) -> Bool
+pub fn Colors::is_empty(Self) -> Bool
+pub fn Colors::merge(Self, Self) -> Self
+pub fn Colors::none() -> Self
+pub fn Colors::not_equal(Self, Self) -> Bool
+pub fn Colors::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ConnectorCommand {
@@ -218,6 +240,18 @@ pub struct PathBinding {
   mask : String?
 }
 
+pub struct RenderContext {
+  theme : @theme.Theme
+  mode : Mode
+  status : StatusScheme
+}
+pub fn RenderContext::new(theme? : @theme.Theme, mode? : Mode, status? : StatusScheme) -> Self
+
+pub struct RenderPolicy {
+  // private fields
+}
+pub fn RenderPolicy::new((RenderContext, ResolvedVisual) -> Colors?) -> Self
+
 #derive(Eq, @debug.Debug)
 pub struct ResolvedConnector {
   id : String
@@ -230,6 +264,23 @@ pub struct ResolvedConnector {
 pub fn ResolvedConnector::equal(Self, Self) -> Bool
 pub fn ResolvedConnector::not_equal(Self, Self) -> Bool
 pub fn ResolvedConnector::to_repr(Self) -> @debug.Repr
+
+pub struct ResolvedScene {
+  view : @projection.View
+  context : RenderContext
+  visuals : ReadOnlyArray[ResolvedVisual]
+  findings : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn ResolvedScene::visual(Self, String) -> ResolvedVisual?
+
+pub struct ResolvedVisual {
+  visual : @projection.Visual
+  id : String?
+  family : @theme.Family?
+  baseline : NodeAppearance
+  colors : Colors
+  composed : NodeAppearance
+}
 
 pub struct Scene {
   canonical_svg : String
@@ -251,6 +302,7 @@ pub(all) struct StatusScheme {
   failed : NodeAppearance
 }
 pub fn StatusScheme::from_theme(@theme.Theme) -> Self
+pub fn StatusScheme::role(Self, @projection.Status) -> NodeAppearance
 
 pub struct SvgRenderer {
   theme : @theme.Theme
@@ -270,9 +322,19 @@ pub struct SvgRenderer {
 pub fn SvgRenderer::connector_geometry(Self, @render.Diagram) -> ConnectorGeometry
 pub fn SvgRenderer::new(theme? : @theme.Theme, mode? : Mode, id_prefix? : String, bpmn_policy? : @bpmn.GeometryPolicy, bpmn_limits? : @bpmn-layout.Limits, architecture_limits? : @architecture-layout.Limits, swimlane_limits? : @swimlane-layout.Limits, state_limits? : @state-layout.Limits, flowchart_limits? : @flowchart-layout.Limits, railroad_limits? : @railroad-layout.Limits, data_tree_limits? : @data-tree-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions) -> Self
 pub fn SvgRenderer::render(Self, @render.Diagram) -> @render.Rendered
+pub fn SvgRenderer::render_scene(Self, ResolvedScene) -> @render.Rendered
 pub fn[P : @railroad-trace.RailroadTraceProvider] SvgRenderer::render_traced(Self, @render.Diagram, P, String, start_rule? : String, limits? : @railroad-trace.TraceLimits, attempts? : ArrayView[String], matched? : ChannelStyle, not_matched? : ChannelStyle, taken? : ChannelStyle, failure? : ChannelStyle) -> TracedRender
+pub fn SvgRenderer::render_view(Self, @projection.View, status? : StatusScheme, policies? : ArrayView[RenderPolicy]) -> @render.Rendered
 pub fn SvgRenderer::scene(Self, @render.Diagram, sequence_view_id? : String, limits? : @animation.Limits, output_units? : Int32) -> SceneResult
 pub impl @render.Renderer for SvgRenderer
+
+pub struct ThemedSession[A, V] {
+  // private fields
+}
+pub fn[A, V] ThemedSession::new(@projection.Session[A, V], renderer? : SvgRenderer, status? : StatusScheme, policies? : ArrayView[RenderPolicy]) -> Self[A, V]
+pub fn[A, V] ThemedSession::projection(Self[A, V]) -> @projection.Session[A, V]
+pub fn[A, V] ThemedSession::rendered(Self[A, V]) -> @render.Rendered
+pub fn[A, V] ThemedSession::update(Self[A, V], model? : @projection.Model, state? : A, view? : V, policies? : ArrayView[@projection.Policy[A, V]], renderer? : SvgRenderer, status? : StatusScheme, render_policies? : ArrayView[RenderPolicy]) -> Result[@render.Rendered, @projection.ProjectionError]
 
 #derive(Eq, @debug.Debug)
 pub struct TraceHighlight {

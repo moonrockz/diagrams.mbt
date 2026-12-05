@@ -73,7 +73,12 @@ pub fn Tree::sequence(
         }
       None => 0
     }
-    b.add(Sequence(Participant(participant)), parent~) |> ignore
+    b.add(
+      Sequence(Participant(participant)),
+      parent~,
+      slot=b.slot("participant"),
+    )
+    |> ignore
   }
   // Each work item holds a remaining slice; slices keep pre-order without recursion.
   let stack : Array[(SequenceWork, Int32)] = [(Events(view.events, 0), 0)]
@@ -86,7 +91,7 @@ pub fn Tree::sequence(
         if position < events.length() {
           stack.push((work, position + 1))
           let event = events[position]
-          let index = b.add(Sequence(Event(event)), parent~)
+          let index = b.add(Sequence(Event(event)), parent~, slot=position)
           if event is Frame(frame) && index >= 0 {
             stack.push((Sections(frame.sections, index), 0))
           }
@@ -95,7 +100,7 @@ pub fn Tree::sequence(
         if position < sections.length() {
           stack.push((work, position + 1))
           let section = sections[position]
-          let index = b.add(Sequence(Section(section)), parent~)
+          let index = b.add(Sequence(Section(section)), parent~, slot=position)
           if index >= 0 {
             stack.push((Events(section.events, index), 0))
           }

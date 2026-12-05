@@ -46,24 +46,26 @@ pub fn Tree::data_tree(
 ) -> Result[Tree, String] {
   let b = Builder::new(DataTree(Diagram(view.id)), limits)
   let nodes : Map[String, @data_tree.Node] = Map([])
-  for node in view.nodes {
+  let slots : Map[String, Int32] = Map([])
+  for i, node in view.nodes {
     if !nodes.contains(node.id) {
       nodes[node.id] = node
+      slots[node.id] = i
     }
   }
   // Members are graph vertices with a "\u{0}" prefix so their ids never meet node ids.
-  let members : Map[String, @data_tree.Member] = Map([])
+  let members : Map[String, (@data_tree.Member, Int32)] = Map([])
   fn children(id : String) -> ReadOnlyArray[String]? {
     if id.has_prefix("\u{0}") {
-      members.get(id).map(m => [m.value])
+      members.get(id).map(m => [m.0.value])
     } else {
       match nodes.get(id) {
         Some({ value: Object(items) | Array(items), .. }) => {
           let ids = []
-          for entry in items {
+          for j, entry in items {
             let key = "\u{0}" + entry.id
             if !members.contains(key) {
-              members[key] = entry
+              members[key] = (entry, j)
             }
             ids.push(key)
           }
@@ -80,15 +82,15 @@ pub fn Tree::data_tree(
   }
   b.graph(roots, children, (id, parent) => {
     if id.has_prefix("\u{0}") {
-      let entry = members[id]
-      b.add(DataTree(Member(entry)), span=entry.source, parent~)
+      let (entry, slot) = members[id]
+      b.add(DataTree(Member(entry)), span=entry.source, parent~, slot~)
     } else {
       let node = nodes[id]
-      b.add(DataTree(Node(node)), span=node.source, parent~)
+      b.add(DataTree(Node(node)), span=node.source, parent~, slot=slots[id])
     }
   })
-  for highlight in view.highlights {
-    b.add(DataTree(Highlight(highlight))) |> ignore
+  for slot, highlight in view.highlights {
+    b.add(DataTree(Highlight(highlight)), slot~) |> ignore
   }
   b.finish(revision)
 }

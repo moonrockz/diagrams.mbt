@@ -46,6 +46,10 @@ export declare namespace DiagramsMermaid {
     readonly ast?: ParsedDiagram;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
   }
+  interface DiagramResult {
+    readonly diagram?: Render.Diagram;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
   type DiagramTree =
     | { readonly kind: "State"; readonly value: StateCst.Node }
     | { readonly kind: "Flowchart"; readonly value: SwimlaneCst.Node }
@@ -406,10 +410,55 @@ export declare namespace ZenumlCst {
 
 /** The types of `moonrockz/diagrams-npm/facade`. */
 export declare namespace Facade {
+  interface DecorationData {
+    readonly key: string;
+    readonly decoration: Projection.Decoration;
+  }
   interface OpenTraversal {
     readonly session?: number;
     readonly error?: string;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+  interface OverrideData {
+    readonly ordinal: number;
+    readonly label?: string;
+    readonly shape?: string;
+    readonly status?: Projection.Status;
+    readonly fill?: Projection.Paint;
+    readonly stroke?: Projection.Paint;
+    readonly ink?: Projection.Paint;
+    readonly hidden?: boolean;
+    readonly collapsed?: boolean;
+    readonly decorations?: readonly DecorationData[];
+  }
+  interface ProjectedView {
+    readonly visuals: readonly ProjectedVisual[];
+    readonly error?: string;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+  interface ProjectedVisual {
+    readonly key: string;
+    readonly ordinal: number;
+    readonly role: Projection.Role;
+    readonly family: string;
+    readonly kind: string;
+    readonly id?: string;
+    readonly label?: string;
+    readonly shape?: string;
+    readonly appearance: Projection.Appearance;
+    readonly decoration?: Projection.Decoration;
+    readonly hidden: boolean;
+    readonly collapsed: boolean;
+    readonly collapsedInto?: number;
+    readonly baselineDark: Swatch;
+    readonly baselineLight: Swatch;
+    readonly composedDark: Swatch;
+    readonly composedLight: Swatch;
+  }
+  interface Swatch {
+    readonly fill: string;
+    readonly stroke: string;
+    readonly ink: string;
   }
   interface TraversalBatch {
     readonly observations: readonly Observation.Observation[];
@@ -490,6 +539,15 @@ export declare namespace Bpmn {
     readonly y: number;
     readonly width: number;
     readonly height: number;
+  }
+  interface Bpmn {
+    readonly id: string;
+    readonly label: string;
+    readonly source: SourceIdentity;
+    readonly kind: ViewKind;
+    readonly plane?: SourceIdentity;
+    readonly nodes: readonly Node[];
+    readonly flows: readonly Flow[];
   }
   type ConnectionKind = "SequenceFlow" | "MessageFlow" | "Association" | "DataInputAssociation" | "DataOutputAssociation" | "DataAssociation";
   interface EdgeGeometry {
@@ -611,10 +669,20 @@ export declare namespace Bpmn {
     readonly sourceId?: string;
     readonly path: readonly number[];
   }
+  type ViewKind = "Process" | "Collaboration";
 }
 
 /** The types of `moonrockz/diagrams/data-tree`. */
 export declare namespace DataTree {
+  interface DataTree {
+    readonly id: string;
+    readonly root: string;
+    readonly nodes: readonly Node[];
+    readonly highlights: readonly Highlight[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+  }
   interface Highlight {
     readonly targets: readonly string[];
     readonly style?: string;
@@ -644,6 +712,17 @@ export declare namespace DataTree {
 
 /** The types of `moonrockz/diagrams/ebnf`. */
 export declare namespace Ebnf {
+  interface Grammar {
+    readonly id: string;
+    readonly items: readonly Item[];
+    readonly nodes: readonly Node[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+  }
+  type Item =
+    | { readonly kind: "Rule"; readonly value: Rule }
+    | { readonly kind: "Note"; readonly values: readonly [string, string] };
   type Kind =
     | { readonly kind: "Terminal"; readonly values: readonly [string, Quote] }
     | { readonly kind: "Reference"; readonly values: readonly [string, string | null] }
@@ -865,12 +944,22 @@ export declare namespace Observation {
 
 /** The types of `moonrockz/diagrams/projection`. */
 export declare namespace Projection {
-  interface NodeOverride {
-    readonly index: number;
-    readonly label?: string;
-    readonly shape?: string;
+  interface Appearance {
     readonly status?: Status;
+    readonly fill?: Paint;
+    readonly stroke?: Paint;
+    readonly ink?: Paint;
   }
+  type Decoration =
+    | { readonly kind: "Outline"; readonly value: Paint }
+    | { readonly kind: "Badge"; readonly values: readonly [string, Paint] };
+  type Paint =
+    | { readonly kind: "Status"; readonly value: Status }
+    | { readonly kind: "Literal"; readonly value: string }
+    | { readonly kind: "Variants"; readonly dark: string; readonly light: string };
+  type Role =
+    | { readonly kind: "Body" }
+    | { readonly kind: "Decoration"; readonly value: string };
   type Status = "Active" | "Selected" | "Warning" | "Failed";
 }
 
@@ -910,6 +999,15 @@ export declare namespace Regex {
     readonly kind: Kind;
     readonly source?: Diagrams.Span;
   }
+  interface Regex {
+    readonly id: string;
+    readonly root: string;
+    readonly nodes: readonly Node[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+    readonly pattern?: string;
+  }
   type SetItem =
     | { readonly kind: "Char"; readonly value: string }
     | { readonly kind: "Range"; readonly values: readonly [string, string] }
@@ -918,6 +1016,16 @@ export declare namespace Regex {
 
 /** The types of `moonrockz/diagrams/render`. */
 export declare namespace Render {
+  type Diagram =
+    | { readonly kind: "Sequence"; readonly value: Sequence.Sequence }
+    | { readonly kind: "Bpmn"; readonly value: Bpmn.Bpmn }
+    | { readonly kind: "Swimlane"; readonly value: Swimlane.Swimlane }
+    | { readonly kind: "State"; readonly value: State.StateDiagram }
+    | { readonly kind: "Flowchart"; readonly value: Flowchart.Flowchart }
+    | { readonly kind: "Architecture"; readonly value: Architecture.Architecture }
+    | { readonly kind: "Regex"; readonly value: Regex.Regex }
+    | { readonly kind: "Ebnf"; readonly value: Ebnf.Grammar }
+    | { readonly kind: "DataTree"; readonly value: DataTree.DataTree };
   interface Rendered {
     readonly output?: string;
     readonly mediaType: string;
@@ -1223,6 +1331,9 @@ export interface ToArchitectureOptions {
 /** Calls `moonrockz/diagrams-mermaid.to_architecture`. */
 export declare function toArchitecture(diagram: ArchitectureAst.Diagram, options?: ToArchitectureOptions): DiagramsMermaid.ArchitectureConversion;
 
+/** Calls `moonrockz/diagrams-mermaid.to_diagram`. */
+export declare function toDiagram(source: string): DiagramsMermaid.DiagramResult;
+
 /** The options of `renderSvg`. */
 export interface RenderSvgOptions {
   readonly mode?: DiagramsSvg.Mode;
@@ -1232,14 +1343,15 @@ export interface RenderSvgOptions {
 /** Calls `moonrockz/diagrams-npm/facade.render_svg`. */
 export declare function renderSvg(source: string, options?: RenderSvgOptions): Render.Rendered;
 
-/** The options of `openFlowchartTraversal`. */
-export interface OpenFlowchartTraversalOptions {
+/** The options of `openTraversal`. */
+export interface OpenTraversalOptions {
   readonly elementsLimit?: number;
   readonly observationsLimit?: number;
+  readonly depthLimit?: number;
 }
 
-/** Calls `moonrockz/diagrams-npm/facade.open_flowchart_traversal`. */
-export declare function openFlowchartTraversal(source: string, options?: OpenFlowchartTraversalOptions): Facade.OpenTraversal;
+/** Calls `moonrockz/diagrams-npm/facade.open_traversal`. */
+export declare function openTraversal(source: string, options?: OpenTraversalOptions): Facade.OpenTraversal;
 
 /** The options of `nextTraversal`. */
 export interface NextTraversalOptions {
@@ -1252,15 +1364,24 @@ export declare function nextTraversal(value: number, options?: NextTraversalOpti
 /** Calls `moonrockz/diagrams-npm/facade.close_traversal`. */
 export declare function closeTraversal(value: number): boolean;
 
-/** The options of `renderFlowchartProjection`. */
-export interface RenderFlowchartProjectionOptions {
-  readonly overrides?: readonly Projection.NodeOverride[];
+/** The options of `renderProjection`. */
+export interface RenderProjectionOptions {
+  readonly overrides?: readonly Facade.OverrideData[];
   readonly mode?: DiagramsSvg.Mode;
   readonly idPrefix?: string;
 }
 
-/** Calls `moonrockz/diagrams-npm/facade.render_flowchart_projection`. */
-export declare function renderFlowchartProjection(source: string, options?: RenderFlowchartProjectionOptions): Render.Rendered;
+/** Calls `moonrockz/diagrams-npm/facade.render_projection`. */
+export declare function renderProjection(source: string, options?: RenderProjectionOptions): Render.Rendered;
+
+/** The options of `projectView`. */
+export interface ProjectViewOptions {
+  readonly overrides?: readonly Facade.OverrideData[];
+  readonly mode?: DiagramsSvg.Mode;
+}
+
+/** Calls `moonrockz/diagrams-npm/facade.project_view`. */
+export declare function projectView(source: string, options?: ProjectViewOptions): Facade.ProjectedView;
 
 /** The options of `nextTraversalBatch`. */
 export interface NextTraversalBatchOptions {
@@ -1315,7 +1436,19 @@ export declare const architectureConversionDiagnosticCodes: readonly string[];
 /** The value of `moonrockz/diagrams-mermaid/limits.max_metadata_depth`. */
 export declare const maxMetadataDepth: number;
 
-export { createDecider } from "./decision.js";
+export * from "./decision.js";
 
 /** Push structural observations; callback control takes effect before advancing. */
-export declare function walkFlowchart(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenFlowchartTraversalOptions): Observation.Outcome;
+export declare function walk(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenTraversalOptions): Observation.Outcome;
+
+/** A host policy: partial override data for an entered element, or nothing. The adapter supplies the ordinal. */
+export type Policy = (observation: Observation.Observation) => Omit<Facade.OverrideData, "ordinal"> | readonly Omit<Facade.OverrideData, "ordinal">[] | undefined | void;
+
+/** Collect the overrides of host policies in caller order. */
+export declare function overrides(source: string, policies: readonly Policy[]): Facade.OverrideData[];
+
+/** Render with host policies through the shared projection. */
+export declare function renderWith(source: string, policies: readonly Policy[], options?: RenderProjectionOptions): Render.Rendered;
+
+/** The logical view with host policies, for custom renderers. */
+export declare function projectWith(source: string, policies: readonly Policy[], options?: ProjectViewOptions): Facade.ProjectedView;

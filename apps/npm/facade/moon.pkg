@@ -5,6 +5,7 @@ import {
   "moonrockz/diagrams/render",
   "moonrockz/diagrams-mermaid" @mermaid,
   "moonrockz/diagrams-svg" @svg,
+  "moonrockz/diagrams-svg/theme",
 }
 
 import {

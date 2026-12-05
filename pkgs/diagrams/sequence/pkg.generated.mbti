@@ -133,6 +133,7 @@ pub fn Message::equal(Self, Self) -> Bool
 pub fn Message::new(String, String, String, line? : LineStyle, sender_head? : Head, receiver_head? : Head, link? : Link, properties? : MessageProperties, number? : Double) -> Self
 pub fn Message::not_equal(Self, Self) -> Bool
 pub fn Message::to_repr(Self) -> @debug.Repr
+pub fn Message::with_label(Self, String) -> Self
 pub fn Message::with_properties(Self, MessageProperties) -> Self
 
 #derive(Eq, @debug.Debug)
@@ -155,6 +156,7 @@ pub fn Note::equal(Self, Self) -> Bool
 pub fn Note::new(Placement, ArrayView[String], String) -> Self
 pub fn Note::not_equal(Self, Self) -> Bool
 pub fn Note::to_repr(Self) -> @debug.Repr
+pub fn Note::with_text(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct Participant {
@@ -171,6 +173,7 @@ pub fn Participant::new(String, label? : String, kind? : ParticipantKind, group?
 pub fn Participant::not_equal(Self, Self) -> Bool
 pub fn Participant::render_kind(Self) -> ParticipantKind
 pub fn Participant::to_repr(Self) -> @debug.Repr
+pub fn Participant::with_label(Self, String) -> Self
 pub fn Participant::with_properties(Self, ParticipantProperties) -> Self
 
 #derive(Eq, @debug.Debug)
@@ -252,6 +255,8 @@ pub fn Sequence::new(ArrayView[Participant], ArrayView[Event], title? : String, 
 pub fn Sequence::not_equal(Self, Self) -> Bool
 pub fn Sequence::participant(Self, String) -> Participant?
 pub fn Sequence::to_repr(Self) -> @debug.Repr
+pub fn Sequence::with_events(Self, ArrayView[Event]) -> Self
+pub fn Sequence::with_participants(Self, ArrayView[Participant]) -> Self
 
 // Type aliases
 

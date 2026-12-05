@@ -68,33 +68,52 @@ pub fn Tree::flowchart(
 ) -> Result[Tree, String] {
   let b = Builder::new(Flowchart(Diagram(view.id)), limits)
   for lane in view.lanes {
-    b.register("lane", lane.id, b.add(Flowchart(Lane(lane))))
+    b.register(
+      "lane",
+      lane.id,
+      b.add(Flowchart(Lane(lane)), slot=b.slot("lane")),
+    )
   }
   let groups = view.groups.map(group => {
-    let index = b.add(Flowchart(Group(group)))
+    let index = b.add(Flowchart(Group(group)), slot=b.slot("group"))
     b.register("group", group.id, index)
     index
   })
   let nodes = view.nodes.map(node => {
-    b.add(Flowchart(Node(node)), span=binding_span(node.origin))
+    b.add(
+      Flowchart(Node(node)),
+      span=binding_span(node.origin),
+      slot=b.slot("node"),
+    )
   })
   let notes = view.notes.map(note => {
-    b.add(Flowchart(Note(note)), span=binding_span(note.origin))
+    b.add(
+      Flowchart(Note(note)),
+      span=binding_span(note.origin),
+      slot=b.slot("note"),
+    )
   })
   for edge in view.connections {
-    b.add(Flowchart(Connection(edge)), span=binding_span(edge.origin)) |> ignore
+    b.add(
+      Flowchart(Connection(edge)),
+      span=binding_span(edge.origin),
+      slot=b.slot("connection"),
+    )
+    |> ignore
   }
   let regions = view.regions.map(region => {
     let index = b.add(
       Flowchart(Region(region)),
       span=binding_span(region.origin),
+      slot=b.slot("region"),
     )
     b.register("region", region.id, index)
-    for branch in region.branches {
+    for j, branch in region.branches {
       b.add(
         Flowchart(Branch(branch)),
         span=binding_span(branch.origin),
         parent=index,
+        slot=j,
       )
       |> ignore
     }

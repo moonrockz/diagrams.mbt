@@ -49,20 +49,36 @@ pub fn Tree::state(
 ) -> Result[Tree, String] {
   let b = Builder::new(State(Diagram(view.id)), limits)
   let regions = view.regions.map(region => {
-    let index = b.add(State(Region(region)), span=binding_span(region.origin))
+    let index = b.add(
+      State(Region(region)),
+      span=binding_span(region.origin),
+      slot=b.slot("region"),
+    )
     b.register("region", region.id, index)
     index
   })
   let states = view.states.map(state => {
-    let index = b.add(State(State(state)), span=binding_span(state.origin))
+    let index = b.add(
+      State(State(state)),
+      span=binding_span(state.origin),
+      slot=b.slot("state"),
+    )
     b.register("state", state.id, index)
     index
   })
   let notes = view.notes.map(note => {
-    b.add(State(Note(note)), span=binding_span(note.origin))
+    b.add(
+      State(Note(note)),
+      span=binding_span(note.origin),
+      slot=b.slot("note"),
+    )
   })
   for transition in view.transitions {
-    b.add(State(Transition(transition)), span=binding_span(transition.origin))
+    b.add(
+      State(Transition(transition)),
+      span=binding_span(transition.origin),
+      slot=b.slot("transition"),
+    )
     |> ignore
   }
   for i, region in view.regions {

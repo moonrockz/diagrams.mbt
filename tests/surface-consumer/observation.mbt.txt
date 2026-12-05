@@ -1,0 +1,64 @@
+///|
+/// A model-only consumer: it walks shared models without a renderer.
+test "a model-only consumer walks families, prunes and resolves handles" {
+  let machine = @state.StateDiagram::new(
+    "machine",
+    [
+      @state.State::new("busy", region="root", role=Composite),
+      @state.State::new("work", region="inner"),
+      @state.State::new("idle", region="root"),
+    ],
+    [@state.Transition::new("t", "idle", "busy")],
+    regions=[
+      @state.Region::new("root", members=["busy", "idle"]),
+      @state.Region::new("inner", owner="busy", members=["work"]),
+    ],
+  )
+  let tree = @observation.Tree::of(State(machine)).unwrap()
+  let entered = []
+  let outcome = tree.walk(event => {
+    if event.phase == Enter {
+      entered.push(event.element.kind_name() + " " + event.element.id().unwrap_or(""))
+    }
+    match event.element {
+      State(State({ id: "busy", .. })) => SkipChildren
+      _ => Continue
+    }
+  })
+  assert_eq(outcome, Completed)
+  assert_eq(entered, [
+    "diagram machine", "region root", "state busy", "state idle", "transition t",
+  ])
+  // Pull traversal gives the same observations.
+  let cursor = tree.cursor()
+  let mut control = @observation.Control::Continue
+  let pulled = []
+  while cursor.next(control~) is Some(event) {
+    if event.phase == Enter {
+      pulled.push(event.element.kind_name() + " " + event.element.id().unwrap_or(""))
+    }
+    control = if event.element.id() == Some("busy") { SkipChildren } else { Continue }
+  }
+  assert_eq(pulled, entered)
+  let busy = tree.handle(tree.find("busy")[0]).unwrap()
+  assert_true(tree.lookup(busy) is Ok(State(State(_))))
+  let again = @observation.Tree::of(State(machine)).unwrap()
+  assert_eq(again.lookup(busy), Err(RevisionMismatch))
+  // A fold counts sequence messages, including nested ones, for analysis.
+  let sequence = @sequence.Sequence::new(
+    [@sequence.Participant::new("a"), @sequence.Participant::new("b")],
+    [
+      Message(@sequence.Message::new("a", "b", "one")),
+      Frame(@sequence.Frame::new(Loop, @sequence.Section::new([
+        Message(@sequence.Message::new("b", "a", "two")),
+      ]))),
+    ],
+  )
+  let (count, _) = @observation.Tree::of(Sequence(sequence)).unwrap().fold(0, (n, event) => {
+    match (event.phase, event.element) {
+      (Enter, Sequence(Event(Message(_)))) => (n + 1, Continue)
+      _ => (n, Continue)
+    }
+  })
+  assert_eq(count, 2)
+}

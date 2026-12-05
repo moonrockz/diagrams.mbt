@@ -37,6 +37,7 @@ pub fn Connection::equal(Self, Self) -> Bool
 pub fn Connection::new(String, String, String, label? : String, label_kind? : LabelKind, style? : LineStyle, source_marker? : Marker, target_marker? : Marker, min_length? : Int32) -> Self
 pub fn Connection::not_equal(Self, Self) -> Bool
 pub fn Connection::to_repr(Self) -> @debug.Repr
+pub fn Connection::with_label(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Direction {
@@ -74,6 +75,8 @@ pub fn Group::equal(Self, Self) -> Bool
 pub fn Group::new(String, label? : String, parent? : String, lane? : String, direction? : Direction, expanded? : Bool) -> Self
 pub fn Group::not_equal(Self, Self) -> Bool
 pub fn Group::to_repr(Self) -> @debug.Repr
+pub fn Group::with_expanded(Self, Bool) -> Self
+pub fn Group::with_label(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum LabelKind {
@@ -96,6 +99,8 @@ pub fn Lane::equal(Self, Self) -> Bool
 pub fn Lane::new(String, label? : String, direction? : Direction, expanded? : Bool) -> Self
 pub fn Lane::not_equal(Self, Self) -> Bool
 pub fn Lane::to_repr(Self) -> @debug.Repr
+pub fn Lane::with_expanded(Self, Bool) -> Self
+pub fn Lane::with_label(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum LineStyle {
@@ -134,6 +139,8 @@ pub fn Node::equal(Self, Self) -> Bool
 pub fn Node::new(String, label? : String, label_kind? : LabelKind, shape? : String, metadata? : ArrayView[(String, String)], lane? : String, groups? : ArrayView[String], properties? : RenderProperties) -> Self
 pub fn Node::not_equal(Self, Self) -> Bool
 pub fn Node::to_repr(Self) -> @debug.Repr
+pub fn Node::with_label(Self, String) -> Self
+pub fn Node::with_shape(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct RenderProperties {
@@ -161,6 +168,10 @@ pub fn Swimlane::equal(Self, Self) -> Bool
 pub fn Swimlane::new(String, ArrayView[Node], ArrayView[Connection], direction? : Direction, lanes? : ArrayView[Lane], groups? : ArrayView[Group], title? : String, accessibility_title? : String, accessibility_description? : String) -> Self
 pub fn Swimlane::not_equal(Self, Self) -> Bool
 pub fn Swimlane::to_repr(Self) -> @debug.Repr
+pub fn Swimlane::with_connections(Self, ArrayView[Connection]) -> Self
+pub fn Swimlane::with_groups(Self, ArrayView[Group]) -> Self
+pub fn Swimlane::with_lanes(Self, ArrayView[Lane]) -> Self
+pub fn Swimlane::with_nodes(Self, ArrayView[Node]) -> Self
 
 // Type aliases
 

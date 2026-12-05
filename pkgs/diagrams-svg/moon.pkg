@@ -9,6 +9,7 @@ import {
   "moonrockz/diagrams/swimlane",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/projection",
+  "moonrockz/diagrams/observation",
   "moonrockz/diagrams/state",
   "moonrockz/diagrams-svg/state-layout" @state_layout,
   "moonrockz/diagrams/architecture",

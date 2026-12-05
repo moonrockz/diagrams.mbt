@@ -19,49 +19,58 @@ let traversal_sessions : Map[Int32, @observation.Cursor] = Map([])
 let traversal_serial : Ref[Int32] = Ref(0)
 
 ///|
+/// Read a Mermaid source of any facade family and convert it to its shared model.
+fn source_model(
+  source : String,
+  code : String,
+) -> (@render.Diagram?, Array[@diagrams.Diagnostic]) {
+  let converted = @mermaid.to_diagram(source)
+  let diagnostics = converted.diagnostics.iter().to_array()
+  if converted.diagram is None {
+    diagnostics.push(
+      @diagrams.Diagnostic::error(code, "Expected a valid Mermaid diagram"),
+    )
+  }
+  (converted.diagram, diagnostics)
+}
+
+///|
 /// Retain the immutable model once. Tokens never reuse a disposed session.
-pub fn open_flowchart_traversal(
+/// Every Mermaid facade family is supported: sequence (including ZenUML),
+/// flowchart, swimlane, state and architecture.
+pub fn open_traversal(
   source : String,
   elements_limit~ : Int32 = 100000,
   observations_limit~ : Int32 = 200000,
+  depth_limit~ : Int32 = 100000,
 ) -> OpenTraversal {
   if traversal_sessions.length() >= 1024 || traversal_serial.val == 2147483647 {
     return { session: None, error: Some("session-limit"), diagnostics: [], }
   }
-  let read = @mermaid.read_diagram(source)
-  let diagnostics = read.diagnostics.iter().to_array()
-  guard read.ast is Some(Flowchart(ast)) else {
-    diagnostics.push(
-      @diagrams.Diagnostic::error(
-        "observation/invalid-source", "Expected a valid Mermaid flowchart",
-      ),
-    )
-    return {
-      session: None,
-      error: Some("invalid-flowchart-source"),
-      diagnostics: ReadOnlyArray::from_array(diagnostics),
-    }
-  }
-  let converted = @mermaid.to_flowchart(ast)
-  diagnostics.append(converted.diagnostics.iter().to_array())
+  let (diagram, diagnostics) = source_model(
+    source, "observation/invalid-source",
+  )
   let diagnostics = ReadOnlyArray::from_array(diagnostics)
-  guard converted.flowchart is Some(view) else {
-    return {
-      session: None,
-      error: Some("invalid-flowchart-model"),
-      diagnostics,
-    }
+  guard diagram is Some(diagram) else {
+    return { session: None, error: Some("invalid-source"), diagnostics, }
   }
   match
-    @observation.Tree::flowchart(
-      view,
-      limits=@observation.IndexLimits::new(elements=elements_limit),
+    @observation.Tree::of(
+      diagram,
+      limits=@observation.IndexLimits::new(
+        elements=elements_limit,
+        depth=depth_limit,
+      ),
     ) {
     Err(error) => { session: None, error: Some(error), diagnostics, }
     Ok(tree) => {
       traversal_serial.val += 1
       let session = traversal_serial.val
-      traversal_sessions[session] = tree.cursor(observations_limit~)
+      traversal_sessions[session] = tree.cursor(
+        observations_limit~,
+        visits_limit=elements_limit,
+        depth_limit~,
+      )
       { session: Some(session), error: None, diagnostics, }
     }
   }

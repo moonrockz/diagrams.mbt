@@ -119,9 +119,15 @@ pub fn decode__diagrams_mermaid_zenuml_ast__statement(@json.Json, Path) -> @zenu
 
 pub fn decode__diagrams_mermaid_zenuml_ast__statement_kind(@json.Json, Path) -> @zenuml-ast.StatementKind raise DecodeError
 
+pub fn decode__diagrams_npm_facade__decoration_data(@json.Json, Path) -> @facade.DecorationData raise DecodeError
+
+pub fn decode__diagrams_npm_facade__override_data(@json.Json, Path) -> @facade.OverrideData raise DecodeError
+
 pub fn decode__diagrams_observation__control(@json.Json, Path) -> @observation.Control raise DecodeError
 
-pub fn decode__diagrams_projection__node_override(@json.Json, Path) -> @projection.NodeOverride raise DecodeError
+pub fn decode__diagrams_projection__decoration(@json.Json, Path) -> @projection.Decoration raise DecodeError
+
+pub fn decode__diagrams_projection__paint(@json.Json, Path) -> @projection.Paint raise DecodeError
 
 pub fn decode__diagrams_projection__status(@json.Json, Path) -> @projection.Status raise DecodeError
 
@@ -173,6 +179,8 @@ pub fn encode__diagrams_bpmn__association_direction(@bpmn.AssociationDirection) 
 
 pub fn encode__diagrams_bpmn__bounds(@bpmn.Bounds) -> @json.Json
 
+pub fn encode__diagrams_bpmn__bpmn(@bpmn.Bpmn) -> @json.Json
+
 pub fn encode__diagrams_bpmn__connection_kind(@bpmn.ConnectionKind) -> @json.Json
 
 pub fn encode__diagrams_bpmn__edge_geometry(@bpmn.EdgeGeometry) -> @json.Json
@@ -215,6 +223,10 @@ pub fn encode__diagrams_bpmn__shape_geometry(@bpmn.ShapeGeometry) -> @json.Json
 
 pub fn encode__diagrams_bpmn__source_identity(@bpmn.SourceIdentity) -> @json.Json
 
+pub fn encode__diagrams_bpmn__view_kind(@bpmn.ViewKind) -> @json.Json
+
+pub fn encode__diagrams_data_tree__data_tree(@data-tree.DataTree) -> @json.Json
+
 pub fn encode__diagrams_data_tree__highlight(@data-tree.Highlight) -> @json.Json
 
 pub fn encode__diagrams_data_tree__key(@data-tree.Key) -> @json.Json
@@ -224,6 +236,10 @@ pub fn encode__diagrams_data_tree__member(@data-tree.Member) -> @json.Json
 pub fn encode__diagrams_data_tree__node(@data-tree.Node) -> @json.Json
 
 pub fn encode__diagrams_data_tree__value(@data-tree.Value) -> @json.Json
+
+pub fn encode__diagrams_ebnf__grammar(@ebnf.Grammar) -> @json.Json
+
+pub fn encode__diagrams_ebnf__item(@ebnf.Item) -> @json.Json
 
 pub fn encode__diagrams_ebnf__kind(@ebnf.Kind) -> @json.Json
 
@@ -276,6 +292,8 @@ pub fn encode__diagrams_mermaid__architecture_conversion(@diagrams-mermaid.Archi
 pub fn encode__diagrams_mermaid__diagram_print_result(@diagrams-mermaid.DiagramPrintResult) -> @json.Json
 
 pub fn encode__diagrams_mermaid__diagram_read_result(@diagrams-mermaid.DiagramReadResult) -> @json.Json
+
+pub fn encode__diagrams_mermaid__diagram_result(@diagrams-mermaid.DiagramResult) -> @json.Json
 
 pub fn encode__diagrams_mermaid__diagram_tree(@diagrams-mermaid.DiagramTree) -> @json.Json
 
@@ -389,6 +407,12 @@ pub fn encode__diagrams_mermaid_zenuml_cst__node(@zenuml-cst.Node) -> @json.Json
 
 pub fn encode__diagrams_npm_facade__open_traversal(@facade.OpenTraversal) -> @json.Json
 
+pub fn encode__diagrams_npm_facade__projected_view(@facade.ProjectedView) -> @json.Json
+
+pub fn encode__diagrams_npm_facade__projected_visual(@facade.ProjectedVisual) -> @json.Json
+
+pub fn encode__diagrams_npm_facade__swatch(@facade.Swatch) -> @json.Json
+
 pub fn encode__diagrams_npm_facade__traversal_batch(@facade.TraversalBatch) -> @json.Json
 
 pub fn encode__diagrams_npm_facade__traversal_step(@facade.TraversalStep) -> @json.Json
@@ -419,6 +443,16 @@ pub fn encode__diagrams_observation__state_element(@observation.StateElement) ->
 
 pub fn encode__diagrams_observation__swimlane_element(@observation.SwimlaneElement) -> @json.Json
 
+pub fn encode__diagrams_projection__appearance(@projection.Appearance) -> @json.Json
+
+pub fn encode__diagrams_projection__decoration(@projection.Decoration) -> @json.Json
+
+pub fn encode__diagrams_projection__paint(@projection.Paint) -> @json.Json
+
+pub fn encode__diagrams_projection__role(@projection.Role) -> @json.Json
+
+pub fn encode__diagrams_projection__status(@projection.Status) -> @json.Json
+
 pub fn encode__diagrams_regex__anchor_kind(@regex.AnchorKind) -> @json.Json
 
 pub fn encode__diagrams_regex__bounds(@regex.Bounds) -> @json.Json
@@ -433,7 +467,11 @@ pub fn encode__diagrams_regex__look(@regex.Look) -> @json.Json
 
 pub fn encode__diagrams_regex__node(@regex.Node) -> @json.Json
 
+pub fn encode__diagrams_regex__regex(@regex.Regex) -> @json.Json
+
 pub fn encode__diagrams_regex__set_item(@regex.SetItem) -> @json.Json
+
+pub fn encode__diagrams_render__diagram(@render.Diagram) -> @json.Json
 
 pub fn encode__diagrams_render__rendered(@render.Rendered) -> @json.Json
 
@@ -549,17 +587,19 @@ pub fn mermaid__next_traversal(String, String) -> String
 
 pub fn mermaid__next_traversal_batch(String, String) -> String
 
-pub fn mermaid__open_flowchart_traversal(String, String) -> String
+pub fn mermaid__open_traversal(String, String) -> String
 
 pub fn mermaid__print(String) -> String
 
 pub fn mermaid__print_diagram(String, String) -> String
 
+pub fn mermaid__project_view(String, String) -> String
+
 pub fn mermaid__read(String) -> String
 
 pub fn mermaid__read_diagram(String, String) -> String
 
-pub fn mermaid__render_flowchart_projection(String, String) -> String
+pub fn mermaid__render_projection(String, String) -> String
 
 pub fn mermaid__render_svg(String, String) -> String
 
@@ -574,6 +614,8 @@ pub fn mermaid__swimlane_diagnostic_codes() -> String
 pub fn mermaid__swimlane_print_diagnostic_codes() -> String
 
 pub fn mermaid__to_architecture(String, String) -> String
+
+pub fn mermaid__to_diagram(String) -> String
 
 pub fn mermaid__to_flowchart(String, String) -> String
 

@@ -40,9 +40,11 @@ pub fn Tree::regex(
 ) -> Result[Tree, String] {
   let b = Builder::new(Regex(Diagram(view.id)), limits)
   let nodes : Map[String, @regex.Node] = Map([])
-  for node in view.nodes {
+  let slots : Map[String, Int32] = Map([])
+  for i, node in view.nodes {
     if !nodes.contains(node.id) {
       nodes[node.id] = node
+      slots[node.id] = i
     }
   }
   let roots = [(view.root, 0)]
@@ -51,7 +53,7 @@ pub fn Tree::regex(
   }
   b.graph(roots, id => nodes.get(id).map(n => n.children()), (id, parent) => {
     let node = nodes[id]
-    b.add(Regex(Node(node)), span=node.source, parent~)
+    b.add(Regex(Node(node)), span=node.source, parent~, slot=slots[id])
   })
   b.finish(revision)
 }

@@ -48,16 +48,22 @@ pub fn Tree::swimlane(
 ) -> Result[Tree, String] {
   let b = Builder::new(Swimlane(Diagram(view.id)), limits)
   for lane in view.lanes {
-    b.register("lane", lane.id, b.add(Swimlane(Lane(lane))))
+    b.register(
+      "lane",
+      lane.id,
+      b.add(Swimlane(Lane(lane)), slot=b.slot("lane")),
+    )
   }
   let groups = view.groups.map(group => {
-    let index = b.add(Swimlane(Group(group)))
+    let index = b.add(Swimlane(Group(group)), slot=b.slot("group"))
     b.register("group", group.id, index)
     index
   })
-  let nodes = view.nodes.map(node => b.add(Swimlane(Node(node))))
+  let nodes = view.nodes.map(node => {
+    b.add(Swimlane(Node(node)), slot=b.slot("node"))
+  })
   for edge in view.connections {
-    b.add(Swimlane(Connection(edge))) |> ignore
+    b.add(Swimlane(Connection(edge)), slot=b.slot("connection")) |> ignore
   }
   fn place(index : Int32, group : String?, lane : String?) -> Unit {
     match group {

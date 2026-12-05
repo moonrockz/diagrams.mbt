@@ -89,6 +89,16 @@ pub fn encode__diagrams_mermaid__diagram_read_result(value : @diagrams_mermaid.D
 }
 
 ///|
+pub fn encode__diagrams_mermaid__diagram_result(value : @diagrams_mermaid.DiagramResult) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.diagram is Some(v) {
+    props["diagram"] = encode__diagrams_render__diagram(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_mermaid__diagram_tree(value : @diagrams_mermaid.DiagramTree) -> Json {
   let props : Map[String, Json] = Map([])
   match value {
@@ -1621,6 +1631,15 @@ pub fn encode__diagrams_mermaid_zenuml_cst__node(value : @diagrams_mermaid_zenum
 }
 
 ///|
+pub fn decode__diagrams_npm_facade__decoration_data(json : Json, path : Path) -> @diagrams_npm_facade.DecorationData raise DecodeError {
+  let props = object(json, path, ["key", "decoration"])
+  {
+    key: decode_string(required(props, "key", path), Field(path, "key")),
+    decoration: decode__diagrams_projection__decoration(required(props, "decoration", path), Field(path, "decoration")),
+  }
+}
+
+///|
 pub fn encode__diagrams_npm_facade__open_traversal(value : @diagrams_npm_facade.OpenTraversal) -> Json {
   let props : Map[String, Json] = Map([])
   if value.session is Some(v) {
@@ -1630,6 +1649,76 @@ pub fn encode__diagrams_npm_facade__open_traversal(value : @diagrams_npm_facade.
     props["error"] = encode_string(v)
   }
   props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_npm_facade__override_data(json : Json, path : Path) -> @diagrams_npm_facade.OverrideData raise DecodeError {
+  let props = object(json, path, ["ordinal", "label", "shape", "status", "fill", "stroke", "ink", "hidden", "collapsed", "decorations"])
+  {
+    ordinal: decode_int(required(props, "ordinal", path), Field(path, "ordinal")),
+    label: (match optional(props, "label") { None => None; Some(v) => Some(decode_string(v, Field(path, "label"))) }),
+    shape: (match optional(props, "shape") { None => None; Some(v) => Some(decode_string(v, Field(path, "shape"))) }),
+    status: (match optional(props, "status") { None => None; Some(v) => Some(decode__diagrams_projection__status(v, Field(path, "status"))) }),
+    fill: (match optional(props, "fill") { None => None; Some(v) => Some(decode__diagrams_projection__paint(v, Field(path, "fill"))) }),
+    stroke: (match optional(props, "stroke") { None => None; Some(v) => Some(decode__diagrams_projection__paint(v, Field(path, "stroke"))) }),
+    ink: (match optional(props, "ink") { None => None; Some(v) => Some(decode__diagrams_projection__paint(v, Field(path, "ink"))) }),
+    hidden: (match optional(props, "hidden") { None => None; Some(v) => Some(decode_bool(v, Field(path, "hidden"))) }),
+    collapsed: (match optional(props, "collapsed") { None => None; Some(v) => Some(decode_bool(v, Field(path, "collapsed"))) }),
+    decorations: (match optional(props, "decorations") { None => None; Some(v) => Some(ReadOnlyArray::from_array(decode_array(v, Field(path, "decorations"), (j0, p0) => decode__diagrams_npm_facade__decoration_data(j0, p0)))) }),
+  }
+}
+
+///|
+pub fn encode__diagrams_npm_facade__projected_view(value : @diagrams_npm_facade.ProjectedView) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["visuals"] = encode_array(value.visuals.iter(), x0 => encode__diagrams_npm_facade__projected_visual(x0))
+  if value.error is Some(v) {
+    props["error"] = encode_string(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_npm_facade__projected_visual(value : @diagrams_npm_facade.ProjectedVisual) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["key"] = encode_string(value.key)
+  props["ordinal"] = encode_int(value.ordinal)
+  props["role"] = encode__diagrams_projection__role(value.role)
+  props["family"] = encode_string(value.family)
+  props["kind"] = encode_string(value.kind)
+  if value.id is Some(v) {
+    props["id"] = encode_string(v)
+  }
+  if value.label is Some(v) {
+    props["label"] = encode_string(v)
+  }
+  if value.shape is Some(v) {
+    props["shape"] = encode_string(v)
+  }
+  props["appearance"] = encode__diagrams_projection__appearance(value.appearance)
+  if value.decoration is Some(v) {
+    props["decoration"] = encode__diagrams_projection__decoration(v)
+  }
+  props["hidden"] = encode_bool(value.hidden)
+  props["collapsed"] = encode_bool(value.collapsed)
+  if value.collapsed_into is Some(v) {
+    props["collapsedInto"] = encode_int(v)
+  }
+  props["baselineDark"] = encode__diagrams_npm_facade__swatch(value.baseline_dark)
+  props["baselineLight"] = encode__diagrams_npm_facade__swatch(value.baseline_light)
+  props["composedDark"] = encode__diagrams_npm_facade__swatch(value.composed_dark)
+  props["composedLight"] = encode__diagrams_npm_facade__swatch(value.composed_light)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_npm_facade__swatch(value : @diagrams_npm_facade.Swatch) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["fill"] = encode_string(value.fill)
+  props["stroke"] = encode_string(value.stroke)
+  props["ink"] = encode_string(value.ink)
   Json::object(props)
 }
 
@@ -1835,6 +1924,21 @@ pub fn encode__diagrams_bpmn__bounds(value : @diagrams_bpmn.Bounds) -> Json {
   props["y"] = encode_int(value.y)
   props["width"] = encode_int(value.width)
   props["height"] = encode_int(value.height)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_bpmn__bpmn(value : @diagrams_bpmn.Bpmn) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["label"] = encode_string(value.label)
+  props["source"] = encode__diagrams_bpmn__source_identity(value.source)
+  props["kind"] = encode__diagrams_bpmn__view_kind(value.kind)
+  if value.plane is Some(v) {
+    props["plane"] = encode__diagrams_bpmn__source_identity(v)
+  }
+  props["nodes"] = encode_array(value.nodes.iter(), x0 => encode__diagrams_bpmn__node(x0))
+  props["flows"] = encode_array(value.flows.iter(), x0 => encode__diagrams_bpmn__flow(x0))
   Json::object(props)
 }
 
@@ -2177,6 +2281,33 @@ pub fn encode__diagrams_bpmn__source_identity(value : @diagrams_bpmn.SourceIdent
 }
 
 ///|
+pub fn encode__diagrams_bpmn__view_kind(value : @diagrams_bpmn.ViewKind) -> Json {
+  match value {
+    Process => Json::string("Process")
+    Collaboration => Json::string("Collaboration")
+  }
+}
+
+///|
+pub fn encode__diagrams_data_tree__data_tree(value : @diagrams_data_tree.DataTree) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["root"] = encode_string(value.root)
+  props["nodes"] = encode_array(value.nodes.iter(), x0 => encode__diagrams_data_tree__node(x0))
+  props["highlights"] = encode_array(value.highlights.iter(), x0 => encode__diagrams_data_tree__highlight(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_data_tree__highlight(value : @diagrams_data_tree.Highlight) -> Json {
   let props : Map[String, Json] = Map([])
   props["targets"] = encode_array(value.targets.iter(), x0 => encode_string(x0))
@@ -2251,6 +2382,40 @@ pub fn encode__diagrams_data_tree__value(value : @diagrams_data_tree.Value) -> J
     }
     Null => {
       props["kind"] = Json::string("Null")
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_ebnf__grammar(value : @diagrams_ebnf.Grammar) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["items"] = encode_array(value.items.iter(), x0 => encode__diagrams_ebnf__item(x0))
+  props["nodes"] = encode_array(value.nodes.iter(), x0 => encode__diagrams_ebnf__node(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_ebnf__item(value : @diagrams_ebnf.Item) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Rule(f0) => {
+      props["kind"] = Json::string("Rule")
+      props["value"] = encode__diagrams_ebnf__rule(f0)
+    }
+    Note(f0, f1) => {
+      props["kind"] = Json::string("Note")
+      props["values"] = Json::array([encode_string(f0), encode_string(f1)])
     }
   }
   Json::object(props)
@@ -2958,13 +3123,118 @@ pub fn encode__diagrams_observation__swimlane_element(value : @diagrams_observat
 }
 
 ///|
-pub fn decode__diagrams_projection__node_override(json : Json, path : Path) -> @diagrams_projection.NodeOverride raise DecodeError {
-  let props = object(json, path, ["index", "label", "shape", "status"])
-  {
-    index: decode_int(required(props, "index", path), Field(path, "index")),
-    label: (match optional(props, "label") { None => None; Some(v) => Some(decode_string(v, Field(path, "label"))) }),
-    shape: (match optional(props, "shape") { None => None; Some(v) => Some(decode_string(v, Field(path, "shape"))) }),
-    status: (match optional(props, "status") { None => None; Some(v) => Some(decode__diagrams_projection__status(v, Field(path, "status"))) }),
+pub fn encode__diagrams_projection__appearance(value : @diagrams_projection.Appearance) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.status is Some(v) {
+    props["status"] = encode__diagrams_projection__status(v)
+  }
+  if value.fill is Some(v) {
+    props["fill"] = encode__diagrams_projection__paint(v)
+  }
+  if value.stroke is Some(v) {
+    props["stroke"] = encode__diagrams_projection__paint(v)
+  }
+  if value.ink is Some(v) {
+    props["ink"] = encode__diagrams_projection__paint(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_projection__decoration(value : @diagrams_projection.Decoration) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Outline(f0) => {
+      props["kind"] = Json::string("Outline")
+      props["value"] = encode__diagrams_projection__paint(f0)
+    }
+    Badge(f0, f1) => {
+      props["kind"] = Json::string("Badge")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams_projection__paint(f1)])
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_projection__decoration(json : Json, path : Path) -> @diagrams_projection.Decoration raise DecodeError {
+  let (kind, props) = kind(json, path, ["Outline", "Badge"])
+  match kind {
+    "Outline" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Outline(decode__diagrams_projection__paint(required(props, "value", path), Field(path, "value")))
+    }
+    "Badge" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams_projection__paint(t0[1], Index(Field(path, "values"), 1))) }; Badge(v0, v1) }
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_projection__paint(value : @diagrams_projection.Paint) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Status(f0) => {
+      props["kind"] = Json::string("Status")
+      props["value"] = encode__diagrams_projection__status(f0)
+    }
+    Literal(f0) => {
+      props["kind"] = Json::string("Literal")
+      props["value"] = encode_string(f0)
+    }
+    Variants(dark=f0, light=f1) => {
+      props["kind"] = Json::string("Variants")
+      props["dark"] = encode_string(f0)
+      props["light"] = encode_string(f1)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_projection__paint(json : Json, path : Path) -> @diagrams_projection.Paint raise DecodeError {
+  let (kind, props) = kind(json, path, ["Status", "Literal", "Variants"])
+  match kind {
+    "Status" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Status(decode__diagrams_projection__status(required(props, "value", path), Field(path, "value")))
+    }
+    "Literal" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Literal(decode_string(required(props, "value", path), Field(path, "value")))
+    }
+    "Variants" => {
+      ignore(object(json, path, ["kind", "dark", "light"]))
+      Variants(dark=decode_string(required(props, "dark", path), Field(path, "dark")), light=decode_string(required(props, "light", path), Field(path, "light")))
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_projection__role(value : @diagrams_projection.Role) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Body => {
+      props["kind"] = Json::string("Body")
+    }
+    Decoration(f0) => {
+      props["kind"] = Json::string("Decoration")
+      props["value"] = encode_string(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_projection__status(value : @diagrams_projection.Status) -> Json {
+  match value {
+    Active => Json::string("Active")
+    Selected => Json::string("Selected")
+    Warning => Json::string("Warning")
+    Failed => Json::string("Failed")
   }
 }
 
@@ -3118,6 +3388,27 @@ pub fn encode__diagrams_regex__node(value : @diagrams_regex.Node) -> Json {
 }
 
 ///|
+pub fn encode__diagrams_regex__regex(value : @diagrams_regex.Regex) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["root"] = encode_string(value.root)
+  props["nodes"] = encode_array(value.nodes.iter(), x0 => encode__diagrams_regex__node(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  if value.pattern is Some(v) {
+    props["pattern"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_regex__set_item(value : @diagrams_regex.SetItem) -> Json {
   let props : Map[String, Json] = Map([])
   match value {
@@ -3132,6 +3423,50 @@ pub fn encode__diagrams_regex__set_item(value : @diagrams_regex.SetItem) -> Json
     Escape(f0) => {
       props["kind"] = Json::string("Escape")
       props["value"] = encode_string(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_render__diagram(value : @diagrams_render.Diagram) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Sequence(f0) => {
+      props["kind"] = Json::string("Sequence")
+      props["value"] = encode__diagrams_sequence__sequence(f0)
+    }
+    Bpmn(f0) => {
+      props["kind"] = Json::string("Bpmn")
+      props["value"] = encode__diagrams_bpmn__bpmn(f0)
+    }
+    Swimlane(f0) => {
+      props["kind"] = Json::string("Swimlane")
+      props["value"] = encode__diagrams_swimlane__swimlane(f0)
+    }
+    State(f0) => {
+      props["kind"] = Json::string("State")
+      props["value"] = encode__diagrams_state__state_diagram(f0)
+    }
+    Flowchart(f0) => {
+      props["kind"] = Json::string("Flowchart")
+      props["value"] = encode__diagrams_flowchart__flowchart(f0)
+    }
+    Architecture(f0) => {
+      props["kind"] = Json::string("Architecture")
+      props["value"] = encode__diagrams_architecture__architecture(f0)
+    }
+    Regex(f0) => {
+      props["kind"] = Json::string("Regex")
+      props["value"] = encode__diagrams_regex__regex(f0)
+    }
+    Ebnf(f0) => {
+      props["kind"] = Json::string("Ebnf")
+      props["value"] = encode__diagrams_ebnf__grammar(f0)
+    }
+    DataTree(f0) => {
+      props["kind"] = Json::string("DataTree")
+      props["value"] = encode__diagrams_data_tree__data_tree(f0)
     }
   }
   Json::object(props)
@@ -3867,6 +4202,13 @@ pub fn mermaid__to_architecture(arg0 : String, opts : String) -> String {
 }
 
 ///|
+pub fn mermaid__to_diagram(arg0 : String) -> String {
+  {
+    ok(encode__diagrams_mermaid__diagram_result(@diagrams_mermaid.to_diagram(arg0)))
+  }
+}
+
+///|
 pub fn mermaid__render_svg(arg0 : String, opts : String) -> String {
   try {
     let props = options(opts, Root("options"), ["mode", "idPrefix"])
@@ -3879,12 +4221,13 @@ pub fn mermaid__render_svg(arg0 : String, opts : String) -> String {
 }
 
 ///|
-pub fn mermaid__open_flowchart_traversal(arg0 : String, opts : String) -> String {
+pub fn mermaid__open_traversal(arg0 : String, opts : String) -> String {
   try {
-    let props = options(opts, Root("options"), ["elementsLimit", "observationsLimit"])
+    let props = options(opts, Root("options"), ["elementsLimit", "observationsLimit", "depthLimit"])
     let o_elements_limit = (match optional(props, "elementsLimit") { None => None; Some(v) => Some(decode_int(v, Field(Root("options"), "elementsLimit"))) })
     let o_observations_limit = (match optional(props, "observationsLimit") { None => None; Some(v) => Some(decode_int(v, Field(Root("options"), "observationsLimit"))) })
-    ok(encode__diagrams_npm_facade__open_traversal(@diagrams_npm_facade.open_flowchart_traversal(arg0, elements_limit?=o_elements_limit, observations_limit?=o_observations_limit)))
+    let o_depth_limit = (match optional(props, "depthLimit") { None => None; Some(v) => Some(decode_int(v, Field(Root("options"), "depthLimit"))) })
+    ok(encode__diagrams_npm_facade__open_traversal(@diagrams_npm_facade.open_traversal(arg0, elements_limit?=o_elements_limit, observations_limit?=o_observations_limit, depth_limit?=o_depth_limit)))
   } catch {
     error => input_error(error)
   }
@@ -3913,13 +4256,25 @@ pub fn mermaid__close_traversal(arg0 : String) -> String {
 }
 
 ///|
-pub fn mermaid__render_flowchart_projection(arg0 : String, opts : String) -> String {
+pub fn mermaid__render_projection(arg0 : String, opts : String) -> String {
   try {
     let props = options(opts, Root("options"), ["overrides", "mode", "idPrefix"])
-    let o_overrides = (match optional(props, "overrides") { None => None; Some(v) => Some(decode_array(v, Field(Root("options"), "overrides"), (j0, p0) => decode__diagrams_projection__node_override(j0, p0))[:]) })
+    let o_overrides = (match optional(props, "overrides") { None => None; Some(v) => Some(decode_array(v, Field(Root("options"), "overrides"), (j0, p0) => decode__diagrams_npm_facade__override_data(j0, p0))[:]) })
     let o_mode = (match optional(props, "mode") { None => None; Some(v) => Some(decode__diagrams_svg__mode(v, Field(Root("options"), "mode"))) })
     let o_id_prefix = (match optional(props, "idPrefix") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "idPrefix"))) })
-    ok(encode__diagrams_render__rendered(@diagrams_npm_facade.render_flowchart_projection(arg0, overrides?=o_overrides, mode?=o_mode, id_prefix?=o_id_prefix)))
+    ok(encode__diagrams_render__rendered(@diagrams_npm_facade.render_projection(arg0, overrides?=o_overrides, mode?=o_mode, id_prefix?=o_id_prefix)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__project_view(arg0 : String, opts : String) -> String {
+  try {
+    let props = options(opts, Root("options"), ["overrides", "mode"])
+    let o_overrides = (match optional(props, "overrides") { None => None; Some(v) => Some(decode_array(v, Field(Root("options"), "overrides"), (j0, p0) => decode__diagrams_npm_facade__override_data(j0, p0))[:]) })
+    let o_mode = (match optional(props, "mode") { None => None; Some(v) => Some(decode__diagrams_svg__mode(v, Field(Root("options"), "mode"))) })
+    ok(encode__diagrams_npm_facade__projected_view(@diagrams_npm_facade.project_view(arg0, overrides?=o_overrides, mode?=o_mode)))
   } catch {
     error => input_error(error)
   }

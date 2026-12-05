@@ -39,6 +39,9 @@ pub fn Architecture::equal(Self, Self) -> Bool
 pub fn Architecture::new(String, ArrayView[Service], ArrayView[Connection], groups? : ArrayView[Group], junctions? : ArrayView[Junction], alignments? : ArrayView[Alignment], title? : String, accessibility_title? : String, accessibility_description? : String) -> Self
 pub fn Architecture::not_equal(Self, Self) -> Bool
 pub fn Architecture::to_repr(Self) -> @debug.Repr
+pub fn Architecture::with_connections(Self, ArrayView[Connection]) -> Self
+pub fn Architecture::with_groups(Self, ArrayView[Group]) -> Self
+pub fn Architecture::with_services(Self, ArrayView[Service]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Axis {
@@ -62,6 +65,7 @@ pub fn Connection::equal(Self, Self) -> Bool
 pub fn Connection::new(String, Endpoint, Endpoint, label? : String, source_head? : Bool, target_head? : Bool) -> Self
 pub fn Connection::not_equal(Self, Self) -> Bool
 pub fn Connection::to_repr(Self) -> @debug.Repr
+pub fn Connection::with_label(Self, String?) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct Endpoint {
@@ -85,6 +89,7 @@ pub fn Group::equal(Self, Self) -> Bool
 pub fn Group::new(String, label? : String, parent? : String, icon? : @icons.Reference) -> Self
 pub fn Group::not_equal(Self, Self) -> Bool
 pub fn Group::to_repr(Self) -> @debug.Repr
+pub fn Group::with_label(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct Junction {
@@ -108,6 +113,7 @@ pub fn Service::equal(Self, Self) -> Bool
 pub fn Service::new(String, label? : String, parent? : String, icon? : @icons.Reference, icon_text? : String) -> Self
 pub fn Service::not_equal(Self, Self) -> Bool
 pub fn Service::to_repr(Self) -> @debug.Repr
+pub fn Service::with_label(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Side {
