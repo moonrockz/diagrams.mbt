@@ -1,0 +1,141 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Build and test the npm package `@moonrockz/diagrams` (openspec change
+/// publish-npm-package, designs BLD-1 and TEST-1).
+///
+/// Usage: `mise run npm:build` and `mise run test:npm`, or
+/// `moonx scripts/npm-package.mbtx build|test`.
+///
+/// - `build` builds each entry package of `apps/npm/binding.json` with
+///   `moon build --target js --release` and copies its module to
+///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports.
+/// - `test` runs `build`, builds the native oracle, writes the expected result of each
+///   fixture to `_build/npm/oracle`, and runs the Node.js tests of `apps/npm/tests`.
+///
+/// The script exits with a nonzero code on failure.
+
+///|
+let usage : String = "Usage: npm-package.mbtx build|test"
+
+///|
+let npm_dir : String = "apps/npm"
+
+///|
+let out_dir : String = "_build/npm"
+
+///|
+/// The fixture directories of the parity test. The oracle names each result after its
+/// directory and its file.
+let fixture_dirs : Array[String] = [
+  "tests/corpus/mermaid-states/docs", "tests/corpus/mermaid-states/cases", "apps/npm/tests/fixtures/state",
+]
+
+///|
+async fn run(
+  cmd : String,
+  args : Array[String],
+  extra_env~ : Map[String, String] = Map([]),
+) -> Unit {
+  let code = @process.run(
+    cmd,
+    args,
+    extra_env~,
+    stdout=@stdio.stdout,
+    stderr=@stdio.stderr,
+  )
+  if code != 0 {
+    eprintln("❌ \{cmd} \{args.join(" ")} exited with \{code}")
+    @env.exit(if code > 0 { code } else { 1 })
+  }
+}
+
+///|
+/// The entry names of the binding manifest.
+fn entries(manifest : String) -> Array[String] raise {
+  guard @json.parse(manifest) is Object(root) &&
+    root.get("entries") is Some(Array(items)) else {
+    fail("\{npm_dir}/binding.json has no entries")
+  }
+  items.map(item => {
+    guard item is Object(entry) && entry.get("name") is Some(String(name)) else {
+      fail("an entry of \{npm_dir}/binding.json has no name")
+    }
+    name
+  })
+}
+
+///|
+async fn build() -> Unit {
+  let names = entries(@fs.read_file("\{npm_dir}/binding.json").text())
+  println("🔨 Building the entry packages (js, release): \{names.join(", ")}")
+  run(
+    "moon",
+    ["build", "--target", "js", "--release"] +
+    names.map(name => "\{npm_dir}/\{name}"),
+  )
+  for name in names {
+    let compiled = "_build/js/release/build/moonrockz/diagrams-npm/\{name}/\{name}.js"
+    let target = "\{npm_dir}/package/\{name}.core.js"
+    @fs.write_file(target, @fs.read_file(compiled).binary())
+    println("📦 \{target}")
+  }
+}
+
+///|
+async fn run_tests() -> Unit {
+  build()
+  println("🔨 Building the oracle (native, release)")
+  run("moon", ["build", "--target", "native", "--release", "\{npm_dir}/oracle"])
+  let oracle = "\{out_dir}/oracle"
+  if @fs.exists(oracle) {
+    @fs.rmdir(oracle, recursive=true)
+  }
+  @fs.mkdir(oracle, recursive=true)
+  run(
+    "_build/native/release/build/moonrockz/diagrams-npm/oracle/oracle.exe",
+    [oracle] + fixture_dirs,
+  )
+  println("🧪 Running the Node.js tests")
+  run("node", ["--test", "\{npm_dir}/tests/"], extra_env={
+    "DIAGRAMS_NPM_ORACLE": @fs.realpath(oracle),
+  })
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.length() == 2 else {
+    eprintln(usage)
+    @env.exit(2)
+  }
+  match args[1] {
+    "build" => build()
+    "test" => run_tests()
+    _ => {
+      eprintln(usage)
+      @env.exit(2)
+    }
+  }
+}
+
+///|
+test "the entry names come from the binding manifest" {
+  assert_eq(
+    entries(
+      (
+        #|{"entries": [{"name": "mermaid", "functions": []}]}
+      ),
+    ),
+    ["mermaid"],
+  )
+}

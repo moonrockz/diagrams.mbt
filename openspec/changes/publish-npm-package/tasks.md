@@ -2,32 +2,32 @@
 
 ## 1. Prove the binding on the state family
 
-Bead: to be made after the owner approves the change.
+Bead: diagrams-5f2.1
 
 This group is the tracer bullet. It takes one diagram family through each layer
 and records the measurements that designs PKG-2, DATA-3 and BLD-1 need.
 
-- [ ] 1.1 Add the unpublished module `apps/npm` to `moon.work` with the packages `codec` and `mermaid` of design MOD-1; verify `mise run validate:surface` and `mise run lint` pass and the entry package builds for the `js` target.
-- [ ] 1.2 Add `scripts/npm-binding.mbtx` with the interface reader, the rules of design DATA-1 and DATA-2 and a check mode, and `apps/npm/binding.toml` for the state family (`read_diagram`, `print_diagram`, `to_state`, `render_svg`); verify its script tests cover each mapping rule and each failure of design GEN-1, and that `mise run test:scripts` runs them.
-- [ ] 1.3 Generate the codec for the state family and add the codec tests: round trip of each state corpus source, reviewed golden files for each mapping rule, and refusal of each kind of incorrect value with its path; verify the tests pass on the four targets.
-- [ ] 1.4 Generate the wrapper and the types, add `apps/npm/package` with a private `package.json` at version 0.0.0, and add `scripts/npm-package.mbtx` with the mise tasks `npm:generate`, `npm:build` and `test:npm`; verify a Node.js test reads, changes, prints, converts and renders a state diagram through the package.
-- [ ] 1.5 Add the native oracle and the parity test for the state fixtures, including malformed source and a source with a non-BMP character; verify each package result is equal to its oracle file.
-- [ ] 1.6 Measure and record in `apps/npm/MEASUREMENTS.md`: the size of the entry module and of the tarball, the time of the JSON step against the read operation for the largest state source, and the size of a second entry point that has only `render_svg`; verify each number has its command, and change design PKG-2, DATA-3 or BLD-1 if a result is against its assumption.
+- [x] 1.1 Add the unpublished module `apps/npm` to `moon.work` with the packages `codec` and `mermaid` of design MOD-1; verify `mise run validate:surface` and `mise run lint` pass and the entry package builds for the `js` target.
+- [x] 1.2 Add `scripts/npm-binding.mbtx` with the interface reader, the rules of design DATA-1 and DATA-2 and a check mode, and `apps/npm/binding.json` for the state family (`read_diagram`, `print_diagram`, `to_state`, `render_svg`); verify its script tests cover each mapping rule and each failure of design GEN-1, and that `mise run test:scripts` runs them.
+- [x] 1.3 Generate the codec for the state family and add the codec tests: round trip of each state corpus source, reviewed golden files for each mapping rule, and refusal of each kind of incorrect value with its path; verify the tests pass on the four targets.
+- [x] 1.4 Generate the wrapper and the types, add `apps/npm/package` with a private `package.json` at version 0.0.0, and add `scripts/npm-package.mbtx` with the mise tasks `npm:generate`, `npm:build` and `test:npm`; verify a Node.js test reads, changes, prints, converts and renders a state diagram through the package.
+- [x] 1.5 Add the native oracle and the parity test for the state fixtures, including malformed source and a source with a non-BMP character; verify each package result is equal to its oracle file.
+- [x] 1.6 Measure and record in `apps/npm/MEASUREMENTS.md`: the size of the entry module and of the tarball, the time of the JSON step against the read operation for the largest state source, and the size of a second entry point that has only `render_svg`; verify each number has its command, and change design PKG-2, DATA-3 or BLD-1 if a result is against its assumption.
 
 ## 2. Map the complete Mermaid surface
 
-Bead: to be made after the owner approves the change.
+Bead: diagrams-5f2.2
 
 Depends on group 1.
 
 - [ ] 2.1 Extend the manifest to all functions of design SURF-1 and all Mermaid families; verify the generator check passes, each public type of a mapped package has a mapping or a listed exclusion with a reason, and the generated `mermaid.d.ts` has no `any`.
 - [ ] 2.2 Extend the codec tests and the parity fixtures to the sequence, flowchart, swimlane, ZenUML and architecture corpora; verify decode of encode is equal for each corpus source on the four targets and each package result is equal to its oracle file.
 - [ ] 2.3 Add the limits scenarios and the validation scenarios of the specification for each family: a partial limits object, a limit that stops a read, an unknown `kind`, a missing required property and a number that is not an integer; verify the Node.js tests pass and a call after a validation error gives the correct result.
-- [ ] 2.4 Add the hand-written `renderSvg` options of design SURF-3 and the diagnostic code lists; verify the SVG text for each render fixture is byte-for-byte equal to the oracle and each code list is equal to the MoonBit list.
+- [ ] 2.4 Add render fixtures for each `renderSvg` option of design SURF-3 (the adapter in `apps/npm/facade`) and the diagnostic code lists; verify the SVG text for each render fixture is byte-for-byte equal to the oracle and each code list is equal to the MoonBit list.
 
 ## 3. Package, type-check and verify a fresh consumer
 
-Bead: to be made after the owner approves the change.
+Bead: diagrams-5f2.3
 
 Depends on group 2.
 
@@ -39,7 +39,7 @@ Depends on group 2.
 
 ## 4. Add the publication path
 
-Bead: to be made after the owner approves the change.
+Bead: diagrams-5f2.4
 
 Depends on group 3.
 

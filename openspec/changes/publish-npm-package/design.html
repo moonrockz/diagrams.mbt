@@ -75,7 +75,7 @@ svg { max-width: 100%; height: auto; }
 <p><strong>Goals:</strong></p>
 <ul>
 <li>One value contract for all entry points, which a later entry point for PlantUML, BPMN or queries uses without a new rule.</li>
-<li>One source of truth for the types: the checked-in <code>pkg.generated.mbti</code> files. No person writes a TypeScript type by hand.</li>
+<li>One source of truth for the types: the checked-in <code>pkg.generated.mbti</code> files. No person writes the TypeScript type of a library value by hand.</li>
 <li>Parity that a test proves, not parity by review.</li>
 <li>A publication path with the same controls as the PyPI path.</li>
 </ul>
@@ -102,6 +102,7 @@ svg { max-width: 100%; height: auto; }
 </table>
 <p>MoonBit compiles one foreign-library package to one self-contained module, so each entry point is one package of <code>apps/npm</code> and one file. A caller loads only the entry points that it imports. Two entry points do not share compiled code, and that is correct because values are plain data (<a href="#data-1">DATA-1</a>): a value from one entry point is valid input for another.</p>
 <p>Alternatives: one entry point for everything, which makes each caller load each format and each renderer; one npm package for each format, which gives several versions and several publications to keep equal. Task group 1 measures the size of the Mermaid entry point and the cost of a second entry point, and records them.</p>
+<p>Measured in task group 1 (<code>apps/npm/MEASUREMENTS.md</code>): the renderer is almost the whole module. An entry point with only <code>renderSvg</code> is 1.11 MB after gzip; the four Mermaid operations together are 1.15 MB. An entry point that does not render is therefore small, and each entry point that renders carries its own copy of the renderer. Version 0.1.0 has one entry point that renders, so this decision holds for it. The change that adds a second format with a render operation must decide between a shared render entry point, which takes a model of <code>moonrockz/diagrams</code>, and a larger budget.</p>
 
 <h3 id="pkg-3">PKG-3. Package format <span class="label">Call</span></h3>
 <pre><code class="language-json">{
@@ -116,9 +117,14 @@ svg { max-width: 100%; height: auto; }
     ".": { "types": "./index.d.ts", "default": "./index.js" },
     "./mermaid": { "types": "./mermaid.d.ts", "default": "./mermaid.js" }
   },
-  "files": ["*.js", "*.d.ts", "README.md", "LICENSE", "NOTICE"]
+  "files": [
+    "index.js", "index.d.ts",
+    "mermaid.js", "mermaid.d.ts", "mermaid.core.js",
+    "runtime.js", "runtime.d.ts",
+    "README.md", "LICENSE", "NOTICE"
+  ]
 }</code></pre>
-<p>The package has ES modules only, no dependency and no script. The <code>files</code> list is an allow-list, so a new file is not published by accident. The checked-in version is <code>0.0.0</code> with <code>"private": true</code> until the release pull request (<a href="#rel-1">REL-1</a>); npm refuses to publish a private package. A CommonJS caller on Node.js 22 or later can load an ES module with <code>require</code>; the design adds no second build for older callers.</p>
+<p>The package has ES modules only, no dependency and no script. The <code>files</code> list is an allow-list of file names, so a new file is not published by accident. <code>mermaid.core.js</code> is the compiled MoonBit module, which the build copies into the directory and which is not checked in; <code>runtime.js</code> is the hand-written runtime of the wrappers (<a href="#err-1">ERR-1</a>). The checked-in version is <code>0.0.0</code> with <code>"private": true</code> until the release pull request (<a href="#rel-1">REL-1</a>); npm refuses to publish a private package. A CommonJS caller on Node.js 22 or later can load an ES module with <code>require</code>; the design adds no second build for older callers.</p>
 
 <h3 id="surf-1">SURF-1. The Mermaid entry point maps the facade one to one <span class="label">Owner</span></h3>
 <table>
@@ -152,6 +158,8 @@ svg { max-width: 100%; height: auto; }
 <tr><td><code>Bool</code></td><td><code>boolean</code></td><td></td></tr>
 <tr><td><code>Array</code>, <code>ReadOnlyArray</code>, <code>ArrayView</code></td><td><code>readonly T[]</code></td><td></td></tr>
 <tr><td><code>T?</code> as a field or a payload</td><td>An optional property</td><td><code>label?: string</code>. The encoder writes no property for <code>None</code>. The decoder reads a missing property, <code>null</code> and <code>undefined</code> as <code>None</code>.</td></tr>
+<tr><td><code>T?</code> as an array element or a tuple member</td><td><code>T | null</code></td><td>An element has no property to omit, so <code>None</code> is <code>null</code>.</td></tr>
+<tr><td><code>Json</code> of the core library</td><td><code>JsonValue</code></td><td>Free-form metadata, for example <code>readonly [string, JsonValue][]</code>. The decoder refuses a number that is not finite.</td></tr>
 <tr><td>Tuple</td><td>A tuple type</td><td><code>readonly [string, number]</code></td></tr>
 <tr><td>Struct</td><td>An interface with the fields</td><td><code>{ kind: StatementKind, span: Span }</code></td></tr>
 <tr><td>Enum in which no constructor has a payload</td><td>A union of string literals</td><td><code>"Error" | "Warning"</code></td></tr>
@@ -159,7 +167,7 @@ svg { max-width: 100%; height: auto; }
 <tr><td>Enum constructor with one positional payload</td><td>An object with <code>kind</code> and <code>value</code></td><td><code>{ kind: "Direction", value: "LR" }</code></td></tr>
 <tr><td>Enum constructor with several positional payloads</td><td>An object with <code>kind</code> and <code>values</code>, a tuple</td><td></td></tr>
 <tr><td>Enum constructor without payload, in an enum that has payloads</td><td>An object with only <code>kind</code></td><td><code>{ kind: "Concurrent" }</code></td></tr>
-<tr><td><code>Int64</code>, <code>UInt64</code>, <code>Bytes</code>, <code>Map</code>, a function, a trait object, <code>T??</code></td><td>Not supported</td><td>The generator fails and names the type and the field.</td></tr>
+<tr><td><code>Int64</code>, <code>UInt64</code>, <code>Bytes</code>, <code>Map</code>, a function, a trait object, <code>T??</code>, an abstract type, a struct with private fields, a generic type</td><td>Not supported</td><td>The generator fails and names the type and the field.</td></tr>
 </tbody>
 </table>
 <p>All alternatives of one enum are objects, or all are strings. A caller can then test <code>value.kind</code> without a <code>typeof</code> test first. The generator fails for an unsupported type, because a silent conversion of a 64-bit integer to a number loses data. The Mermaid surface has no such type today.</p>
@@ -183,9 +191,9 @@ svg { max-width: 100%; height: auto; }
 <text class="sub" x="179" y="30" text-anchor="middle">objects</text>
 <text class="sub" x="379" y="30" text-anchor="middle">JSON text, plain strings</text>
 <text class="sub" x="579" y="30" text-anchor="middle">MoonBit values</text>
-<text class="sub" x="379" y="130" text-anchor="middle">Source text, SVG text and printed text cross as their own strings, not in JSON.</text>
+<text class="sub" x="379" y="130" text-anchor="middle">Source text crosses as its own string. Each result is one JSON text.</text>
 </svg>
-<p>The exported functions of an entry package accept and return only strings and arrays of strings, which have a defined JavaScript form. A structured value crosses as JSON text. In MoonBit, a generated codec converts between the library types and the <code>Json</code> type of the core library. In JavaScript, a small generated wrapper calls <code>JSON.parse</code> and <code>JSON.stringify</code> and has the typed signatures. Source text, SVG text and printed text cross as separate strings, so a large text is not escaped and parsed again.</p>
+<p>The exported functions of an entry package accept and return only strings, which have a defined JavaScript form. A text parameter, such as source text, crosses as its own string. A structured parameter, including the options object, crosses as JSON text. Each result is one JSON text: <code>{"ok": value}</code>, or <code>{"error": {"path", "expected"}}</code> for an input error (<a href="#err-1">ERR-1</a>). Printed text and SVG text are properties of the result value, so a call has one return value and the wrapper parses once. In MoonBit, a generated codec converts between the library types and the <code>Json</code> type of the core library. In JavaScript, a small generated wrapper calls <code>JSON.parse</code> and <code>JSON.stringify</code> and has the typed signatures.</p>
 <p>Reasons:</p>
 <ul>
 <li>The codec is pure MoonBit over <code>Json</code>. It builds and its tests run on the four targets, as the project requires for library code. Only the entry package with its export attributes is specific to the <code>js</code> target.</li>
@@ -193,48 +201,57 @@ svg { max-width: 100%; height: auto; }
 <li>The same codec can serve a later binding that has a text boundary.</li>
 </ul>
 <p>Alternative: construct JavaScript objects directly through <code>extern "js"</code> functions. It removes one serialization, but that code runs only on the <code>js</code> target and needs its own tests. The contract of <a href="#data-1">DATA-1</a> permits this change later without a change for a caller. Task group 1 measures the time of the JSON step for the largest corpus source and records it; the step is acceptable when it is less than the time of the read operation itself.</p>
+<p>Measured in task group 1 on the <code>js</code> target: for the largest state corpus source the JSON step of a read is about 80 µs against a read of 167 µs, and for a chain of 1000 transitions about 7 ms against 212 ms. The step is acceptable, and this decision stands.</p>
 
 <h3 id="gen-1">GEN-1. A generator writes the codec, the wrapper and the types <span class="label">Call</span></h3>
-<p>A task script <code>scripts/npm-binding.mbtx</code> reads a binding manifest and the <code>pkg.generated.mbti</code> file of each package that the manifest names. The interface files have the field names, the labelled payloads of each enum constructor and the constructor signatures, so they are sufficient.</p>
-<pre><code class="language-toml"># apps/npm/binding.toml
-[entry.mermaid]
-facade = "moonrockz/diagrams-mermaid"
-functions = ["read", "read_diagram", "print", "print_diagram", "to_state", "render_svg"]
-input = ["moonrockz/diagrams-mermaid/state-ast", "moonrockz/diagrams-mermaid/limits"]
-budget_bytes = 2000000</code></pre>
-<p>The script writes three files for each entry point and has a check mode that compares them byte for byte, as the other generators of the repository do:</p>
+<p>A task script <code>scripts/npm-binding.mbtx</code> reads a binding manifest and the <code>pkg.generated.mbti</code> file of each package that the mapped functions reach. The interface files have the field names, the labelled payloads of each enum constructor and the constructor signatures, so they are sufficient. The manifest is JSON, which the core library reads:</p>
+<pre><code class="language-json">{
+  "entries": [{
+    "name": "mermaid",
+    "functions": [
+      { "package": "moonrockz/diagrams-mermaid", "name": "read_diagram" },
+      { "package": "moonrockz/diagrams-npm/facade", "name": "render_svg" }
+    ],
+    "complete": ["moonrockz/diagrams-mermaid/state-ast"],
+    "exclude": { "moonrockz/diagrams-mermaid.SomeType": "the reason" }
+  }]
+}</code></pre>
+<p>Each public type of a package in <code>complete</code> must have a mapping or an entry in <code>exclude</code> with a reason. The script writes these files and has a check mode that compares them byte for byte, as the other generators of the repository do. When a file differs, the check names the type whose code or declaration differs first.</p>
 <table>
 <thead><tr><th>File</th><th>Contents</th></tr></thead>
 <tbody>
-<tr><td><code>apps/npm/codec/&lt;entry&gt;.generated.mbt</code></td><td>One encoder for each type that a result can hold, and one decoder for each type that an input can hold.</td></tr>
+<tr><td><code>apps/npm/codec/binding.generated.mbt</code></td><td>One encoder for each type that a result can hold, one decoder for each type that an input can hold, and one operation for each mapped function that takes and returns text. One file serves all entry points, so a type that two entry points reach has one codec.</td></tr>
+<tr><td><code>apps/npm/&lt;entry&gt;/exports.generated.mbt</code></td><td>The exported functions, with their <code>#export_name</code> attributes, that call the operations.</td></tr>
 <tr><td><code>apps/npm/package/&lt;entry&gt;.d.ts</code></td><td>The namespaces, the types and the function signatures.</td></tr>
 <tr><td><code>apps/npm/package/&lt;entry&gt;.js</code></td><td>The wrapper functions.</td></tr>
 </tbody>
 </table>
-<p>The script finds the types from the signatures of the listed functions and follows each field type. It fails when it finds a type of a package that <code>pkgs/public-api.toml</code> does not declare in the <code>contract</code> or <code>syntax</code> tier, a type that <a href="#data-1">DATA-1</a> does not support, or a public type of a mapped package that no function reaches and that the manifest does not list as excluded with a reason.</p>
-<p>A decoder constructs a value in one of two ways. For a <code>pub(all)</code> type it writes a record or a constructor expression. For a read-only struct it calls <code>new</code>; the parameter names of <code>new</code> must be field names, and an optional parameter that the input does not have is not passed, so the library default applies. This gives partial limits objects without a copy of the default values. The generator fails for an input type that has neither form.</p>
-<p>The entry functions with their <code>#export_name</code> attributes are generated too. A function that needs a special form, such as <code>renderSvg</code> with its options, is written by hand in the entry package and listed in the manifest as hand-written; the generator then writes only its types.</p>
+<p>The script finds the types from the signatures of the listed functions and follows each field type. It fails when it finds a type of a package that <code>pkgs/public-api.toml</code> does not declare in the <code>contract</code> or <code>syntax</code> tier (packages of the binding module <code>moonrockz/diagrams-npm</code> are permitted), a type that <a href="#data-1">DATA-1</a> does not support, a public type of a <code>complete</code> package that no function reaches and that the manifest does not exclude with a reason, a payload label <code>kind</code>, two names that are equal in camel case, two packages with the same namespace, a function that can raise, or a required labelled parameter.</p>
+<p>A decoder constructs a value in one of two ways. For a <code>pub(all)</code> type it writes a record or a constructor expression. For a read-only struct it calls <code>new</code>: a labelled parameter sets the field of its name, a positional parameter sets the one field with the same element type, and <code>new</code> must set each public field. An optional parameter whose property is missing is not passed, so the library default applies. This gives partial limits objects without a copy of the default values, and the types show them as <code>Partial&lt;StateLimits&gt;</code> in an options object. The generator fails for an input type that has neither form, and for an input enum that is not <code>pub(all)</code>.</p>
+<p>A library function whose parameters do not map, such as <code>render_svg</code> with a renderer object, gets an adapter function in the package <code>apps/npm/facade</code> with parameters that map. The manifest lists the adapter like any other function, so the generator writes its codec, its export and its types.</p>
 <p>Alternative: write the codecs and the types by hand and check only that each type has one. About 130 types now, and more for each later entry point, make that slow and make the two sides disagree.</p>
 
 <h3 id="err-1">ERR-1. Incorrect input throws; incorrect source is a diagnostic <span class="label">Call</span></h3>
-<p>A decoder returns the path and the expected type of the first value that does not agree, for example <code>statements[3].kind</code> and the list of permitted alternatives. The entry function returns that as an error record, and the wrapper throws <code>DiagramsInputError</code>, a subclass of <code>TypeError</code> with the properties <code>path</code> and <code>expected</code>. The check is complete before the facade function runs, so no partial result exists. The entry packages keep no state between calls.</p>
+<p>A decoder returns the path and the expected type of the first value that does not agree, for example <code>statements[3].kind</code> and the list of permitted alternatives. The entry function returns that as an error record, and the wrapper throws <code>DiagramsInputError</code>, a subclass of <code>TypeError</code> with the properties <code>path</code> and <code>expected</code>. Before the JSON step, the wrapper refuses a value that <code>JSON.stringify</code> would change without an error, such as a number that is not finite, a function, a <code>Map</code> or a cycle; a property with the value <code>undefined</code> is absent. The check is complete before the facade function runs, so no partial result exists. The entry packages keep no state between calls.</p>
 <p>A source error is never an exception. It is a diagnostic in the result, as in the library.</p>
 
 <h3 id="mod-1">MOD-1. The module <code>apps/npm</code> <span class="label">Call</span></h3>
 <table>
 <thead><tr><th>Path</th><th>Contents</th><th>Targets</th></tr></thead>
 <tbody>
-<tr><td><code>apps/npm/codec</code></td><td>The generated codecs and the hand-written JSON helpers</td><td>All four</td></tr>
+<tr><td><code>apps/npm/facade</code></td><td>Adapter functions for library functions whose parameters do not map (<a href="#gen-1">GEN-1</a>)</td><td>All four</td></tr>
+<tr><td><code>apps/npm/codec</code></td><td>The generated codecs and operations and the hand-written JSON helpers</td><td>All four</td></tr>
 <tr><td><code>apps/npm/mermaid</code></td><td>The foreign-library entry package</td><td><code>js</code></td></tr>
 <tr><td><code>apps/npm/oracle</code></td><td>An executable that writes the expected results for the parity fixtures (<a href="#test-1">TEST-1</a>)</td><td><code>native</code></td></tr>
-<tr><td><code>apps/npm/package</code></td><td><code>package.json</code>, the generated wrapper and types, <code>index.js</code>, <code>README.md</code></td><td>Not MoonBit</td></tr>
+<tr><td><code>apps/npm/package</code></td><td><code>package.json</code>, the generated wrapper and types, <code>runtime.js</code>, <code>index.js</code>, <code>README.md</code></td><td>Not MoonBit</td></tr>
 <tr><td><code>apps/npm/tests</code></td><td>The Node.js tests and the TypeScript consumer</td><td>Not MoonBit</td></tr>
 </tbody>
 </table>
 <p>The module is unpublished and is a member of <code>moon.work</code> with the shared library version, as <code>apps/python-native</code> is. It imports declared packages only; MoonBit refuses an import of an <code>internal</code> package from another module.</p>
 
 <h3 id="bld-1">BLD-1. Build without a bundler; minify only if the budget needs it <span class="label">Call</span></h3>
-<p><code>scripts/npm-package.mbtx</code> builds each entry package with <code>moon build --target js --release</code>, copies the module to <code>apps/npm/package</code> under an internal file name, and runs <code>npm pack</code>. The MoonBit output is one self-contained ES module, so no bundler is necessary. The budget of the packed tarball is in the manifest. Its first value is 2 MB: the scratch build gave 1.13 MB after gzip for the Mermaid entry point. If task group 1 measures a result above the budget, the build adds a pinned minifier as a mise tool; no other change is necessary.</p>
+<p><code>scripts/npm-package.mbtx</code> builds each entry package with <code>moon build --target js --release</code>, copies the module to <code>apps/npm/package</code> under an internal file name, and runs <code>npm pack</code>. The MoonBit output is one self-contained ES module, so no bundler is necessary. The budget of the packed tarball is in the fresh consumer test (<a href="#test-1">TEST-1</a>). Its first value is 2 MB: the scratch build gave 1.13 MB after gzip for the Mermaid entry point. If task group 1 measures a result above the budget, the build adds a pinned minifier as a mise tool; no other change is necessary.</p>
+<p>Measured in task group 1: the packed tarball is 1.14 MB, below the budget, so the build has no minifier.</p>
 
 <h3 id="test-1">TEST-1. Four levels of verification <span class="label">Call</span></h3>
 <table>

@@ -60,7 +60,7 @@ alternative has data. An absent optional value SHALL have no property.
 #### Scenario: Discriminated statement
 
 - **WHEN** a caller reads a state diagram that has a transition
-- **THEN** the statement of that transition has `kind` equal to `"Transition"` and the properties `source` and `target`, and TypeScript narrows its type from `kind`
+- **THEN** the `kind` property of that statement is an object with `kind` equal to `"Transition"` and the properties `source` and `target`, and TypeScript narrows its type from `kind`
 
 #### Scenario: JSON round trip
 

@@ -69,9 +69,12 @@ None.
 The owner asked for npm publication on 2026-12-05 and chose these points on the
 same day: one change with a proof as its first task group, Mermaid as the first
 surface, an independent package version that starts at 0.1.0, and plain data
-values without visitors. After the owner approves this change, one epic and one
-story for each task group track the work in beads. The `Bead:` lines in
-`tasks.md` hold the IDs.
+values without visitors. The owner approved the change on 2026-12-05. Epic
+`diagrams-5f2` tracks the change, with one story for each numbered task group
+(`diagrams-5f2.1` to `diagrams-5f2.4`). `tasks.md` records the IDs and the
+dependencies. Archive the change in the pull request of the last task group.
+Close and sync the stories only after the merge, with the pull request and the
+merge SHA.
 
 ## Impact
 
