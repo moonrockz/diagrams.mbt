@@ -1,12 +1,24 @@
-import { renderFlowchartProjection } from "@moonrockz/diagrams/mermaid";
+import { renderProjection, walk } from "@moonrockz/diagrams/mermaid";
 
 type State = "ready" | "failed";
 type Event = "failure" | "recovery";
 const evolve = (_state: State, event: Event): State => event === "failure" ? "failed" : "ready";
 const source = "flowchart LR\n A[Work] --> B[Done]\n";
-const render = (state: State) => renderFlowchartProjection(source, {
+
+// Find the ordinal of node A once; ordinals are stable for the same source.
+let work = -1;
+walk(source, observation => {
+  const element = observation.element;
+  if (observation.phase === "Enter" && element.kind === "Flowchart"
+    && element.value.kind === "Node" && element.value.value.id === "A") {
+    work = observation.ordinal;
+    return "Stop";
+  }
+});
+
+const render = (state: State) => renderProjection(source, {
   overrides: state === "failed"
-    ? [{ index: 0, status: "Failed", label: "Work needs attention", shape: "diamond" }]
+    ? [{ ordinal: work, status: "Failed", label: "Work needs attention", shape: "diamond" }]
     : [],
 });
 

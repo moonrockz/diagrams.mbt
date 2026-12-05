@@ -27,7 +27,7 @@ for (const entry of ["mermaid", "mermaid-wasm"]) {
   for (const n of [10, 500]) {
     const source = fixture(n);
     function open() {
-      const result = api.openFlowchartTraversal(source);
+      const result = api.openTraversal(source);
       assert.equal(result.error, undefined);
       return result.session;
     }
@@ -59,10 +59,10 @@ for (const entry of ["mermaid", "mermaid-wasm"]) {
     const bytes = Buffer.byteLength(JSON.stringify(observations));
     const jsonMs = median(() => JSON.parse(JSON.stringify(observations)));
     const projectionMs = median(() => {
-      const result = api.renderFlowchartProjection(source, { overrides: [{ index: 0, status: "Failed" }] });
+      const result = api.renderProjection(source, { overrides: [{ ordinal: 1, status: "Failed" }] });
       assert.ok(result.output);
     });
-    const svg = api.renderFlowchartProjection(source, { overrides: [{ index: 0, status: "Failed" }] }).output;
+    const svg = api.renderProjection(source, { overrides: [{ ordinal: 1, status: "Failed" }] }).output;
     const svgBytes = Buffer.byteLength(svg);
     if (entry === "mermaid") expected.set(n, { observations, svg });
     else assert.deepEqual({ observations, svg }, expected.get(n));
