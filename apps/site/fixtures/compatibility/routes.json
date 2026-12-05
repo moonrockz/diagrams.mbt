@@ -50,6 +50,42 @@
     ],
     "api/moonrockz/diagrams-plantuml/yaml/index.html": [
       "java_trim"
+    ],
+    "api/moonrockz/diagrams-svg/architecture-layout/index.html": [
+      "measure"
+    ],
+    "api/moonrockz/diagrams-svg/bpmn-layout/index.html": [
+      "activity",
+      "family",
+      "svg_number"
+    ],
+    "api/moonrockz/diagrams-svg/data-tree-layout/index.html": [
+      "display_text",
+      "highlight_background",
+      "ink_of",
+      "kind_of",
+      "label_clearance",
+      "palette",
+      "svg_number"
+    ],
+    "api/moonrockz/diagrams-svg/railroad-layout/index.html": [
+      "channel_color",
+      "svg_number",
+      "term_colors"
+    ],
+    "api/moonrockz/diagrams-svg/swimlane-layout/index.html": [
+      "family",
+      "label_text",
+      "project_label",
+      "svg_number"
+    ],
+    "api/moonrockz/diagrams-svg/theme/index.html": [
+      "all_families",
+      "family_of",
+      "luminance"
+    ],
+    "api/moonrockz/diagrams/railroad-trace/index.html": [
+      "validate_result"
     ]
   },
   "pages": {

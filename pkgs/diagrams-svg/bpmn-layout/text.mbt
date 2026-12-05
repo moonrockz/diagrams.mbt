@@ -167,9 +167,9 @@ fn node_label(
       400
     },
     rotation,
-    mask: bounds != None || !activity(node.kind),
+    mask: bounds != None || !@support.bpmn_activity(node.kind),
     owner: node.id,
-    family: Some(family(node.kind)),
+    family: Some(@support.bpmn_family(node.kind)),
   })
 }
 

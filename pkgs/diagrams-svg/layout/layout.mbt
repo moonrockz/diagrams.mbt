@@ -97,7 +97,7 @@ pub fn layout(
   let mut cycle = 0
   let families = parts.map(p => {
     let kind = p.render_kind()
-    let family = @theme.family_of(kind, cycle)
+    let family = @support.family_of(kind, cycle)
     if kind == Participant {
       cycle += 1
     }

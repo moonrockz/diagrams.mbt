@@ -9,19 +9,13 @@ import {
 }
 
 // Values
-pub fn activity(@bpmn.NodeKind) -> Bool
-
 pub fn bpmn_palette(@theme.Palette) -> @theme.Palette
 
 pub fn check(Geometry, @theme.Palette, work_limit? : Int32) -> ReadOnlyArray[Finding]
 
-pub fn family(@bpmn.NodeKind) -> @theme.Family
-
 pub fn layout(@bpmn.Bpmn, policy? : @bpmn.GeometryPolicy, limits? : Limits) -> Result
 
 pub fn midpoint(ArrayView[Point]) -> Point?
-
-pub fn svg_number(Double) -> String?
 
 // Errors
 

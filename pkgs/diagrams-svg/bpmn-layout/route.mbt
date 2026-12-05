@@ -390,7 +390,7 @@ fn port(shape : Shape, side : Int32, fraction : Double) -> Point {
         ry *
         (1.0 - offset * offset).sqrt()
     }
-  } else if activity(shape.node.kind) || shape.node.kind == Group {
+  } else if @support.bpmn_activity(shape.node.kind) || shape.node.kind == Group {
     // Activity symbols use a normalized 10 by 10 elliptical corner. The
     // wider port span can reach that corner, so attach to its actual arc.
     let rx = box.width * 0.1
@@ -514,7 +514,7 @@ fn shape_profile(
 ) -> @attachment.AttachmentProfile {
   let profile = if gateway(shape.node.kind) {
     "diamond"
-  } else if activity(shape.node.kind) {
+  } else if @support.bpmn_activity(shape.node.kind) {
     "bpmn-activity"
   } else {
     "circle"
@@ -855,7 +855,7 @@ fn route_connections(
               } else {
                 0
               })
-            let cost = @attachment.attachment_cost(
+            let cost = @support.attachment_cost(
               candidate_from,
               candidate_to,
               preferred_from,

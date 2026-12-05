@@ -64,20 +64,6 @@ pub struct Result {
 }
 
 ///|
-pub fn diagnostics(
-  values : ArrayView[@diagrams.Diagnostic],
-) -> ReadOnlyArray[@diagrams.Diagnostic] {
-  ReadOnlyArray::from_array(
-    values.map(d => {
-      ..d,
-      code: d.code
-      .replace_all(old="flowchart/", new="state/")
-      .replace_all(old="swimlane/", new="state/"),
-    }),
-  )
-}
-
-///|
 /// Region containers are drawing groups only. They never create graph edges.
 pub fn layout(
   view : @model.StateDiagram,
@@ -326,7 +312,10 @@ pub fn layout(
     ),
   )
   guard result.geometry is Some(g) else {
-    return { geometry: None, diagnostics: diagnostics(result.diagnostics[:]), }
+    return {
+      geometry: None,
+      diagnostics: @support.state_diagnostics(result.diagnostics[:]),
+    }
   }
   let boundaries = view.states
     .iter()
@@ -364,7 +353,10 @@ pub fn layout(
     )
   }
   guard drawing.geometry is Some(d) else {
-    return { geometry: None, diagnostics: diagnostics(drawing.diagnostics[:]), }
+    return {
+      geometry: None,
+      diagnostics: @support.state_diagnostics(drawing.diagnostics[:]),
+    }
   }
   if d.width > limits.width || d.height > limits.height {
     return {
@@ -407,7 +399,7 @@ pub fn layout(
         .to_array(),
       ),
     }),
-    diagnostics: diagnostics(result.diagnostics[:]),
+    diagnostics: @support.state_diagnostics(result.diagnostics[:]),
   }
 }
 

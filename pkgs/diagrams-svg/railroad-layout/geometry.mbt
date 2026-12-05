@@ -260,33 +260,10 @@ pub extend Model with Eq::{equal, not_equal}
 pub extend Model with @debug.Debug::{to_repr}
 
 ///|
-/// Format a coordinate for SVG with at most three decimals.
-pub fn svg_number(value : Double) -> String {
-  let scaled = (value * 1000.0).round().to_int64()
-  if scaled == 0L {
-    return "0"
-  }
-  let negative = scaled < 0L
-  let magnitude = if negative { -scaled } else { scaled }
-  let whole = magnitude / 1000L
-  let fraction = (magnitude % 1000L).to_int()
-  let prefix = if negative { "-" } else { "" }
-  if fraction == 0 {
-    return "\{prefix}\{whole}"
-  }
-  let mut digits = (fraction + 1000).to_string()
-  digits = cut(digits, 1, digits.length())
-  while digits.has_suffix("0") {
-    digits = cut(digits, 0, digits.length() - 1)
-  }
-  "\{prefix}\{whole}.\{digits}"
-}
-
-///|
 /// The SVG path data of a wire, with rounded corners.
 pub fn Wire::path(self : Wire, radius~ : Double = 8.0) -> String {
   let p = self.points
-  let n = svg_number
+  let n = @support.svg_number
   if p.length() == 0 {
     return ""
   }

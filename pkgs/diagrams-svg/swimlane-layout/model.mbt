@@ -147,27 +147,8 @@ fn Budget::charge(self : Budget, amount : Int32) -> Bool {
 }
 
 ///|
-/// Canonical coordinates have three fractional digits and never use exponent notation.
-pub fn svg_number(value : Double) -> String {
-  let scaled = (value * 1000.0).round().to_int64()
-  if scaled == 0L {
-    return "0"
-  }
-  let negative = scaled < 0L
-  let magnitude = if negative { -scaled } else { scaled }
-  let whole = magnitude / 1000L
-  let fraction = (magnitude % 1000L).to_int()
-  let prefix = if negative { "-" } else { "" }
-  if fraction == 0 {
-    return "\{prefix}\{whole}"
-  }
-  let digits = "\{if fraction < 100 { "0" } else { "" }}\{if fraction < 10 { "0" } else { "" }}\{fraction}"
-  "\{prefix}\{whole}." + digits.trim_end(chars="0").to_owned()
-}
-
-///|
 /// An inert plain-text projection. Source HTML is never inserted into SVG.
-pub fn label_text(text : String) -> String {
+fn label_text(text : String) -> String {
   let normalized = plain_text(text)
   let out = StringBuilder()
   let mut cursor = 0
@@ -318,23 +299,6 @@ fn make_label(
 }
 
 ///|
-pub fn family(shape : String) -> @theme.Family {
-  match shape {
-    "diamond" | "hexagon" | "tri" | "flip-tri" | "notch-pent" => Cloud
-    "cylinder" | "h-cyl" | "lin-cyl" | "win-pane" | "bow-rect" => Database
-    "circle"
-    | "doublecircle"
-    | "sm-circ"
-    | "fr-circ"
-    | "f-circ"
-    | "cross-circ" => MessageBus
-    "doc" | "docs" | "lin-doc" | "tag-doc" | "flag" => Frontend
-    "brace" | "brace-r" | "braces" | "text" => External
-    _ => Backend
-  }
-}
-
-///|
 pub extend Limits with Eq::{equal, not_equal}
 
 ///|
@@ -409,7 +373,7 @@ pub fn palette(p : @theme.Palette) -> @theme.Palette {
 ///|
 /// Label kind selects presentation projection explicitly. Plain labels keep
 /// operators and formatting-like punctuation; source metadata remains inert.
-pub fn project_label(text : String, kind : @model.LabelKind) -> String {
+fn project_label(text : String, kind : @model.LabelKind) -> String {
   match kind {
     Text => plain_text(text)
     Html => label_text(text)

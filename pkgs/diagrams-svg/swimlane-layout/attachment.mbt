@@ -69,27 +69,6 @@ pub fn AttachmentProfile::sides(
 }
 
 ///|
-/// Dimensionless route score. An extra crowded point costs 32, a side change
-/// costs 4, a bend costs 1, and length is normalized by the measured shape span.
-/// Hard feasibility checks always run before this preference cost is used.
-pub fn attachment_cost(
-  from : Int32,
-  to : Int32,
-  preferred_from : Int32,
-  preferred_to : Int32,
-  congestion : Int32,
-  bends : Int32,
-  length : Double,
-  scale : Double,
-) -> Double {
-  congestion.to_double() * 32.0 +
-  (if from == preferred_from { 0.0 } else { 4.0 }) +
-  (if to == preferred_to { 0.0 } else { 4.0 }) +
-  bends.to_double() +
-  length / scale.max(1.0)
-}
-
-///|
 pub extend AttachmentProfile with Eq::{equal, not_equal}
 
 ///|

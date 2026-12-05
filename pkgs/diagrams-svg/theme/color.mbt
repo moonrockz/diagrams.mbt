@@ -92,7 +92,7 @@ fn channel(c : Int32) -> Double {
 
 ///|
 /// The relative luminance of an opaque colour, as WCAG 2 defines it.
-pub fn luminance(c : Color) -> Double {
+fn luminance(c : Color) -> Double {
   0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b)
 }
 

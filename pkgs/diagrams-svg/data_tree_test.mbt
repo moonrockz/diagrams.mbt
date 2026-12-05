@@ -170,7 +170,7 @@ test "the measured geometry passes its legibility checks" {
   for palette in [theme.dark, theme.light] {
     let findings = @data_tree_layout.check(
       geometry,
-      @data_tree_layout.palette(palette),
+      @support.data_palette(palette),
     )
     assert_eq(findings.map(f => f.message).iter().collect(), [])
   }

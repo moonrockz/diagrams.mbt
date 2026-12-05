@@ -8,6 +8,36 @@ The layout and painter cover every sequence element, including self-messages,
 all arrowhead values, central connections, notes, nested activations, frames
 with section dividers, box groups, creation and destruction.
 
+## Packages
+
+A consumer can import these packages. `pkgs/public-api.toml` in the repository
+declares them with their tiers.
+
+| Package | Tier | Contents |
+| --- | --- | --- |
+| `moonrockz/diagrams-svg` | contract | The renderer of each model, scenes and connector styles |
+| `moonrockz/diagrams-svg/theme` | contract | `Theme`, `Palette`, `Family`, `Color` and the colour functions |
+| `moonrockz/diagrams-svg/layout` | geometry | The geometry of a sequence and its legibility check |
+| `moonrockz/diagrams-svg/bpmn-layout`, `swimlane-layout`, `flowchart-layout`, `state-layout`, `architecture-layout`, `railroad-layout`, `data-tree-layout` | geometry | `layout` and `check` for one model, with the geometry values |
+
+The geometry tier is for a caller that paints or measures a diagram without the
+renderer. These functions are public for that caller in addition to `layout` and
+`check`:
+
+- `@theme.parse_color` reads a CSS colour. `@theme.over` composes one colour over
+  another. `@theme.contrast` gives the WCAG 2 contrast ratio. `@theme.text_shade`
+  darkens an accent until it is readable on each given background.
+- `@layout.min_contrast` and `@layout.min_text_size` are the thresholds of the
+  sequence check.
+- `palette` of `swimlane-layout` and `bpmn_palette` of `bpmn-layout` give the palette
+  that the renderer paints with. Its ink is readable on the canvas and on each fill.
+- `outline` and `attachment_profile` of `swimlane-layout` give the boundary points of
+  a shape and the points where a connection can attach to it.
+- `midpoint` of `bpmn-layout` gives the point at half the length of a route.
+- `text_width` of `data-tree-layout` gives the measured width of one line of text.
+
+Number formatting, colour selection for a family and label projection are internal.
+
 ## Render a sequence
 
 `SvgRenderer` implements the `Renderer` trait of `moonrockz/diagrams/render`.

@@ -278,7 +278,7 @@ test "spread ports near rounded and folded corners retain actual outline attachm
                 shape,
                 side,
                 @attachment.attachment_profile(
-                  if activity(kind) {
+                  if @support.bpmn_activity(kind) {
                     "bpmn-activity"
                   } else {
                     "rect"

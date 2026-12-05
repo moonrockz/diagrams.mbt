@@ -114,7 +114,7 @@ fn DataPaint::text(self : DataPaint, value : String) -> @writer.Node {
 
 ///|
 fn data_number(value : Double) -> String {
-  @data_tree_layout.svg_number(value)
+  @support.svg_number(value)
 }
 
 ///|
@@ -297,8 +297,8 @@ fn data_connector_path(connector : @data_tree_layout.Connector) -> String {
 ///|
 fn data_theme(theme : @theme.Theme) -> @theme.Theme {
   {
-    dark: @data_tree_layout.palette(theme.dark),
-    light: @data_tree_layout.palette(theme.light),
+    dark: @support.data_palette(theme.dark),
+    light: @support.data_palette(theme.light),
   }
 }
 

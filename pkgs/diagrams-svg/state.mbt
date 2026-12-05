@@ -64,7 +64,7 @@ fn paint_state(
     hidden_containers=graph.hidden_containers()[:],
     parent_overrides=parents[:],
   )
-  let diagnostics = @state_layout.diagnostics(
+  let diagnostics = @support.state_diagnostics(
     graph
     .prior_diagnostics()
     .iter()
@@ -96,7 +96,7 @@ pub fn state_path(edge : @state_layout.Connection) -> String {
   let out = StringBuilder()
   for i, p in edge.line {
     out.write_string(
-      "\{if i == 0 { "M" } else { " L" }}\{@swimlane_layout.svg_number(p.x)} \{@swimlane_layout.svg_number(p.y)}",
+      "\{if i == 0 { "M" } else { " L" }}\{@support.svg_number(p.x)} \{@support.svg_number(p.y)}",
     )
   }
   out.to_string()

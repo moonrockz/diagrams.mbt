@@ -14,7 +14,7 @@ fn variables(p : @theme.Palette, indent : String) -> String {
   put("muted", p.muted)
   put("mask", p.mask)
   put("arrow", p.arrow)
-  for f in @theme.all_families {
+  for f in @support.all_families {
     let c = p.family(f)
     put("\{f.name()}-fill", c.fill)
     put("\{f.name()}-stroke", c.stroke)
@@ -81,7 +81,7 @@ fn Paint::color(self : Paint, token : String) -> String {
         "arrow" => p.arrow
         _ => {
           let mut found = p.text
-          for f in @theme.all_families {
+          for f in @support.all_families {
             let c = p.family(f)
             if token == "\{f.name()}-fill" {
               found = c.fill

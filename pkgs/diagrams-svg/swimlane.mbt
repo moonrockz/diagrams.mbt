@@ -116,7 +116,7 @@ fn SwimlanePaint::text(self : SwimlanePaint, value : String) -> @writer.Node {
 
 ///|
 fn swimlane_number(value : Double) -> String {
-  @swimlane_layout.svg_number(value)
+  @support.svg_number(value)
 }
 
 ///|
@@ -364,7 +364,7 @@ fn SwimlanePaint::shape(
   shape : @swimlane_layout.Shape,
   node : @swimlane.Node?,
 ) -> @writer.Node {
-  let family = @swimlane_layout.family(shape.shape)
+  let family = @support.shape_family(shape.shape)
   let stroke = if shape.kind == Node {
     self.paint.color(family.name() + "-stroke")
   } else {

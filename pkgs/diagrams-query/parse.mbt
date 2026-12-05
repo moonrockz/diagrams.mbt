@@ -50,7 +50,7 @@ fn is_space(unit : Int32) -> Bool {
 
 ///|
 /// True when `text` is a version 1 identifier.
-pub fn is_identifier(text : String) -> Bool {
+fn is_identifier(text : String) -> Bool {
   text.length() > 0 &&
   is_name_start(text.code_unit_at_int(0)) &&
   text.iter().all(c => c.to_int() < 128 && is_name_unit(c.to_int()))
@@ -59,7 +59,7 @@ pub fn is_identifier(text : String) -> Bool {
 ///|
 /// True when `text` is a valid capture name (an identifier that may also
 /// contain dots after its first character).
-pub fn is_capture_name(text : String) -> Bool {
+fn is_capture_name(text : String) -> Bool {
   text.length() > 0 &&
   is_name_start(text.code_unit_at_int(0)) &&
   text

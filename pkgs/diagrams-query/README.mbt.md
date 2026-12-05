@@ -9,6 +9,25 @@ opt-in package `moonrockz/diagrams-query/bpmn` adapts the BPMN document tree of
 `moonrockz/bpmn`. The Python package `diagrams.mbt` uses the same compiler and
 evaluator through its native extension.
 
+## Packages
+
+A consumer can import these packages. `pkgs/public-api.toml` in the repository
+declares them in the contract tier.
+
+| Package | Contents |
+| --- | --- |
+| `moonrockz/diagrams-query` | `parse`, `compile`, `compile_form`, the `Tree` and `Schema` contracts, execution, projection and limits |
+| `moonrockz/diagrams-query/bpmn` | `BpmnTree`, the BPMN `schema`, and `compile` and `compile_form` with the BPMN namespaces |
+
+The BPMN package also gives the vocabulary that its schema uses, for a tool that
+writes queries or shows results: `category_name` gives the name of a node category,
+`field_name` gives the name of a path field and `scalar_tag` gives the tag of a
+scalar value. `reserved_namespaces` are the OMG namespaces of the schema inventory,
+and `default_namespaces` are the query prefixes that `compile` binds to them.
+
+The lexical tests of names and the internal limit of projection fields are not
+public. `parse` and `compile` report an incorrect name as a diagnostic.
+
 ## Language version 1
 
 ```text

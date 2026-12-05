@@ -1,4 +1,5 @@
 import {
+  "moonrockz/diagrams-svg/internal/support",
   "moonbitlang/core/debug",
   "moonbitlang/core/string",
   "moonrockz/diagrams",
@@ -28,6 +29,7 @@ import {
 }
 
 import {
+  "moonrockz/diagrams-svg/internal/support",
   "moonbitlang/core/test",
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/sequence",

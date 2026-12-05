@@ -1,4 +1,5 @@
 import {
+  "moonrockz/diagrams-svg/internal/support",
   "moonbitlang/core/debug",
   "moonbit-community/metrics",
   "moonrockz/diagrams",
@@ -7,6 +8,7 @@ import {
 }
 
 import {
+  "moonrockz/diagrams-svg/internal/support",
   "moonrockz/diagrams-svg/theme",
   "moonrockz/diagrams/data-tree" @model,
 } for "wbtest"

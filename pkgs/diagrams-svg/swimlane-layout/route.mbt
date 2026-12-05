@@ -877,7 +877,7 @@ fn route_connections(
               } else {
                 0
               })
-            let cost = attachment_cost(
+            let cost = @support.attachment_cost(
               candidate_from,
               candidate_to,
               preferred_from,

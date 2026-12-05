@@ -58,10 +58,10 @@ test "light text shades are darker than their line colours where archify's colou
 
 ///|
 test "participant kinds map to colour families and plain participants cycle" {
-  assert_eq(@theme.family_of(Database, 0), @theme.Family::Database)
-  assert_eq(@theme.family_of(Queue, 0), @theme.Family::MessageBus)
-  assert_eq(@theme.family_of(Actor, 3), @theme.Family::Frontend)
-  let cycle = [0, 1, 2, 3, 4, 5].map(i => @theme.family_of(Participant, i))
+  assert_eq(@support.family_of(Database, 0), @theme.Family::Database)
+  assert_eq(@support.family_of(Queue, 0), @theme.Family::MessageBus)
+  assert_eq(@support.family_of(Actor, 3), @theme.Family::Frontend)
+  let cycle = [0, 1, 2, 3, 4, 5].map(i => @support.family_of(Participant, i))
   assert_eq(cycle, [Frontend, Backend, Database, Cloud, MessageBus, Frontend])
 }
 

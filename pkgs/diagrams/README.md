@@ -4,7 +4,9 @@ Diagramming for MoonBit. The library will support formats such as Mermaid,
 PlantUML, Draw.io and Graphviz DOT.
 
 Each diagram kind has one model that does not depend on a format. All formats of
-that kind read into it and write from it. The packages are:
+that kind read into it and write from it. A consumer can import the packages of
+this table. `pkgs/public-api.toml` in the repository declares all of them in the
+contract tier. This module has no internal package.
 
 | Package | Contents |
 | --- | --- |
@@ -15,6 +17,9 @@ that kind read into it and write from it. The packages are:
 | `moonrockz/diagrams/flowchart` | Immutable actions, control regions, graph connections, groups, explicit lanes, notes and validation |
 | `moonrockz/diagrams/regex` | Immutable regex expressions: literals, classes, sets, anchors, groups, lookarounds, alternatives and symbolic repeats |
 | `moonrockz/diagrams/ebnf` | Immutable grammars: ordered rules and notes, terminals, symbolic references, options, repetitions, counts and exclusions |
+| `moonrockz/diagrams/state` | Immutable state diagrams: states, regions, transitions, validation and `fresh_id` |
+| `moonrockz/diagrams/architecture` | Immutable architecture views: services, groups, junctions, connections, alignments and validation |
+| `moonrockz/diagrams/icons` | Icon references, key normalization and the keys of the built-in registry |
 | `moonrockz/diagrams/data-tree` | Immutable ordered data: objects, arrays, exact-number scalars, member identities and view highlights |
 | `moonrockz/diagrams/railroad-trace` | Railroad topology, immutable trace values, the `RailroadTraceProvider` trait and trace validation |
 | `moonrockz/diagrams/animation` | Source-bound catalogs, oriented routes and explicit-time motion |

@@ -1,6 +1,6 @@
 ///|
 fn bn(value : Double) -> String {
-  @bpmn_layout.svg_number(value).unwrap()
+  @support.bounded_svg_number(value).unwrap()
 }
 
 ///|
@@ -205,9 +205,9 @@ fn BpmnPaint::outline(
 ) -> @writer.Node {
   let node = shape.node
   let stroke = self.paint.color(
-    "\{@bpmn_layout.family(node.kind).name()}-stroke",
+    "\{@support.bpmn_family(node.kind).name()}-stroke",
   )
-  let fill = self.paint.color("\{@bpmn_layout.family(node.kind).name()}-fill")
+  let fill = self.paint.color("\{@support.bpmn_family(node.kind).name()}-fill")
   let mut normalize = "scale(0.01 0.0125)"
   let parts = match node.kind {
     StartEvent
@@ -278,7 +278,7 @@ fn BpmnPaint::outline(
         ),
       ]
   }
-  if @bpmn_layout.activity(node.kind) {
+  if @support.bpmn_activity(node.kind) {
     parts.insert(
       0,
       self.rect(
@@ -332,7 +332,7 @@ fn BpmnPaint::markers(
   let node = shape.node
   let r = shape.box
   let stroke = self.paint.color(
-    "\{@bpmn_layout.family(node.kind).name()}-stroke",
+    "\{@support.bpmn_family(node.kind).name()}-stroke",
   )
   let parts = []
   fn place(
@@ -351,7 +351,7 @@ fn BpmnPaint::markers(
       ),
     )
   }
-  if @bpmn_layout.activity(node.kind) {
+  if @support.bpmn_activity(node.kind) {
     let kind = if node.kind == CallActivity {
       node.markers.called_kind.unwrap_or(Task)
     } else {

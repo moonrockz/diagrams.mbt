@@ -17,8 +17,6 @@ pub fn point_id(String, String) -> String
 
 pub fn[P : RailroadTraceProvider] run(P, TraceRequest) -> TraceRun
 
-pub fn validate_result(TraceResult, Subject, view_id? : String, limits? : TraceLimits) -> TraceValidation
-
 pub fn validate_trace(Trace, Subject, view_id? : String, limits? : TraceLimits) -> TraceValidation
 
 // Errors

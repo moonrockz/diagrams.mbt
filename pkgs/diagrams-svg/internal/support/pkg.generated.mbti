@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-svg/internal/support"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-svg/theme",
+  "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/sequence",
+}
+
+// Values
+pub let all_families : ReadOnlyArray[@theme.Family]
+
+pub fn attachment_cost(Int32, Int32, Int32, Int32, Int32, Int32, Double, Double) -> Double
+
+pub fn bounded_svg_number(Double) -> String?
+
+pub fn bpmn_activity(@bpmn.NodeKind) -> Bool
+
+pub fn bpmn_family(@bpmn.NodeKind) -> @theme.Family
+
+pub fn data_palette(@theme.Palette) -> @theme.Palette
+
+pub fn family_of(@sequence.ParticipantKind, Int32) -> @theme.Family
+
+pub fn flowchart_diagnostics(ArrayView[@diagrams.Diagnostic]) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+pub fn highlight_background(@theme.Palette) -> @theme.Color
+
+pub fn shape_family(String) -> @theme.Family
+
+pub fn state_diagnostics(ArrayView[@diagrams.Diagnostic]) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+pub fn svg_number(Double) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

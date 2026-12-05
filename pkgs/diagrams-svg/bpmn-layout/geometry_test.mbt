@@ -224,9 +224,9 @@ test "derived numbers format consistently at negative half ties without host for
       (1.2345, "1.235"),
       (1000000000.0, "1000000000"),
     ] {
-    assert_eq(@layout.svg_number(value), Some(expected))
+    assert_eq(@support.bounded_svg_number(value), Some(expected))
   }
-  assert_eq(@layout.svg_number(10000000000000.0), None)
+  assert_eq(@support.bounded_svg_number(10000000000000.0), None)
 }
 
 ///|

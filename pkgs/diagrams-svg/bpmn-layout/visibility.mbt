@@ -33,25 +33,6 @@ fn input(view : @model.Bpmn, budget : Budget) -> Input? {
 }
 
 ///|
-pub fn activity(kind : @model.NodeKind) -> Bool {
-  match kind {
-    Task
-    | UserTask
-    | ServiceTask
-    | SendTask
-    | ReceiveTask
-    | ManualTask
-    | BusinessRuleTask
-    | ScriptTask
-    | SubProcess
-    | AdHocSubProcess
-    | Transaction
-    | CallActivity => true
-    _ => false
-  }
-}
-
-///|
 fn event(kind : @model.NodeKind) -> Bool {
   match kind {
     StartEvent

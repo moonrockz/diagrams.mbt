@@ -36,7 +36,7 @@ pub extend Finding with @debug.Debug::{to_repr}
 ///|
 /// The fill, stroke and text colours of a term shape in one palette. The
 /// painter and the checker use the same choice.
-pub fn term_colors(
+fn term_colors(
   palette : @theme.Palette,
   shape : Shape,
 ) -> (@theme.Color, @theme.Color, @theme.Color) {
@@ -69,10 +69,7 @@ pub extend Channel with @debug.Debug::{to_repr}
 
 ///|
 /// The theme colour of a highlight channel.
-pub fn channel_color(
-  palette : @theme.Palette,
-  channel : Channel,
-) -> @theme.Color {
+fn channel_color(palette : @theme.Palette, channel : Channel) -> @theme.Color {
   match channel {
     Matched => palette.backend.ink
     NotMatched => palette.messagebus.ink

@@ -45,8 +45,8 @@ fn with_row(box : Box, index : Int32, row : Row) -> Box {
 test "valid geometry has no findings" {
   let geometry = layout(sample()).geometry.unwrap()
   let theme = @theme.Theme::classic()
-  assert_eq(rules(geometry, palette(theme.dark)), [])
-  assert_eq(rules(geometry, palette(theme.light)), [])
+  assert_eq(rules(geometry, @support.data_palette(theme.dark)), [])
+  assert_eq(rules(geometry, @support.data_palette(theme.light)), [])
 }
 
 ///|
@@ -60,7 +60,9 @@ test "a row that leaves its box breaks containment" {
     with_row(root, 0, { ..row, box: { ..row.box, x: row.box.x - 30.0, }, }),
   )
   assert_true(
-    rules(broken, palette(@theme.Theme::classic().dark)).contains(Containment),
+    rules(broken, @support.data_palette(@theme.Theme::classic().dark)).contains(
+      Containment,
+    ),
   )
 }
 
@@ -79,7 +81,9 @@ test "a label without clearance breaks fit" {
     }),
   )
   assert_true(
-    rules(broken, palette(@theme.Theme::classic().dark)).contains(Fit),
+    rules(broken, @support.data_palette(@theme.Theme::classic().dark)).contains(
+      Fit,
+    ),
   )
   let narrow = with_box(
     geometry,
@@ -90,7 +94,9 @@ test "a label without clearance breaks fit" {
     }),
   )
   assert_true(
-    rules(narrow, palette(@theme.Theme::classic().dark)).contains(Fit),
+    rules(narrow, @support.data_palette(@theme.Theme::classic().dark)).contains(
+      Fit,
+    ),
   )
 }
 
@@ -107,7 +113,9 @@ test "a connector that misses its box breaks attachment" {
     connectors: ReadOnlyArray::from_array(connectors),
   }
   assert_true(
-    rules(broken, palette(@theme.Theme::classic().dark)).contains(Endpoint),
+    rules(broken, @support.data_palette(@theme.Theme::classic().dark)).contains(
+      Endpoint,
+    ),
   )
   let start = connector.points.iter().collect()
   start[0] = { x: start[0].x - 50.0, y: start[0].y, }
@@ -117,7 +125,9 @@ test "a connector that misses its box breaks attachment" {
     connectors: ReadOnlyArray::from_array(connectors),
   }
   assert_true(
-    rules(detached, palette(@theme.Theme::classic().dark)).contains(Endpoint),
+    rules(detached, @support.data_palette(@theme.Theme::classic().dark)).contains(
+      Endpoint,
+    ),
   )
 }
 
@@ -127,7 +137,9 @@ test "overlapping boxes and crossing connectors are found" {
   let root = geometry.boxes[0]
   let moved = with_box(geometry, 1, { ..geometry.boxes[1], box: root.box, })
   assert_true(
-    rules(moved, palette(@theme.Theme::classic().dark)).contains(Overlap),
+    rules(moved, @support.data_palette(@theme.Theme::classic().dark)).contains(
+      Overlap,
+    ),
   )
   // Put the third box across the route of the first connector.
   let connector = geometry.connectors[0]
@@ -138,14 +150,16 @@ test "overlapping boxes and crossing connectors are found" {
   }
   let crossed = with_box(geometry, 2, blocker)
   assert_true(
-    rules(crossed, palette(@theme.Theme::classic().dark)).contains(Overlap),
+    rules(crossed, @support.data_palette(@theme.Theme::classic().dark)).contains(
+      Overlap,
+    ),
   )
 }
 
 ///|
 test "highlight colours without contrast are found" {
   let geometry = layout(sample()).geometry.unwrap()
-  let p = palette(@theme.Theme::classic().dark)
+  let p = @support.data_palette(@theme.Theme::classic().dark)
   let flat = { ..p, cloud: { ..p.cloud, fill: p.text, }, }
   assert_true(rules(geometry, flat).contains(Contrast))
   let small = with_box(
@@ -164,7 +178,7 @@ test "the check stops at its work limit" {
   let geometry = layout(sample()).geometry.unwrap()
   let findings = check(
     geometry,
-    palette(@theme.Theme::classic().dark),
+    @support.data_palette(@theme.Theme::classic().dark),
     work_limit=3,
   )
   assert_true(findings.iter().any(f => f.rule == Limit))

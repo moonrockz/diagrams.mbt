@@ -746,7 +746,7 @@ pub fn layout(
       label_box,
       kind != Node,
       if kind == Node {
-        Some(family(shapes[i]))
+        Some(@support.shape_family(shapes[i]))
       } else {
         None
       },

@@ -23,8 +23,6 @@ pub fn scalar_tag(@moonrockz/bpmn.Scalar) -> String
 
 pub let schema : @diagrams-query.Schema
 
-pub let tree_namespace : String
-
 // Errors
 
 // Types and methods

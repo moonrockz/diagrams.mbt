@@ -94,7 +94,7 @@ pub struct ConnectorPath {
 
 ///|
 fn cn(value : Double) -> String {
-  @swimlane_layout.svg_number(value)
+  @support.svg_number(value)
 }
 
 ///|

@@ -132,7 +132,7 @@ fn on_shape(point : Point, shape : Shape) -> Bool {
       }) <=
       tolerance
   }
-  if activity(shape.node.kind) || shape.node.kind == Group {
+  if @support.bpmn_activity(shape.node.kind) || shape.node.kind == Group {
     let rx = r.width * 0.1
     let ry = r.height * 0.125
     if (point.x >= r.x + rx && point.x <= r.x + r.width - rx) ||
@@ -406,7 +406,7 @@ pub fn check(
     if by_id.get(label.owner) is Some(j) && label.bounds == None {
       let shape = geometry.shapes[j]
       if (
-          activity(shape.node.kind) ||
+          @support.bpmn_activity(shape.node.kind) ||
           shape.node.kind == TextAnnotation ||
           shape.node.kind == Participant ||
           shape.node.kind == Lane
@@ -428,8 +428,11 @@ pub fn check(
       .get(label.owner)
       .map(j => geometry.shapes[j])
       .map(s => {
-        if activity(s.node.kind) {
-          @theme.over(palette.family(family(s.node.kind)).fill, palette.bg)
+        if @support.bpmn_activity(s.node.kind) {
+          @theme.over(
+            palette.family(@support.bpmn_family(s.node.kind)).fill,
+            palette.bg,
+          )
         } else {
           palette.bg
         }
@@ -524,7 +527,10 @@ pub fn check(
         target_inside &&
         (
           shape.node.kind == Participant ||
-          (activity(shape.node.kind) && shape.node.expanded.unwrap_or(false))
+          (
+            @support.bpmn_activity(shape.node.kind) &&
+            shape.node.expanded.unwrap_or(false)
+          )
         ) {
         for point in edge.line {
           if !charge() {
