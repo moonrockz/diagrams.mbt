@@ -138,6 +138,7 @@ async fn main {
     guard @fs.exists(root) else { continue }
     for entry in @fs.readdir(root) {
       let dir = "\{root}/\{entry}"
+      guard @fs.kind(dir) is Directory else { continue }
       guard @fs.exists("\{dir}/moon.mod") else { continue }
       if !active.contains(dir) {
         error("\{dir} has moon.mod but is not an active member in moon.work")

@@ -1,0 +1,275 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Prove the public surface from a fresh module outside the workspace.
+///
+/// - One temporary module imports each package that `pkgs/public-api.toml` declares and
+///   builds its test on wasm, wasm-gc, js and native.
+/// - For each library module that has an internal package, one temporary module imports
+///   that package. The build must fail with the visibility error of the compiler.
+///
+/// Usage: `mise run test:surface-consumer`, or `moonx scripts/test-surface-consumer.mbtx`.
+/// It exits with 0 when each check passes, else with a nonzero code.
+
+///|
+/// The manifest of the declared public packages.
+let manifest_path : String = "pkgs/public-api.toml"
+
+///|
+/// The text that the compiler prints when a module imports an internal package of
+/// a different module.
+let visibility_error : String = "internal visibility rules"
+
+///|
+/// A library module: its name, its version and its directory.
+struct Module {
+  name : String
+  version : String
+  dir : String
+}
+
+///|
+/// The quoted strings of `text`, in order.
+fn quoted(text : String) -> Array[String] {
+  let found = []
+  let mut rest = text[:]
+  while rest.find("\"") is Some(start) {
+    let tail = rest[start + 1:]
+    guard tail.find("\"") is Some(end) else { break }
+    found.push(tail[:end].to_owned())
+    rest = tail[end + 1:]
+  }
+  found
+}
+
+///|
+/// The packages that the manifest text declares, in file order. A line that starts
+/// with a quote declares one package.
+fn declared(manifest : String) -> Array[String] {
+  let packages = []
+  for line in manifest.split("\n") {
+    let entry = line.trim(chars=" \t\r").to_owned()
+    guard entry.has_prefix("\"") else { continue }
+    for name in quoted(entry) {
+      packages.push(name)
+    }
+  }
+  packages
+}
+
+///|
+/// The value of the field `key` of the `moon.mod` text `manifest`.
+fn field(manifest : String, key : String) -> String? {
+  for line in manifest.split("\n") {
+    let entry = line.trim(chars=" \t\r").to_owned()
+    guard entry.has_prefix(key + " =") else { continue }
+    guard quoted(entry) is [value, ..] else { continue }
+    return Some(value)
+  }
+  None
+}
+
+///|
+/// The `import` list of a `moon.pkg` file that imports `packages` for tests. Each
+/// package gets a different alias, because two packages can have the same last
+/// path segment.
+fn test_imports(packages : Array[String]) -> String {
+  let text = StringBuilder()
+  text.write_string("import {\n")
+  for i, name in packages {
+    text.write_string("  \"\{name}\" @p\{i},\n")
+  }
+  text.write_string("} for \"test\"\n")
+  text.to_string()
+}
+
+///|
+/// The `moon.mod` text of the consumer `name` that depends on `modules`.
+fn consumer_manifest(name : String, modules : Array[Module]) -> String {
+  let imports = modules.map(m => "\"\{m.name}@\{m.version}\"").join(", ")
+  "name = \"qualification/\{name}\"\nversion = \"0.0.0\"\nimport { \{imports} }\n"
+}
+
+///|
+/// The first internal package at or below `dir`, which is the directory of the
+/// package `name`. `inside` tells that a path segment above is `internal`.
+async fn first_internal(
+  dir : String,
+  name : String,
+  inside~ : Bool = false,
+) -> String? {
+  if inside && @fs.exists("\{dir}/moon.pkg") {
+    return Some(name)
+  }
+  for entry in @fs.readdir(dir, sort=true) {
+    guard entry != "_build" && entry != ".mooncakes" else { continue }
+    let child = "\{dir}/\{entry}"
+    guard @fs.kind(child) is Directory else { continue }
+    if first_internal(
+        child,
+        "\{name}/\{entry}",
+        inside=inside || entry == "internal",
+      )
+      is Some(found) {
+      return Some(found)
+    }
+  }
+  None
+}
+
+///|
+/// Write the consumer `name` to the directory `dir`. Its workspace has the consumer
+/// and each library module of this checkout.
+async fn write_consumer(
+  dir : String,
+  name : String,
+  modules : Array[Module],
+  packages : Array[String],
+) -> Unit {
+  let members = ["\".\""]
+  for m in modules {
+    members.push(
+      "\"" + @fs.realpath(m.dir).replace_all(old="\\", new="/") + "\"",
+    )
+  }
+  @fs.write_file("\{dir}/moon.mod", consumer_manifest(name, modules))
+  @fs.write_file("\{dir}/moon.work", "members = [\{members.join(", ")}]\n")
+  @fs.write_file("\{dir}/moon.pkg", test_imports(packages))
+  @fs.write_file(
+    "\{dir}/consumer_test.mbt",
+    "test \"a fresh consumer builds with these imports\" {\n  assert_true(true)\n}\n",
+  )
+}
+
+///|
+async fn main {
+  // moonx can prepend a global MoonBit install to its child PATH. Resolve the
+  // configured compiler explicitly so the consumers use the workspace pin.
+  let (tool_code, tool_out) = @process.collect_stdout("mise", ["which", "moon"])
+  let moon = tool_out.text().trim().to_owned()
+  guard tool_code == 0 && moon != "" else {
+    eprintln("Cannot resolve the pinned MoonBit executable through mise")
+    @env.exit(1)
+  }
+  let modules = []
+  for entry in @fs.readdir("pkgs", sort=true) {
+    let dir = "pkgs/\{entry}"
+    guard @fs.kind(dir) is Directory else { continue }
+    guard @fs.exists("\{dir}/moon.mod") else { continue }
+    let manifest = @fs.read_file("\{dir}/moon.mod").text()
+    guard field(manifest, "name") is Some(name) &&
+      field(manifest, "version") is Some(version) else {
+      eprintln("\{dir}/moon.mod has no name or no version")
+      @env.exit(1)
+    }
+    modules.push({ name, version, dir, })
+  }
+  let packages = declared(@fs.read_file(manifest_path).text())
+  guard !packages.is_empty() else {
+    eprintln("\{manifest_path} declares no package")
+    @env.exit(1)
+  }
+
+  // Each declared package is importable, on each target.
+  let dir = @fs.tmpdir(prefix="surface-public")
+  defer @fs.rmdir(dir, recursive=true)
+  write_consumer(dir, "surface-public", modules, packages)
+  for target in ["wasm", "wasm-gc", "js", "native"] {
+    let code = @process.run(
+      moon,
+      // The consumer only imports the packages, so warning 29 (unused package)
+      // is off. All other warnings are errors.
+      [
+        "test", "--target", target, "--warn-list", "-29", "--deny-warn", "-p", "qualification/surface-public",
+      ],
+      cwd=dir,
+      stdout=@stdio.stdout,
+      stderr=@stdio.stderr,
+    )
+    if code != 0 {
+      eprintln(
+        "A fresh consumer cannot import each declared package: \{target}",
+      )
+      @env.exit(if code > 0 { code } else { 1 })
+    }
+    println(
+      "Fresh consumer of \{packages.length()} declared packages passed: \{target}",
+    )
+  }
+
+  // An internal package is not importable.
+  let mut refused = 0
+  for m in modules {
+    guard first_internal(m.dir, m.name) is Some(internal) else { continue }
+    let dir = @fs.tmpdir(prefix="surface-internal")
+    defer @fs.rmdir(dir, recursive=true)
+    write_consumer(dir, "surface-internal", modules, [internal])
+    let (code, out) = @process.collect_output_merged(
+      moon,
+      ["check", "--target", "wasm-gc"],
+      cwd=dir,
+    )
+    let text = out.text()
+    guard code != 0 && text.contains(visibility_error) else {
+      eprintln(text)
+      eprintln(
+        "A fresh consumer imported \{internal}, or failed without the visibility error",
+      )
+      @env.exit(1)
+    }
+    println("Fresh consumer cannot import \{internal}")
+    refused += 1
+  }
+  guard refused > 0 else {
+    eprintln("No library module has an internal package to test")
+    @env.exit(1)
+  }
+}
+
+///|
+test "the manifest gives the declared packages of each table" {
+  let manifest =
+    #|# A comment with a "quoted" word.
+    #|[contract]
+    #|packages = [
+    #|  "moonrockz/demo",
+    #|]
+    #|
+    #|[syntax]
+    #|packages = [
+    #|  "moonrockz/demo/ast",
+    #|]
+  assert_eq(declared(manifest), ["moonrockz/demo", "moonrockz/demo/ast"])
+}
+
+///|
+test "the consumer files name each module and give each package its own alias" {
+  let modules = [
+    { name: "moonrockz/demo", version: "1.2.3", dir: "pkgs/demo", },
+    { name: "moonrockz/demo-svg", version: "1.2.3", dir: "pkgs/demo-svg", },
+  ]
+  assert_eq(
+    consumer_manifest("surface-public", modules),
+    "name = \"qualification/surface-public\"\nversion = \"0.0.0\"\nimport { \"moonrockz/demo@1.2.3\", \"moonrockz/demo-svg@1.2.3\" }\n",
+  )
+  assert_eq(
+    test_imports(["moonrockz/demo/state", "moonrockz/demo-svg/state"]),
+    "import {\n  \"moonrockz/demo/state\" @p0,\n  \"moonrockz/demo-svg/state\" @p1,\n} for \"test\"\n",
+  )
+}
+
+///|
+test "a module manifest gives its name and version" {
+  let manifest = "name = \"moonrockz/demo\"\n\nversion = \"1.2.3\"\n"
+  assert_eq(field(manifest, "name"), Some("moonrockz/demo"))
+  assert_eq(field(manifest, "version"), Some("1.2.3"))
+  assert_eq(field(manifest, "license"), None)
+}
