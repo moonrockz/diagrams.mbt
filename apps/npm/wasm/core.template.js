@@ -1,8 +1,8 @@
 // Written by mise run npm:build from apps/npm/wasm/core.template.js and the wasm-gc module
 // of the entry package. Do not edit.
 //
-// The WebAssembly core of an entry point (openspec change add-npm-wasm-entry, designs
-// LOAD-1, STR-1 and RT-1). It has the functions of the JavaScript core, with the same
+// The WebAssembly core of an entry point of @moonrockz/diagrams-wasm (openspec change
+// add-npm-wasm-entry, designs LOAD-1, STR-1 and RT-1). It has the functions of the JavaScript core, with the same
 // names: each takes JSON text and gives JSON text. The import of this module completes
 // when the WebAssembly instance is ready, so each function is synchronous. MODULE is the
 // base64 text of the gzip of the module.
@@ -16,7 +16,7 @@ const GC_PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 12
 
 function unsupported(feature) {
   return new Error(
-    `@moonrockz/diagrams/${ENTRY}/wasm needs ${feature}, which this runtime does not have. ` +
+    `@moonrockz/diagrams-wasm/${ENTRY} needs ${feature}, which this runtime does not have. ` +
       `Use @moonrockz/diagrams/${ENTRY} on this runtime.`,
   );
 }

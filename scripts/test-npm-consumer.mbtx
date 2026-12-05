@@ -10,40 +10,80 @@ import {
 ----
 
 ///|
-/// The fresh consumer test of the npm package `@moonrockz/diagrams` (openspec change
-/// publish-npm-package, design TEST-1).
+/// The fresh consumer test of the npm packages `@moonrockz/diagrams` (openspec change
+/// publish-npm-package, design TEST-1) and `@moonrockz/diagrams-wasm` (openspec change
+/// add-npm-wasm-entry, design TEST-2).
 ///
-/// Usage: `mise run test:npm-consumer`, which builds the package first.
+/// Usage: `mise run test:npm-consumer`, which builds the packages first.
 ///
-/// 1. Packs `apps/npm/package` into `_build/npm` and checks the tarball: each file is
-///    in the `files` allow-list of `package.json`, each file of the allow-list is
-///    there, the size is within the budget, and the package has no dependency and no
-///    script.
-/// 2. Installs the tarball into an empty project outside the workspace with
+/// For each package:
+///
+/// 1. Packs the package directory into `_build/npm` and checks the tarball: each file
+///    is in the `files` allow-list of `package.json`, each file of the allow-list is
+///    there, the size is within the budget of the package, and the package has no
+///    dependency and no script.
+/// 2. Installs the tarball alone into an empty project outside the workspace with
 ///    `npm install --offline`, and checks that the install added no other package.
-/// 3. Runs the scenarios on Node.js 20 and on the pinned Node.js, runs the examples
-///    of the TypeScript consumer and type-checks them in strict mode against the
-///    installed package.
+/// 3. Runs the scenarios on the lowest Node.js of the package and on the pinned
+///    Node.js, runs the examples of the TypeScript consumer for the package and
+///    type-checks them in strict mode against the installed package. The examples of
+///    the WebAssembly package are the files `wasm-*.ts`.
 /// 4. Loads the installed entry point in the pinned Chromium and renders a diagram.
+///
+/// It also checks design RT-1 of add-npm-wasm-entry: on Node.js 20 and Node.js 22 the
+/// import of the WebAssembly package fails with the error of the missing feature, and
+/// the JavaScript package runs its scenarios there.
 ///
 /// The script exits with a nonzero code on failure.
 
 ///|
-let package_dir : String = "apps/npm/package"
+/// A package to pack, install and run.
+struct Package {
+  /// The npm name.
+  name : String
+  dir : String
+  /// The budget of the packed tarball in bytes.
+  budget : Int32
+  /// The lowest supported Node.js version, from `engines` in `package.json`.
+  lowest_node : String
+  /// Whether the examples of the package are the files `wasm-*.ts`.
+  wasm : Bool
+}
+
+///|
+/// The JavaScript package keeps the budget of design BLD-1 of publish-npm-package. The
+/// budget of the WebAssembly package is design BLD-2 of add-npm-wasm-entry: its packed
+/// size on 2026-12-05 (922,356 bytes) plus 20%, rounded up to the next 0.5 MB.
+let packages : Array[Package] = [
+  {
+    name: "@moonrockz/diagrams",
+    dir: "apps/npm/package",
+    budget: 2_000_000,
+    lowest_node: "node@20.20.2",
+    wasm: false,
+  },
+  {
+    name: "@moonrockz/diagrams-wasm",
+    dir: "apps/npm/package-wasm",
+    budget: 1_500_000,
+    lowest_node: "node@24.0.0",
+    wasm: true,
+  },
+]
+
+///|
+/// The runtimes without a feature of the WebAssembly package, as (Node.js, the missing
+/// feature that the error names) (design RT-1 of add-npm-wasm-entry).
+let unsupported_runtimes : Array[(String, String)] = [
+  ("node@20.20.2", "WebAssembly garbage collection"),
+  ("node@22.23.5", "the imported string constants of WebAssembly"),
+]
 
 ///|
 let consumer_dir : String = "apps/npm/tests/consumer"
 
 ///|
 let out_dir : String = "_build/npm"
-
-///|
-/// The budget of the packed tarball in bytes (design BLD-1).
-let budget : Int32 = 2_000_000
-
-///|
-/// The lowest supported Node.js version, from `engines` in `package.json`.
-let lowest_node : String = "node@20.20.2"
 
 ///|
 /// Files that npm adds to each tarball whether the allow-list names them or not.
@@ -146,19 +186,12 @@ fn pack_problems(
 }
 
 ///|
-async fn check_pack() -> String {
-  @fs.mkdir(out_dir, recursive=true, allow_exist=true)
-  let destination = @fs.realpath(out_dir)
-  for name in @fs.readdir(out_dir) {
-    if name.has_suffix(".tgz") {
-      @fs.remove("\{out_dir}/\{name}")
-    }
-  }
-  println("📦 npm pack")
+async fn check_pack(pkg : Package, destination : String) -> String {
+  println("📦 npm pack \{pkg.dir}")
   let (code, out) = @process.collect_stdout(
     "npm",
     ["pack", "--json", "--pack-destination", destination],
-    cwd=package_dir,
+    cwd=pkg.dir,
     stderr=@stdio.stderr,
   )
   if code != 0 {
@@ -168,17 +201,17 @@ async fn check_pack() -> String {
   let packed = parse_pack(out.text())
   let problems = pack_problems(
     packed,
-    @fs.read_file("\{package_dir}/package.json").text(),
-    budget,
+    @fs.read_file("\{pkg.dir}/package.json").text(),
+    pkg.budget,
   )
   if !problems.is_empty() {
     for problem in problems {
-      eprintln("❌ \{problem}")
+      eprintln("❌ \{pkg.name}: \{problem}")
     }
     @env.exit(1)
   }
   println(
-    "✅ \{packed.filename}: \{packed.size} bytes (budget \{budget}), \{packed.paths.length()} files of the allow-list",
+    "✅ \{packed.filename}: \{packed.size} bytes (budget \{pkg.budget}), \{packed.paths.length()} files of the allow-list",
   )
   "\{destination}/\{packed.filename}"
 }
@@ -189,19 +222,23 @@ async fn copy_file(source : String, target : String) -> Unit {
 }
 
 ///|
-async fn main {
-  guard @env.args().length() == 1 else {
-    eprintln("Usage: test-npm-consumer.mbtx")
-    @env.exit(2)
-  }
-  let tarball = check_pack()
+/// The examples of a package: the files `wasm-*.ts` for the WebAssembly package and the
+/// other files for the JavaScript package.
+fn package_examples(names : Array[String], wasm : Bool) -> Array[String] {
+  names.filter(name => name.has_prefix("wasm-") == wasm)
+}
+
+///|
+/// Install the tarball of a package alone in a new empty project, with the scenarios,
+/// the examples of the package and the TypeScript configuration. Gives the project and
+/// the examples.
+async fn install(pkg : Package, tarball : String) -> (String, Array[String]) {
   let project = @fs.tmpdir(prefix="npm-consumer-")
-  defer @fs.rmdir(project, recursive=true)
   @fs.write_file(
     "\{project}/package.json",
     "{\"name\": \"npm-consumer\", \"private\": true, \"type\": \"module\"}\n",
   )
-  println("📥 npm install --offline in \{project}")
+  println("📥 npm install --offline \{pkg.name} in \{project}")
   run(
     "npm",
     ["install", "--offline", "--no-audit", "--no-fund", tarball],
@@ -212,42 +249,88 @@ async fn main {
     name != ".package-lock.json"
   })
   let scoped = @fs.readdir("\{project}/node_modules/@moonrockz")
-  if installed != ["@moonrockz"] || scoped != ["diagrams"] {
+  let short = pkg.name["@moonrockz/".length():].to_owned()
+  if installed != ["@moonrockz"] || scoped != [short] {
     eprintln(
-      "❌ the install added other packages: \{installed.join(", ")}; @moonrockz: \{scoped.join(", ")}",
+      "❌ the install of \{pkg.name} added other packages: \{installed.join(", ")}; @moonrockz: \{scoped.join(", ")}",
     )
     @env.exit(1)
   }
-  copy_file("\{consumer_dir}/scenarios.mjs", "\{project}/scenarios.mjs")
-  copy_file("\{consumer_dir}/tsconfig.json", "\{project}/tsconfig.json")
+  for file in ["scenarios.mjs", "runtime-error.mjs", "tsconfig.json"] {
+    copy_file("\{consumer_dir}/\{file}", "\{project}/\{file}")
+  }
   @fs.mkdir("\{project}/examples")
-  let examples = @fs.readdir("\{consumer_dir}/examples")
-  examples.sort()
+  let all = @fs.readdir("\{consumer_dir}/examples")
+  all.sort()
+  let examples = package_examples(all, pkg.wasm)
   for name in examples {
     copy_file("\{consumer_dir}/examples/\{name}", "\{project}/examples/\{name}")
   }
-  // Node.js runs from the workspace through `mise exec`, which gives the version of
-  // the mise configuration (`node` without a version is the pinned one). Each import
-  // resolves from the location of its file, so from the empty project.
-  println("▶️  scenarios on \{lowest_node}")
-  run("mise", ["exec", lowest_node, "--", "node", "\{project}/scenarios.mjs"])
-  println("▶️  scenarios on the pinned Node.js")
-  run("mise", ["exec", "node", "--", "node", "\{project}/scenarios.mjs"])
-  for name in examples {
-    println("▶️  examples/\{name}")
-    run("mise", ["exec", "node", "--", "node", "\{project}/examples/\{name}"])
+  (project, examples)
+}
+
+///|
+async fn main {
+  guard @env.args().length() == 1 else {
+    eprintln("Usage: test-npm-consumer.mbtx")
+    @env.exit(2)
   }
-  println("🔎 Type-checking the examples against the installed package")
-  run("tsc", ["-p", "\{project}/tsconfig.json"])
-  println("🌐 Loading the entry point in Chromium")
+  @fs.mkdir(out_dir, recursive=true, allow_exist=true)
+  let destination = @fs.realpath(out_dir)
+  for name in @fs.readdir(out_dir) {
+    if name.has_suffix(".tgz") {
+      @fs.remove("\{out_dir}/\{name}")
+    }
+  }
+  let tarballs = []
+  for pkg in packages {
+    tarballs.push(check_pack(pkg, destination))
+  }
+  println("🌐 Preparing Chromium")
   run("bun", ["install", "--frozen-lockfile", "--cwd", "apps/site"])
   run("node", [
     "apps/site/node_modules/playwright/cli.js", "install", "chromium",
   ])
-  run("node", [
-    "\{consumer_dir}/browser.mjs",
-    "\{project}/node_modules/@moonrockz/diagrams",
-  ])
+  for i, pkg in packages {
+    let (project, examples) = install(pkg, tarballs[i])
+    defer @fs.rmdir(project, recursive=true)
+    // Node.js runs from the workspace through `mise exec`, which gives the version of
+    // the mise configuration (`node` without a version is the pinned one). Each import
+    // resolves from the location of its file, so from the empty project.
+    let scenarios = "\{project}/scenarios.mjs"
+    println("▶️  \{pkg.name}: scenarios on \{pkg.lowest_node}")
+    run("mise", ["exec", pkg.lowest_node, "--", "node", scenarios, pkg.name])
+    println("▶️  \{pkg.name}: scenarios on the pinned Node.js")
+    run("mise", ["exec", "node", "--", "node", scenarios, pkg.name])
+    for runtime in unsupported_runtimes {
+      let (node, feature) = runtime
+      if pkg.wasm {
+        println("▶️  \{pkg.name}: the runtime error on \{node}")
+        run("mise", [
+          "exec",
+          node,
+          "--",
+          "node",
+          "\{project}/runtime-error.mjs",
+          feature,
+        ])
+      } else if node != pkg.lowest_node {
+        println("▶️  \{pkg.name}: scenarios on \{node}")
+        run("mise", ["exec", node, "--", "node", scenarios, pkg.name])
+      }
+    }
+    for name in examples {
+      println("▶️  \{pkg.name}: examples/\{name}")
+      run("mise", ["exec", "node", "--", "node", "\{project}/examples/\{name}"])
+    }
+    println("🔎 Type-checking the examples against the installed \{pkg.name}")
+    run("tsc", ["-p", "\{project}/tsconfig.json"])
+    println("🌐 Loading \{pkg.name}/mermaid in Chromium")
+    run("node", [
+      "\{consumer_dir}/browser.mjs",
+      "\{project}/node_modules/\{pkg.name}",
+    ])
+  }
   println("✅ The fresh consumer test passed")
 }
 
@@ -311,4 +394,21 @@ test "the pack result gives the file name, the size and the paths" {
   assert_eq(packed.filename, "moonrockz-diagrams-0.0.0.tgz")
   assert_eq(packed.size, 1234)
   assert_eq(packed.paths, ["index.js", "package.json"])
+}
+
+///|
+test "each package runs its own examples" {
+  let names = ["convert.ts", "render.ts", "wasm-render.ts"]
+  assert_eq(package_examples(names, false), ["convert.ts", "render.ts"])
+  assert_eq(package_examples(names, true), ["wasm-render.ts"])
+}
+
+///|
+test "the WebAssembly package has a smaller budget and a later Node.js" {
+  assert_eq(packages.map(pkg => pkg.name), [
+    "@moonrockz/diagrams", "@moonrockz/diagrams-wasm",
+  ])
+  assert_eq(packages[0].budget, 2_000_000)
+  assert_eq(packages[1].budget, 1_500_000)
+  assert_eq(packages[1].lowest_node, "node@24.0.0")
 }

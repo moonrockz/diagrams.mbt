@@ -1,18 +1,21 @@
-// The scenarios of the fresh consumer test (design TEST-1). The test copies this file
-// into an empty project that installed the packed tarball, so the imports resolve to
-// the installed package. Run with each supported Node.js version.
+// The scenarios of the fresh consumer test (design TEST-1 of publish-npm-package and
+// TEST-2 of add-npm-wasm-entry). The test copies this file into an empty project that
+// installed one packed tarball, so the imports resolve to the installed package. Usage:
+// node scenarios.mjs [package name], with `@moonrockz/diagrams` (the default) or
+// `@moonrockz/diagrams-wasm`. Run with each supported Node.js version.
 
 import assert from "node:assert/strict";
 
-import { libraryVersion, version } from "@moonrockz/diagrams";
-import {
+const name = process.argv[2] ?? "@moonrockz/diagrams";
+const { libraryVersion, version } = await import(name);
+const {
   DiagramsInputError,
   printDiagram,
   readDiagram,
   renderSvg,
   stateDiagnosticCodes,
   toState,
-} from "@moonrockz/diagrams/mermaid";
+} = await import(`${name}/mermaid`);
 
 assert.match(version, /^\d+\.\d+\.\d+$/);
 assert.match(libraryVersion, /^\d+\.\d+\.\d+$/);
@@ -44,4 +47,18 @@ assert.throws(
   (error) => error instanceof DiagramsInputError && error.path === "options.stateLimits.states",
 );
 
-console.log(`fresh consumer: Node.js ${process.versions.node}, package ${version}, library ${libraryVersion}`);
+// Many calls of each operation, so a runtime that fails after some calls, as the
+// optimizing compiler of Node.js 22 does on the WebAssembly module, fails the test.
+const calls = 500;
+for (let i = 0; i < calls; i++) {
+  const text = `stateDiagram-v2\n    [*] --> S${i}\n    S${i} --> Done : step ${i}\n`;
+  const each = readDiagram(text);
+  assert.deepStrictEqual(each.diagnostics, []);
+  assert.match(printDiagram(each.ast).output, new RegExp(`step ${i}`));
+  assert.equal(toState(each.ast.value).diagnostics.length, 0);
+  if (i % 50 === 0) assert.match(renderSvg(text).output, /^<svg/);
+}
+
+console.log(
+  `fresh consumer: ${name} ${version}, library ${libraryVersion}, Node.js ${process.versions.node}, ${calls} calls of each operation`,
+);

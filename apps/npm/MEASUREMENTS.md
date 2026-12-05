@@ -81,6 +81,11 @@ read time grows faster than the source.
 
 # Measurements: the WebAssembly entry point
 
+The owner later chose a separate package for the WebAssembly build,
+`@moonrockz/diagrams-wasm` (design PKG-W). The file that this section calls
+`mermaid-wasm.core.js` is now `apps/npm/package-wasm/mermaid.core.js`, with the same
+content; the measurement scripts use the new paths. The packed package is 922,356 bytes.
+
 Change: `add-npm-wasm-entry`, task 1.4 (design MEAS-1). Date: 2026-12-05. Same host as
 above, `moon 0.1.20261126`, Binaryen `wasm-opt` 126. The build is `mise run npm:build`:
 the entry package `apps/npm/mermaid` for `wasm-gc` with `use-js-builtin-string` and
