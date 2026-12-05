@@ -218,6 +218,10 @@ run = "moonx scripts/check.mbtx"
 description = "Decide whether a Release workflow run releases (CI)"
 run = "moonx scripts/release.mbtx plan"
 
+[tasks."release:npm-plan"]
+description = "Decide whether a Release workflow run publishes the npm package @moonrockz/diagrams (CI)"
+run = "moonx scripts/release.mbtx npm-plan"
+
 [tasks."release:credentials"]
 description = "Write mooncakes.io credentials from MOONCAKES_USER_TOKEN (CI only)"
 run = "moonx scripts/credentials.mbtx"

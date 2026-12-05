@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- The npm package `@moonrockz/diagrams` (`apps/npm`), with its own version. The
+  entry point `@moonrockz/diagrams/mermaid` reads, prints, converts and renders each
+  Mermaid family with typed plain-data values. The Release workflow publishes it
+  when its version changes on `main`. See [the JavaScript docs](docs/npm/getting-started.md).
+
 ## 0.6.0 - 2026-12-05
 
 A smaller public interface. Each module declares the packages that a consumer can

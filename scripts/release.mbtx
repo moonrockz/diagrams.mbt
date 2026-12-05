@@ -4,6 +4,7 @@ import {
   "moonbitlang/async@0.22.11/fs",
   "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
+  "moonbitlang/core/json",
 }
 ----
 
@@ -12,6 +13,9 @@ import {
 ///
 /// - `plan` decides whether this run releases and writes `release`, `dry_run`,
 ///   `version` and `tag` to `$GITHUB_OUTPUT`.
+/// - `npm-plan` decides whether this run publishes the npm package
+///   `@moonrockz/diagrams` and writes `npm_release`, `npm_dry_run` and
+///   `npm_version` to `$GITHUB_OUTPUT` (openspec publish-npm-package, REL-1).
 /// - `notes X.Y.Z` prints the CHANGELOG.md section of that version.
 /// - `github X.Y.Z NOTES [ASSET...]` creates the GitHub release `vX.Y.Z` at the
 ///   checked out commit with the files `ASSET...`, such as the site asset
@@ -103,6 +107,79 @@ fn module_version(manifest : String) -> String? {
 }
 
 ///|
+/// The manifest of the npm package and its registry address.
+let npm_manifest : String = "apps/npm/package/package.json"
+
+///|
+let npm_registry_url : String = "https://registry.npmjs.org/@moonrockz%2Fdiagrams"
+
+///|
+#derive(Eq, Debug)
+priv enum NpmPlan {
+  Publish(String)
+  NpmDryRun(String)
+  NpmSkip(String)
+}
+
+///|
+/// The version and the `private` flag of the npm package manifest.
+fn npm_package(manifest : String) -> Result[(String, Bool), String] {
+  guard (Some(@json.parse(manifest)) catch { _ => None }) is Some(Object(root)) else {
+    return Err("\{npm_manifest} is not a JSON object")
+  }
+  guard root.get("version") is Some(String(version)) else {
+    return Err("\{npm_manifest} has no version")
+  }
+  let is_private = root.get("private") is Some(True)
+  Ok((version, is_private))
+}
+
+///|
+/// A pull request run and a `dry_run` only build and verify the package. A tag
+/// run skips, because tags release the MoonBit modules. Any other run must be on
+/// main; it publishes when the package is not private, its version is not 0.0.0
+/// and the registry does not have the version.
+fn npm_plan(
+  event~ : String,
+  ref_type~ : String,
+  ref_name~ : String,
+  on_main~ : Bool,
+  dry_run~ : Bool,
+  version~ : String,
+  is_private~ : Bool,
+  published~ : Bool,
+) -> Result[NpmPlan, String] {
+  if event == "pull_request" || dry_run {
+    return Ok(NpmDryRun(version))
+  }
+  if ref_type == "tag" {
+    return Ok(NpmSkip("tag runs release the MoonBit modules only"))
+  }
+  if !on_main || ref_name != "main" {
+    return Err("\{ref_name} is not on main")
+  }
+  if is_private {
+    return Ok(NpmSkip("the npm package is private"))
+  }
+  if version == "0.0.0" {
+    return Ok(NpmSkip("the npm package has version 0.0.0"))
+  }
+  if published {
+    return Ok(NpmSkip("npm already has @moonrockz/diagrams \{version}"))
+  }
+  Ok(Publish(version))
+}
+
+///|
+fn npm_plan_outputs(p : NpmPlan) -> String {
+  match p {
+    Publish(v) => "npm_release=true\nnpm_dry_run=false\nnpm_version=\{v}\n"
+    NpmDryRun(v) => "npm_release=false\nnpm_dry_run=true\nnpm_version=\{v}\n"
+    NpmSkip(_) => "npm_release=false\nnpm_dry_run=false\n"
+  }
+}
+
+///|
 fn fail_with(message : String) -> Unit {
   eprintln("❌ \{message}")
   @env.exit(1)
@@ -188,6 +265,93 @@ async fn run_plan() -> Unit {
 }
 
 ///|
+/// Append the step outputs to `$GITHUB_OUTPUT`, or print them outside Actions.
+async fn write_outputs(outputs : String) -> Unit {
+  if @env.get_env_var("GITHUB_OUTPUT") is Some(path) && path != "" {
+    let previous = if @fs.exists(path) {
+      @fs.read_file(path).text()
+    } else {
+      ""
+    }
+    @fs.write_file(path, previous + outputs)
+  } else {
+    println(outputs.trim_end())
+  }
+}
+
+///|
+async fn run_npm_plan() -> Unit {
+  let (version, is_private) = match
+    npm_package(@fs.read_file(npm_manifest).text()) {
+    Ok(found) => found
+    Err(message) => {
+      fail_with(message)
+      return
+    }
+  }
+  let event = @env.get_env_var("GITHUB_EVENT_NAME").unwrap_or("")
+  let ref_type = @env.get_env_var("GITHUB_REF_TYPE").unwrap_or("")
+  let ref_name = @env.get_env_var("GITHUB_REF_NAME").unwrap_or("")
+  let dry_run = @env.get_env_var("DRY_RUN").unwrap_or("") == "true"
+  let mut on_main = false
+  let mut published = false
+  if event != "pull_request" && !dry_run && ref_type != "tag" {
+    let (fetched, out) = output_of("git", ["fetch", "--quiet", "origin", "main"])
+    if fetched != 0 {
+      fail_with("git fetch origin main failed: \{out}")
+    }
+    let (code, _) = output_of("git", [
+      "merge-base", "--is-ancestor", "HEAD", "origin/main",
+    ])
+    on_main = code == 0
+    // The registry answers 404 for a version, or a package, that it does not have.
+    if !is_private && version != "0.0.0" {
+      let (status, answer) = output_of("curl", [
+        "-s",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        "\{npm_registry_url}/\{version}",
+      ])
+      published = match (status, answer.trim()) {
+        (0, "200") => true
+        (0, "404") => false
+        _ => {
+          fail_with(
+            "cannot ask npm for @moonrockz/diagrams \{version}: \{answer}",
+          )
+          false
+        }
+      }
+    }
+  }
+  match
+    npm_plan(
+      event~,
+      ref_type~,
+      ref_name~,
+      on_main~,
+      dry_run~,
+      version~,
+      is_private~,
+      published~,
+    ) {
+    Err(message) => fail_with(message)
+    Ok(p) => {
+      println(
+        match p {
+          Publish(v) => "Publish @moonrockz/diagrams \{v} to npm"
+          NpmDryRun(v) => "Dry run for @moonrockz/diagrams \{v}"
+          NpmSkip(reason) => "Skip: \{reason}"
+        },
+      )
+      write_outputs(npm_plan_outputs(p))
+    }
+  }
+}
+
+///|
 /// The `gh` arguments that create the release `tag` at `target` with the notes file `notes` and the
 /// files `assets`.
 fn create_args(
@@ -240,6 +404,7 @@ async fn run_github(
 async fn main {
   match @env.args()[1:] {
     ["plan"] => run_plan()
+    ["npm-plan"] => run_npm_plan()
     ["notes", version] =>
       match changelog_section(@fs.read_file("CHANGELOG.md").text(), version) {
         Some(section) => println(section)
@@ -249,7 +414,7 @@ async fn main {
       run_github(version, notes, assets.to_owned())
     _ =>
       fail_with(
-        "Usage: release.mbtx plan | notes X.Y.Z | github X.Y.Z NOTES [ASSET...]",
+        "Usage: release.mbtx plan | npm-plan | notes X.Y.Z | github X.Y.Z NOTES [ASSET...]",
       )
   }
 }
@@ -328,4 +493,93 @@ test "Release with the site asset" {
   assert_eq(upload_args("v0.3.0", ["site-0.3.tar.gz"]), [
     "release", "upload", "v0.3.0", "site-0.3.tar.gz", "--clobber",
   ])
+}
+
+///|
+fn npm_case(
+  event : String,
+  ref_type : String,
+  ref_name : String,
+  on_main : Bool,
+  version~ : String = "0.1.0",
+  is_private~ : Bool = false,
+  published~ : Bool = false,
+  dry_run~ : Bool = false,
+) -> Result[NpmPlan, String] {
+  npm_plan(
+    event~,
+    ref_type~,
+    ref_name~,
+    on_main~,
+    dry_run~,
+    version~,
+    is_private~,
+    published~,
+  )
+}
+
+///|
+test "the npm plan publishes a new public version from main only" {
+  assert_eq(npm_case("push", "branch", "main", true), Ok(Publish("0.1.0")))
+  assert_eq(
+    npm_case("workflow_dispatch", "branch", "main", true),
+    Ok(Publish("0.1.0")),
+  )
+  assert_eq(
+    npm_case("pull_request", "branch", "x", false, is_private=true),
+    Ok(NpmDryRun("0.1.0")),
+  )
+  assert_eq(
+    npm_case("workflow_dispatch", "branch", "main", true, dry_run=true),
+    Ok(NpmDryRun("0.1.0")),
+  )
+  assert_true(npm_case("push", "tag", "v0.7.0", true) is Ok(NpmSkip(_)))
+  assert_true(npm_case("push", "branch", "feature", false) is Err(_))
+  assert_true(npm_case("workflow_dispatch", "branch", "old", true) is Err(_))
+}
+
+///|
+test "the npm plan does not publish a private package, version 0.0.0 or a published version" {
+  assert_eq(
+    npm_case("push", "branch", "main", true, is_private=true),
+    Ok(NpmSkip("the npm package is private")),
+  )
+  assert_eq(
+    npm_case("push", "branch", "main", true, version="0.0.0"),
+    Ok(NpmSkip("the npm package has version 0.0.0")),
+  )
+  assert_eq(
+    npm_case("push", "branch", "main", true, published=true),
+    Ok(NpmSkip("npm already has @moonrockz/diagrams 0.1.0")),
+  )
+  assert_eq(
+    npm_plan_outputs(Publish("0.1.0")),
+    "npm_release=true\nnpm_dry_run=false\nnpm_version=0.1.0\n",
+  )
+  assert_eq(
+    npm_plan_outputs(NpmSkip("x")),
+    "npm_release=false\nnpm_dry_run=false\n",
+  )
+}
+
+///|
+test "the npm manifest gives the version and the private flag" {
+  assert_eq(
+    npm_package(
+      (
+        #|{"name": "@moonrockz/diagrams", "version": "0.0.0", "private": true}
+      ),
+    ),
+    Ok(("0.0.0", true)),
+  )
+  assert_eq(
+    npm_package(
+      (
+        #|{"name": "@moonrockz/diagrams", "version": "0.1.0"}
+      ),
+    ),
+    Ok(("0.1.0", false)),
+  )
+  assert_true(npm_package("{}") is Err(_))
+  assert_true(npm_package("[") is Err(_))
 }
