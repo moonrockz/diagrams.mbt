@@ -37,7 +37,12 @@ let out_dir : String = "_build/npm"
 /// The fixture directories of the parity test. The oracle names each result after its
 /// directory and its file.
 let fixture_dirs : Array[String] = [
-  "tests/corpus/mermaid-states/docs", "tests/corpus/mermaid-states/cases", "apps/npm/tests/fixtures/state",
+  "tests/corpus/mermaid-states/docs", "tests/corpus/mermaid-states/cases", "tests/corpus/mermaid-flowcharts/cases",
+  "tests/corpus/mermaid-flowcharts/docs", "tests/corpus/mermaid-flowcharts/extensions",
+  "tests/corpus/mermaid-swimlanes/cases", "tests/corpus/mermaid-swimlanes/docs",
+  "tests/corpus/mermaid-swimlanes/extensions", "tests/corpus/mermaid-12.2.0/examples",
+  "tests/architecture-corpus/cases", "tests/architecture-corpus/docs", "apps/site/assets/examples",
+  "apps/npm/tests/fixtures/state",
 ]
 
 ///|

@@ -13,20 +13,154 @@ fn text(value : Json) -> String {
 }
 
 ///|
-/// The name and the source of each state corpus fixture.
-fn fixtures() -> Array[(String, String)] raise {
-  guard field(@json.parse(@corpus.reference), "fixtures") is Array(items) else {
+/// The name and the source of each fixture of an embedded corpus reference.
+fn reference_fixtures(
+  family : String,
+  reference : String,
+) -> Array[(String, String)] raise {
+  guard field(@json.parse(reference), "fixtures") is Array(items) else {
     abort("no fixtures")
   }
-  items.map(item => (text(field(item, "name")), text(field(item, "source"))))
+  items.map(item => {
+    ("\{family}/\{text(field(item, "name"))}", text(field(item, "source")))
+  })
 }
 
 ///|
-test "each state corpus source reads, prints and converts through the operations as the library does" {
-  let fixtures = fixtures()
-  assert_true(fixtures.length() > 50)
-  for fixture in fixtures {
-    let (name, source) = fixture
+/// The state corpus, for the measurements.
+fn fixtures() -> Array[(String, String)] raise {
+  reference_fixtures("state", @corpus.reference)
+}
+
+///|
+/// ZenUML sources of the site gallery, which has the only ZenUML examples.
+let zenuml_sources : Array[(String, String)] = [
+  (
+    "zenuml/symbols",
+    (
+      #|zenuml
+      #|title Checkout interaction
+      #|@Actor Customer
+      #|@EC2 API as "Orders API"
+      #|@Lambda Worker
+      #|Customer->API.checkout() {
+      #|    Worker.process() {
+      #|        return done
+      #|    }
+      #|}
+    ),
+  ),
+  (
+    "zenuml/control",
+    (
+      #|zenuml
+      #|A.start() {
+      #|  if (ready) {
+      #|    B.go()
+      #|  } else {
+      #|    C.wait()
+      #|  }
+      #|  while (more) {
+      #|    B.next()
+      #|  }
+      #|  try {
+      #|    B.risky()
+      #|  } catch (e) {
+      #|    A.recover()
+      #|  } finally {
+      #|    A.close()
+      #|  }
+      #|}
+    ),
+  ),
+]
+
+///|
+/// Each source of each Mermaid family.
+fn all_sources() -> Array[(String, String)] raise {
+  let sources = []
+  sources.append(reference_fixtures("state", @corpus.reference))
+  sources.append(reference_fixtures("flowchart", @flowchart_corpus.reference))
+  sources.append(reference_fixtures("swimlane", @swimlane_corpus.reference))
+  sources.append(
+    reference_fixtures("architecture", @architecture_corpus.reference),
+  )
+  for example in @sequence_corpus.mermaid_12_2_0 {
+    sources.push(("sequence/\{example.name}", example.source))
+  }
+  sources.append(zenuml_sources)
+  sources
+}
+
+///|
+/// The result of the converter of the family of `ast`, through the operation and
+/// through the library.
+fn conversions(ast : @mermaid.ParsedDiagram, tree : Json) -> (String, String) {
+  let value = field(tree, "value").stringify()
+  match ast {
+    State(d) =>
+      (
+        @codec.mermaid__to_state(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__state_conversion(
+            @mermaid.to_state(d),
+          ),
+        ),
+      )
+    Flowchart(d) =>
+      (
+        @codec.mermaid__to_flowchart(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__flowchart_conversion(
+            @mermaid.to_flowchart(d),
+          ),
+        ),
+      )
+    Sequence(d) =>
+      (
+        @codec.mermaid__to_sequence(value),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__sequence_conversion(
+            @mermaid.to_sequence(d),
+          ),
+        ),
+      )
+    Swimlane(d) =>
+      (
+        @codec.mermaid__to_swimlane(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__swimlane_conversion(
+            @mermaid.to_swimlane(d),
+          ),
+        ),
+      )
+    Zenuml(d) =>
+      (
+        @codec.mermaid__to_zenuml_sequence(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__zenuml_conversion(
+            @mermaid.to_zenuml_sequence(d),
+          ),
+        ),
+      )
+    Architecture(d) =>
+      (
+        @codec.mermaid__to_architecture(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__architecture_conversion(
+            @mermaid.to_architecture(d),
+          ),
+        ),
+      )
+  }
+}
+
+///|
+test "each corpus source of each family reads, prints and converts through the operations as the library does" {
+  let sources = all_sources()
+  let families : Map[String, Int32] = Map([])
+  for item in sources {
+    let (name, source) = item
     let library = @mermaid.read_diagram(source)
     let read = @codec.mermaid__read_diagram(source, "{}")
     assert_eq(
@@ -42,6 +176,8 @@ test "each state corpus source reads, prints and converts through the operations
       ast,
       msg=name,
     )
+    let kind = text(field(encoded, "kind"))
+    families[kind] = families.get(kind).unwrap_or(0) + 1
     // The tree of a read result is the input of print and of the converter.
     let tree = field(field(@json.parse(read), "ok"), "ast")
     assert_eq(
@@ -53,17 +189,55 @@ test "each state corpus source reads, prints and converts through the operations
       ),
       msg=name,
     )
-    guard ast is State(diagram) else { continue }
+    let (actual, expected) = conversions(ast, tree)
+    assert_eq(actual, expected, msg=name)
+    // The sequence reader and printer of the sequence family.
+    guard ast is Sequence(sequence) else { continue }
+    let sequence_read = @codec.mermaid__read(source)
     assert_eq(
-      @codec.mermaid__to_state(field(tree, "value").stringify(), "{}"),
+      sequence_read,
       @codec.ok(
-        @codec.encode__diagrams_mermaid__state_conversion(
-          @mermaid.to_state(diagram),
-        ),
+        @codec.encode__diagrams_mermaid__read_result(@mermaid.read(source)),
       ),
       msg=name,
     )
+    assert_eq(
+      @codec.mermaid__print(field(tree, "value").stringify()),
+      @codec.ok(@codec.encode_string(@mermaid.print(sequence))),
+      msg=name,
+    )
   }
+  for
+    kind in [
+      "State", "Flowchart", "Swimlane", "Architecture", "Sequence", "Zenuml",
+    ] {
+    assert_true(families.get(kind).unwrap_or(0) >= 2, msg=kind)
+  }
+}
+
+///|
+test "each code list is the library list" {
+  assert_eq(
+    @codec.mermaid__diagnostic_codes(),
+    @codec.ok(
+      Json::array(@mermaid.diagnostic_codes.iter().map(Json::string).collect()),
+    ),
+  )
+  assert_eq(
+    @codec.mermaid__state_conversion_diagnostic_codes(),
+    @codec.ok(
+      Json::array(
+        @mermaid.state_conversion_diagnostic_codes
+        .iter()
+        .map(Json::string)
+        .collect(),
+      ),
+    ),
+  )
+  assert_eq(
+    @codec.mermaid__max_metadata_depth(),
+    @codec.ok(Json::number(@limits.max_metadata_depth.to_double())),
+  )
 }
 
 ///|
@@ -315,6 +489,44 @@ test "a call after an input error gives the correct result" {
       @codec.encode__diagrams_mermaid__diagram_read_result(
         @mermaid.read_diagram(source),
       ),
+    ),
+  )
+}
+
+///|
+test "golden: a number that is not finite in a JSON value is marked and restored" {
+  let value = Json::array([
+    Json::number(@double.not_a_number),
+    Json::number(@double.infinity),
+    Json::number(@double.neg_infinity),
+    Json::number(1.5),
+  ])
+  let encoded = @codec.encode_json(value)
+  inspect(
+    encoded.stringify(),
+    content=(
+      #|[{"$nonFinite":"NaN"},{"$nonFinite":"Infinity"},{"$nonFinite":"-Infinity"},1.5]
+    ),
+  )
+  let decoded = @codec.decode_json(encoded, Root("value"))
+  guard decoded
+    is Array([Number(a, ..), Number(b, ..), Number(c, ..), Number(d, ..)]) else {
+    abort("not four numbers")
+  }
+  assert_true(a.is_nan())
+  assert_true(b.is_pos_inf())
+  assert_true(c.is_neg_inf())
+  assert_eq(d, 1.5)
+  let wrong = @json.parse("{\"$nonFinite\":\"Big\"}")
+  inspect(
+    try {
+      ignore(@codec.decode_json(wrong, Root("value")))
+      ""
+    } catch {
+      @codec.DecodeError(path~, expected~) => "\{path.render()}: \{expected}"
+    },
+    content=(
+      #|value.$nonFinite: one of "NaN", "Infinity", "-Infinity"
     ),
   )
 }

@@ -20,10 +20,10 @@ Bead: diagrams-5f2.2
 
 Depends on group 1.
 
-- [ ] 2.1 Extend the manifest to all functions of design SURF-1 and all Mermaid families; verify the generator check passes, each public type of a mapped package has a mapping or a listed exclusion with a reason, and the generated `mermaid.d.ts` has no `any`.
-- [ ] 2.2 Extend the codec tests and the parity fixtures to the sequence, flowchart, swimlane, ZenUML and architecture corpora; verify decode of encode is equal for each corpus source on the four targets and each package result is equal to its oracle file.
-- [ ] 2.3 Add the limits scenarios and the validation scenarios of the specification for each family: a partial limits object, a limit that stops a read, an unknown `kind`, a missing required property and a number that is not an integer; verify the Node.js tests pass and a call after a validation error gives the correct result.
-- [ ] 2.4 Add render fixtures for each `renderSvg` option of design SURF-3 (the adapter in `apps/npm/facade`) and the diagnostic code lists; verify the SVG text for each render fixture is byte-for-byte equal to the oracle and each code list is equal to the MoonBit list.
+- [x] 2.1 Extend the manifest to all functions of design SURF-1 and all Mermaid families; verify the generator check passes, each public type of a mapped package has a mapping or a listed exclusion with a reason, and the generated `mermaid.d.ts` has no `any`.
+- [x] 2.2 Extend the codec tests and the parity fixtures to the sequence, flowchart, swimlane, ZenUML and architecture corpora; verify decode of encode is equal for each corpus source on the four targets and each package result is equal to its oracle file.
+- [x] 2.3 Add the limits scenarios and the validation scenarios of the specification for each family: a partial limits object, a limit that stops a read, an unknown `kind`, a missing required property and a number that is not an integer; verify the Node.js tests pass and a call after a validation error gives the correct result.
+- [x] 2.4 Add render fixtures for each `renderSvg` option of design SURF-3 (the adapter in `apps/npm/facade`) and the diagnostic code lists; verify the SVG text for each render fixture is byte-for-byte equal to the oracle and each code list is equal to the MoonBit list.
 
 ## 3. Package, type-check and verify a fresh consumer
 

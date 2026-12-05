@@ -2,13 +2,17 @@
 /// Writes the expected result of each operation of the npm package for each fixture.
 ///
 /// Usage: `oracle <output-dir> <fixtures-dir>...`. For each fixture `<dir>/<name>.mmd` it
-/// writes `<output-dir>/<dir name>-<name>.json` with the source and the result of each
-/// operation in the JSON form of design DATA-1:
+/// writes `<output-dir>/<dir>-<name>.json`, where `/` in the directory is `_`, with the
+/// source and the result of each operation in the JSON form of design DATA-1:
 ///
 /// - `read`: `read_diagram` of the source.
 /// - `print`: `print_diagram` of the typed tree of `read`, or `null` without a tree.
-/// - `toState`: `to_state` of the state tree of `read`, or `null` for another family.
-/// - `render`: `render_svg` of the source.
+/// - `convert`: `null` without a tree, else the name of the converter of the family of
+///   the tree (`toState`, `toFlowchart`, `toSequence`, `toSwimlane`, `toZenumlSequence`
+///   or `toArchitecture`) and its result.
+/// - `sequence`: for a sequence tree, `read` of the source and `print` of its tree.
+/// - `render`: `render_svg` of the source. `renderDark` has the mode `Fixed(Dark)`, and
+///   `renderLight` the mode `Fixed(Light)` and the ID prefix `doc-`.
 ///
 /// The oracle calls the MoonBit library directly and does not use the operations of the
 /// codec that take and return text, so the Node.js tests compare the package with it.
@@ -22,10 +26,7 @@ async fn main {
   try {
     let mut count = 0
     for dir in args[2:] {
-      let group = match dir.rev_find("/") {
-        Some(slash) => dir[slash + 1:].to_owned()
-        None => dir
-      }
+      let group = dir.replace_all(old="/", new="_")
       let names = @fs.readdir(dir).filter(name => name.has_suffix(".mmd"))
       names.sort()
       for name in names {
@@ -60,15 +61,83 @@ fn expected(source : String) -> Json {
       )
     None => Json::null()
   }
-  result["toState"] = match read.ast {
-    Some(State(diagram)) =>
-      @codec.encode__diagrams_mermaid__state_conversion(
-        @mermaid.to_state(diagram),
+  result["convert"] = match read.ast {
+    None => Json::null()
+    Some(ast) => {
+      let (name, value) = convert(ast)
+      let pair : Map[String, Json] = Map([])
+      pair["operation"] = Json::string(name)
+      pair["result"] = value
+      Json::object(pair)
+    }
+  }
+  result["sequence"] = match read.ast {
+    Some(Sequence(diagram)) => {
+      let pair : Map[String, Json] = Map([])
+      pair["read"] = @codec.encode__diagrams_mermaid__read_result(
+        @mermaid.read(source),
       )
+      pair["print"] = Json::string(@mermaid.print(diagram))
+      Json::object(pair)
+    }
     _ => Json::null()
   }
   result["render"] = @codec.encode__diagrams_render__rendered(
     @facade.render_svg(source),
   )
+  // The options of design SURF-3, in the order of the Node.js test.
+  result["renderDark"] = @codec.encode__diagrams_render__rendered(
+    @facade.render_svg(source, mode=Fixed(Dark)),
+  )
+  result["renderLight"] = @codec.encode__diagrams_render__rendered(
+    @facade.render_svg(source, mode=Fixed(Light), id_prefix="doc-"),
+  )
   Json::object(result)
+}
+
+///|
+/// The converter of the family of `ast`, by its JavaScript name, and its result.
+fn convert(ast : @mermaid.ParsedDiagram) -> (String, Json) {
+  match ast {
+    State(d) =>
+      (
+        "toState",
+        @codec.encode__diagrams_mermaid__state_conversion(@mermaid.to_state(d)),
+      )
+    Flowchart(d) =>
+      (
+        "toFlowchart",
+        @codec.encode__diagrams_mermaid__flowchart_conversion(
+          @mermaid.to_flowchart(d),
+        ),
+      )
+    Sequence(d) =>
+      (
+        "toSequence",
+        @codec.encode__diagrams_mermaid__sequence_conversion(
+          @mermaid.to_sequence(d),
+        ),
+      )
+    Swimlane(d) =>
+      (
+        "toSwimlane",
+        @codec.encode__diagrams_mermaid__swimlane_conversion(
+          @mermaid.to_swimlane(d),
+        ),
+      )
+    Zenuml(d) =>
+      (
+        "toZenumlSequence",
+        @codec.encode__diagrams_mermaid__zenuml_conversion(
+          @mermaid.to_zenuml_sequence(d),
+        ),
+      )
+    Architecture(d) =>
+      (
+        "toArchitecture",
+        @codec.encode__diagrams_mermaid__architecture_conversion(
+          @mermaid.to_architecture(d),
+        ),
+      )
+  }
 }

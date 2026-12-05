@@ -3,12 +3,128 @@
     {
       "name": "mermaid",
       "functions": [
-        { "package": "moonrockz/diagrams-mermaid", "name": "read_diagram" },
-        { "package": "moonrockz/diagrams-mermaid", "name": "print_diagram" },
-        { "package": "moonrockz/diagrams-mermaid", "name": "to_state" },
-        { "package": "moonrockz/diagrams-npm/facade", "name": "render_svg" }
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "read"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "read_diagram"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "print"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "print_diagram"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_sequence"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_zenuml_sequence"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_flowchart"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_swimlane"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_state"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_architecture"
+        },
+        {
+          "package": "moonrockz/diagrams-npm/facade",
+          "name": "render_svg"
+        }
       ],
-      "complete": [],
+      "values": [
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "conversion_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "flowchart_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "flowchart_conversion_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "swimlane_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "swimlane_conversion_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "swimlane_print_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "zenuml_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "zenuml_conversion_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "zenuml_print_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "state_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "state_conversion_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "architecture_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "architecture_conversion_diagnostic_codes"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid/limits",
+          "name": "max_metadata_depth"
+        }
+      ],
+      "complete": [
+        "moonrockz/diagrams-mermaid",
+        "moonrockz/diagrams-mermaid/limits",
+        "moonrockz/diagrams-mermaid/ast",
+        "moonrockz/diagrams-mermaid/cst",
+        "moonrockz/diagrams-mermaid/state-ast",
+        "moonrockz/diagrams-mermaid/state-cst",
+        "moonrockz/diagrams-mermaid/flowchart-ast",
+        "moonrockz/diagrams-mermaid/swimlane-ast",
+        "moonrockz/diagrams-mermaid/swimlane-cst",
+        "moonrockz/diagrams-mermaid/zenuml-ast",
+        "moonrockz/diagrams-mermaid/zenuml-cst",
+        "moonrockz/diagrams-mermaid/architecture-ast",
+        "moonrockz/diagrams-mermaid/architecture-cst"
+      ],
       "exclude": {}
     }
   ]

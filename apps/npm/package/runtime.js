@@ -21,24 +21,47 @@ export function text(value, path) {
 }
 
 /**
- * A structured parameter as JSON text. The check refuses a value that JSON.stringify
- * would change without an error: a number that is not finite, a function, a symbol, a
- * bigint, an object that is not a plain object, a sparse array and a cycle. A property
- * with the value undefined is absent, as JSON.stringify writes it.
+ * The property of the object that stands for a number that is not finite in the JSON
+ * text. JSON has no form for NaN and the infinities; a JSON value of the library can hold
+ * them. The MoonBit decoder accepts the marker only where the type is a JSON value.
  */
-export function structured(value, path) {
-  check(value, path, new Set());
-  return JSON.stringify(value);
+const NON_FINITE = "$nonFinite";
+
+function markNonFinite(key, value) {
+  return typeof value === "number" && !Number.isFinite(value) ? { [NON_FINITE]: String(value) } : value;
 }
 
-function check(value, path, open) {
+function restoreNonFinite(key, value) {
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    const keys = Object.keys(value);
+    if (keys.length === 1 && keys[0] === NON_FINITE && typeof value[NON_FINITE] === "string") {
+      return Number(value[NON_FINITE]);
+    }
+  }
+  return value;
+}
+
+/**
+ * A structured parameter as JSON text. The check refuses a value that JSON.stringify
+ * would change without an error: a function, a symbol, a bigint, an object that is not a
+ * plain object, a sparse array and a cycle. A property with the value undefined is
+ * absent, as JSON.stringify writes it. A number that is not finite is marked; the decoder
+ * refuses it where the type is not a JSON value.
+ */
+export function structured(value, path) {
+  const state = { nonFinite: false };
+  check(value, path, new Set(), state);
+  return state.nonFinite ? JSON.stringify(value, markNonFinite) : JSON.stringify(value);
+}
+
+function check(value, path, open, state) {
   switch (typeof value) {
     case "string":
     case "boolean":
       return;
     case "number":
       if (!Number.isFinite(value)) {
-        throw new DiagramsInputError(path, "a finite number");
+        state.nonFinite = true;
       }
       return;
     case "object":
@@ -58,7 +81,7 @@ function check(value, path, open) {
       if (!(i in value)) {
         throw new DiagramsInputError(`${path}[${i}]`, "a value");
       }
-      check(value[i], `${path}[${i}]`, open);
+      check(value[i], `${path}[${i}]`, open, state);
     }
   } else {
     const prototype = Object.getPrototypeOf(value);
@@ -67,7 +90,7 @@ function check(value, path, open) {
     }
     for (const [name, item] of Object.entries(value)) {
       if (item !== undefined) {
-        check(item, `${path}.${name}`, open);
+        check(item, `${path}.${name}`, open, state);
       }
     }
   }
@@ -76,7 +99,7 @@ function check(value, path, open) {
 
 /** The value of an operation result, or the input error that it reports. */
 export function call(result) {
-  const envelope = JSON.parse(result);
+  const envelope = result.includes(`"${NON_FINITE}"`) ? JSON.parse(result, restoreNonFinite) : JSON.parse(result);
   if ("error" in envelope) {
     throw new DiagramsInputError(envelope.error.path, envelope.error.expected);
   }
