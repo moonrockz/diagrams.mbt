@@ -60,8 +60,8 @@ Bead: diagrams-832.5
 
 Depends on groups 3 and 4.
 
-- [ ] 5.1 Remove the `transitional` table from `pkgs/public-api.toml` and from `scripts/validate-surface.mbtx`; verify a manifest with a `transitional` table fails validation.
-- [ ] 5.2 Verify the result against the specification: `mise run check`, `mise run test:surface-consumer`, `mise run test:bpmn-consumer`, `mise run test:raster-consumer`, `mise run test:site-consumer` and `mise exec -- openspec validate --all --strict` pass, and the manifest declares 53 packages with 20 packages under `internal/` plus the support packages of groups 3 and 4.
+- [x] 5.1 Remove the `transitional` table from `pkgs/public-api.toml` and from `scripts/validate-surface.mbtx`; verify a manifest with a `transitional` table fails validation.
+- [x] 5.2 Verify the result against the specification: `mise run check`, `mise run test:surface-consumer`, `mise run test:bpmn-consumer`, `mise run test:raster-consumer`, `mise run test:site-consumer` and `mise exec -- openspec validate --all --strict` pass, and the manifest declares 53 packages with 20 packages under `internal/` plus the support packages of groups 3 and 4.
 
 ## Workflow follow-up
 

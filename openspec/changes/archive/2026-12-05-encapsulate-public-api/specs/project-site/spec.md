@@ -4,7 +4,7 @@
 
 ### Requirement: Documentation compatibility
 
-The site SHALL retain the routes and heading anchors of existing published docs, package READMEs and API pages. Source links SHALL resolve to the correct repository revision. An API route or anchor MAY be retired only when its package became internal or its declaration was removed from the public interface, and only through a reviewed retirement list that names each retired route and anchor. The compatibility check SHALL fail for each missing route or anchor that the list does not name. Released version trees SHALL keep their pages.
+The site SHALL retain the routes and heading anchors of existing published docs, package READMEs and API pages. Source links SHALL resolve to the correct repository revision. An API route or anchor MAY be retired only through a reviewed retirement list, and only when its package became internal or its declaration left the public interface. The compatibility check SHALL fail for each missing route or anchor that the list does not name. Released version trees SHALL keep their pages.
 
 #### Scenario: Existing deep link
 
