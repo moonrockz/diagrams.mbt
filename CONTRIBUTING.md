@@ -215,7 +215,6 @@ A package under `pkgs/` is public when a consumer module can import it. The file
 | `contract` | Models, facades, the query language, theme, raster and playback | The stable surface. A language binding maps this tier |
 | `syntax` | The CST and AST packages of Mermaid and PlantUML | Typed trees for tool authors. A binding maps this tier too |
 | `geometry` | The layout packages of `diagrams-svg` | Layout results and legibility checks. A binding can leave this tier out |
-| `transitional` | Packages that the `encapsulate-public-api` change still moves | Do not add a package to this table |
 
 Put each other package under an `internal/` directory of its module. MoonBit lets only
 the parent of that directory, and the packages below the parent, import it.
