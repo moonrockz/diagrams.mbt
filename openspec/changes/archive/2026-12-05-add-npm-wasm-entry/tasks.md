@@ -48,7 +48,7 @@ Depends on group 3.
 - [x] 4.1 Make `release:npm-plan` give the packages to publish (design REL-2): each manifest that is not private, not 0.0.0 and whose version the registry does not have; verify script tests cover none, one and both packages, and a private package.
 - [x] 4.2 Make `npm-package.yml` build, verify and upload both tarballs, and the job `npm` of `release.yml` publish each tarball of the plan with provenance, the JavaScript package first, without a change of the workflow name, the environment `npm` or the name `@moonrockz/diagrams`; give only the step of `@moonrockz/diagrams-wasm` the secret `NPM_TOKEN` for its first publication (design REL-3); verify `mise run lint` (yamllint) and `actionlint` pass and the comments of `release.yml` describe both packages and the temporary token.
 - [x] 4.3 Update the publishing rules of `AGENTS.md` and the landing and release steps of `CONTRIBUTING.md` for the second package and the steps of design REL-3 (token for the first publication, then the trusted publisher and the removal of the token); verify each named file, task, workflow and environment exists.
-- [ ] 4.4 Verify the CI job `npm package` and the Release dry run pass on the pull request with both packages.
+- [x] 4.4 Verify the CI job `npm package` and the Release dry run pass on the pull request with both packages.
 
 ## 5. Document the packages and archive the change
 
@@ -56,9 +56,9 @@ Bead: diagrams-no5.4
 
 Depends on group 4.
 
-- [ ] 5.1 Document `@moonrockz/diagrams-wasm` in `apps/npm/package-wasm/README.md`, in `apps/npm/package/README.md` and in `docs/npm`: when to use it, the install and the import, the lowest Node.js and browser versions of design RT-1, the error on an older runtime, and that a caller uses one of the two packages (design API-1); verify the example blocks agree with the example files (`mise run test:npm`).
-- [ ] 5.2 Add the package to `CHANGELOG.md` under Unreleased; verify the text names the package, the import path and the runtime requirement.
-- [ ] 5.3 Archive the change with `mise exec -- openspec archive add-npm-wasm-entry`, and update the Purpose of the main spec, which names one package; verify `mise exec -- openspec validate --all --strict` passes and the main spec `openspec/specs/npm-package/spec.md` has the new requirements.
+- [x] 5.1 Document `@moonrockz/diagrams-wasm` in `apps/npm/package-wasm/README.md`, in `apps/npm/package/README.md` and in `docs/npm`: when to use it, the install and the import, the lowest Node.js and browser versions of design RT-1, the error on an older runtime, and that a caller uses one of the two packages (design API-1); verify the example blocks agree with the example files (`mise run test:npm`).
+- [x] 5.2 Add the package to `CHANGELOG.md` under Unreleased; verify the text names the package, the import path and the runtime requirement.
+- [x] 5.3 Archive the change with `mise exec -- openspec archive add-npm-wasm-entry`, and update the Purpose of the main spec, which names one package; verify `mise exec -- openspec validate --all --strict` passes and the main spec `openspec/specs/npm-package/spec.md` has the new requirements.
 
 ## Workflow follow-up
 

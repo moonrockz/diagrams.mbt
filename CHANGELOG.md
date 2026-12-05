@@ -35,8 +35,6 @@ the same functions. See [the guide](docs/guides/reactive-flowcharts.md).
   `overrides`, `renderWith`, `projectWith`, `createDecider`, `createSession` and
   `waitForInput` for every Mermaid family. See
   [the npm guide](docs/npm/projections.md).
-- The private package `@moonrockz/diagrams-wasm` (`apps/npm/package-wasm`) has the
-  same functions and the shared npm version 0.2.0. It is not published yet.
 - The npm package `@moonrockz/diagrams` (`apps/npm`), with its own version. The
   entry point `@moonrockz/diagrams/mermaid` reads, prints, converts and renders each
   Mermaid family with typed plain-data values. The Release workflow publishes it
@@ -45,6 +43,17 @@ the same functions. See [the guide](docs/guides/reactive-flowcharts.md).
   0.6.0.
 - npm release 0.1.1 of `@moonrockz/diagrams` has the same contents as 0.1.0. It is
   the first release published with npm trusted publishing.
+- The npm package `@moonrockz/diagrams-wasm` (`apps/npm/package-wasm`): the same
+  library compiled to WebAssembly with garbage collection. The entry point
+  `@moonrockz/diagrams-wasm/mermaid` has the functions, types and results of
+  `@moonrockz/diagrams/mermaid`, and the package has the same version. It needs
+  Node.js 24 or later, or a browser with WebAssembly garbage collection, the JS String
+  Builtins and the imported string constants; on another runtime the import fails with
+  an error that names the missing feature. It is smaller (0.9 MB packed against 1.2 MB)
+  and faster. The Release workflow publishes each package that is not private. See
+  [JavaScript with WebAssembly](docs/npm/webassembly.md). In this release the package
+  has the shared version 0.2.0 and the reactive functions above, and it stays private,
+  so it is not published yet.
 
 ### Changed
 

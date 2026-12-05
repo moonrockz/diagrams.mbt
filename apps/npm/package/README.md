@@ -16,6 +16,12 @@ npm install @moonrockz/diagrams
 The package is ES modules only and needs Node.js 20 or later, or a browser with ES
 module support. TypeScript types are included.
 
+The package
+[`@moonrockz/diagrams-wasm`](https://www.npmjs.com/package/@moonrockz/diagrams-wasm)
+has the same functions, types and version, compiled to WebAssembly. It is smaller and
+faster, and it needs Node.js 24 or later or a current browser. Use one of the two
+packages in a program.
+
 ## Render a diagram
 
 <!-- example: render.ts -->
