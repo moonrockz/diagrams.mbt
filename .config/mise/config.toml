@@ -19,10 +19,6 @@ bun = "1.4.3"
 # Type-checks the TypeScript consumer of the npm package @moonrockz/diagrams (apps/npm/tests/consumer)
 "npm:typescript" = "5.9.3"
 
-# wasm-opt (Binaryen) optimizes the wasm-gc module of the WebAssembly entry points of the npm package
-# (openspec change add-npm-wasm-entry)
-"github:WebAssembly/binaryen" = "126"
-
 # YAML linting, pinned so lint results do not change between machines
 yamllint = "1.38.0"
 
@@ -66,6 +62,12 @@ macos-arm64 = { url = "https://cli.moonbitlang.com/binaries/1.0.0-rc1%2B3c052044
 windows-x64 = { url = "https://cli.moonbitlang.com/binaries/1.0.0-rc1%2B3c0520448/moonbit-windows-x86_64.zip", format = "zip" }
 # No Windows arm64 build is published; Windows on Arm runs the x64 build under emulation.
 windows-arm64 = { url = "https://cli.moonbitlang.com/binaries/1.0.0-rc1%2B3c0520448/moonbit-windows-x86_64.zip", format = "zip" }
+
+# wasm-opt (Binaryen) optimizes the wasm-gc module of the WebAssembly entry points of the npm package
+# (openspec change add-npm-wasm-entry). The release tags are version_<N>.
+[tools."github:WebAssembly/binaryen"]
+version = "126"
+version_prefix = "version_"
 
 # Shared OpenSpec html-design schema check, install and skill setup (mission-control-tools). A released
 # binary, so a MoonBit toolchain change cannot break the OpenSpec tasks. The version must match the
