@@ -2,6 +2,6 @@
 
 export { DiagramsInputError } from "./runtime.js";
 
-export const version = "0.0.0";
+export const version = "0.1.0";
 
 export const libraryVersion = "0.6.0";

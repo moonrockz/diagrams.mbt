@@ -8,6 +8,8 @@
   entry point `@moonrockz/diagrams/mermaid` reads, prints, converts and renders each
   Mermaid family with typed plain-data values. The Release workflow publishes it
   when its version changes on `main`. See [the JavaScript docs](docs/npm/getting-started.md).
+- The first npm release of `@moonrockz/diagrams` is 0.1.0, compiled from diagrams.mbt
+  0.6.0.
 
 ## 0.6.0 - 2026-12-05
 
