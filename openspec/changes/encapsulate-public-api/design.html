@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>encapsulate-public-api: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.meta { color: var(--muted); }
+.toc, pre, details { background: var(--panel); border: 1px solid var(--line);
+  border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { overflow-x: auto; } pre code { overflow-wrap: normal; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left;
+  overflow-wrap: anywhere; vertical-align: top; }
+svg { max-width: 100%; height: auto; }
+.label { display: inline-block; border: 1px solid var(--line); border-radius: .3rem;
+  padding: 0 .4rem; font-size: .85rem; color: var(--muted); }
+@media print { main { max-width: none; padding: 0; } pre, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>encapsulate-public-api: design</h1>
+<p class="meta">OpenSpec change | 2026-12-04 | proposed</p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+<li><a href="#migration">Migration plan</a></li>
+<li><a href="#open-questions">Open questions</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a> for the motivation. This section gives the measured state.</p>
+
+<table>
+<thead><tr><th>Measure</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Library packages under <code>pkgs/</code></td><td>72</td></tr>
+<tr><td>Packages in an <code>internal/</code> directory</td><td>0</td></tr>
+<tr><td>Sub-packages of <code>diagrams-mermaid</code>, <code>diagrams-plantuml</code> and <code>diagrams-svg</code> that only their own module and tests import</td><td>49</td></tr>
+<tr><td>Of these, sub-packages that the facade interface of the module names</td><td>37</td></tr>
+<tr><td>Public structs that are read-only (<code>pub struct</code>) / constructible (<code>pub(all) struct</code>)</td><td>479 / 69</td></tr>
+<tr><td>Acceptance packages in <code>tests/</code> that import a package this change moves</td><td>6</td></tr>
+</tbody>
+</table>
+
+<p>The apps in the repository (<code>apps/site</code>, <code>apps/python-native</code>, <code>apps/raster-browser</code>) import facades and <code>moonrockz/diagrams/render</code> only. The acceptance suites use four operations of the packages that move: <code>read</code>, <code>print</code>, the conversion function and <code>Limits::new</code>. The Mermaid facade already has <code>read_diagram</code>, <code>print_diagram</code> and <code>to_state</code>, <code>to_flowchart</code>, <code>to_swimlane</code>, <code>to_architecture</code>, <code>to_sequence</code> and <code>to_zenuml_sequence</code>.</p>
+
+<p>Two constraints shape the design:</p>
+<ul>
+<li><strong>MoonBit internal packages.</strong> A package in <code>a/b/internal/x</code> is importable only by <code>a/b</code> and the packages below it. A spike with the pinned toolchain (MoonBit 1.0.0-rc1) gave three results. A facade can call an internal package. A consumer that imports the internal package gets the error "Cannot import internal package ... due to internal visibility rules". A type that an internal package defines and a facade returns or re-exports is not usable: the consumer cannot read its fields or call its methods.</li>
+<li><strong>Accepted requirements.</strong> The specifications for railroad, state, structured-data, flowchart, swimlane, architecture, BPMN and connector rendering require public geometry and legibility checks. The Mermaid specifications require that a caller can change a typed tree and print it.</li>
+</ul>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong></p>
+<ul>
+<li>Make the set of importable packages explicit, small and checked by a tool.</li>
+<li>Hide each package that is only an implementation step between a facade and a public type.</li>
+<li>Keep each public operation and its results equal. Change only import paths and the names of a few facade types.</li>
+</ul>
+<p><strong>Non-goals:</strong></p>
+<ul>
+<li>No change to algorithms, data representation or file contents of a moved package, apart from its path and its imports.</li>
+<li>No per-symbol stability levels. The tier of a package applies to all its public declarations.</li>
+<li>No deprecation period with forwarding packages. See <a href="#mig-1">MIG-1</a>.</li>
+</ul>
+
+<h2 id="decisions">Decisions</h2>
+
+<h3 id="tier-1">TIER-1. Three public tiers and one internal class <span class="label">Owner</span></h3>
+<p>Each library package is in one of four classes. The tier says what the package is for and which later binding maps it.</p>
+<table>
+<thead><tr><th>Class</th><th>Meaning</th><th>Packages after this change</th></tr></thead>
+<tbody>
+<tr><td><code>contract</code></td><td>Entry points, domain models, options and results. A language binding maps this tier first.</td>
+<td><code>moonrockz/bpmn</code>; <code>moonrockz/diagrams</code> and its 13 sub-packages; <code>diagrams-query</code>, <code>diagrams-query/bpmn</code>; <code>diagrams-bpmn</code>; <code>diagrams-mermaid</code>, <code>diagrams-mermaid/limits</code>; <code>diagrams-plantuml</code>; <code>diagrams-svg</code>, <code>diagrams-svg/theme</code>; <code>diagrams-raster</code>; <code>diagrams-animated</code></td></tr>
+<tr><td><code>syntax</code></td><td>Lossless and typed syntax trees for callers that edit and print source, and for tool authors. A language binding also maps this tier.</td>
+<td>Mermaid: <code>cst</code>, <code>ast</code>, <code>state-cst</code>, <code>state-ast</code>, <code>flowchart-ast</code>, <code>swimlane-cst</code>, <code>swimlane-ast</code>, <code>zenuml-cst</code>, <code>zenuml-ast</code>, <code>architecture-cst</code>, <code>architecture-ast</code>. PlantUML: <code>cst</code>, <code>envelope</code>, <code>data</code>, <code>regex</code>, <code>ebnf</code>, <code>json</code>, <code>yaml</code>, <code>activity</code>, <code>state</code></td></tr>
+<tr><td><code>geometry</code></td><td>Layout geometry and legibility checks.</td>
+<td><code>diagrams-svg</code>: <code>layout</code>, <code>bpmn-layout</code>, <code>swimlane-layout</code>, <code>flowchart-layout</code>, <code>state-layout</code>, <code>architecture-layout</code>, <code>railroad-layout</code>, <code>data-tree-layout</code></td></tr>
+<tr><td>internal</td><td>Implementation. Not importable by a consumer.</td>
+<td>Mermaid: 6 printers, 6 parsers, 6 converters. <code>diagrams-svg</code>: <code>icons</code>, <code>writer</code>. New internal support packages from <a href="#help-1">HELP-1</a></td></tr>
+</tbody>
+</table>
+<p>The result is 52 public packages plus one new package, <code>limits</code>, and 20 internal packages. Alternative: one flat list of public packages. Rejected, because the later binding needs to know which packages it must map, and a reviewer needs to know why a low-level package is public.</p>
+
+<h3 id="tier-2">TIER-2. Syntax trees stay public <span class="label">Owner</span></h3>
+<p>The CST and AST packages stay importable. The accepted Mermaid specifications give a caller the right to change a typed tree and print it, and the module description names the CST and AST. The owner requires this tier in the later npm binding too, so that tool authors can work with the parsers, printers, converters and trees from TypeScript. That binding is a different module, so it can map only what this change declares public: the facade operations and the tree packages.</p>
+
+<h3 id="tier-3">TIER-3. Layout packages stay public as the geometry tier <span class="label">Owner</span></h3>
+<p>The first audit recommended internal layout packages. Eight accepted specifications require public geometry and legibility checks, and the READMEs document <code>layout</code> and <code>check</code> with a caller palette. The owner chose to keep the packages public. Only their helper functions change (<a href="#help-1">HELP-1</a>). Alternatives: move the geometry types to one public package and add facade functions, which moves most layout types for a small gain; or remove the public checks and modify eight specifications, which removes an accepted capability.</p>
+
+<h3 id="bpmn-1">BPMN-1. The BPMN typed accessors stay as they are <span class="label">Owner</span></h3>
+<p><code>moonrockz/bpmn</code> has 2,714 public declarations. 741 are derived methods and most others are typed accessors that a script generates from the schema. They are a complete typed view, not leaked implementation. A binding can generate its mapping from the same schema.</p>
+
+<h3 id="int-1">INT-1. Use <code>internal/</code> directories, and keep the package names <span class="label">Call</span></h3>
+<p>A moved package keeps its directory name below <code>internal/</code>:</p>
+<pre><code class="language-console">pkgs/diagrams-mermaid/state-syntax    ->  pkgs/diagrams-mermaid/internal/state-syntax
+pkgs/diagrams-mermaid/state           ->  pkgs/diagrams-mermaid/internal/state
+pkgs/diagrams-svg/writer              ->  pkgs/diagrams-svg/internal/writer</code></pre>
+<p>Only the import paths in <code>moon.pkg</code> files change. Import aliases stay, so source files that use <code>@state_syntax.read</code> do not change. The compiler enforces the rule, so no convention or lint is necessary to keep consumers out. Alternative: keep the packages in place and document them as private. Rejected, because nothing prevents an import and each release continues to carry the obligation.</p>
+
+<h3 id="int-2">INT-2. A type that crosses a facade must live in a declared package <span class="label">Call</span></h3>
+<p>The spike showed that a consumer cannot use a value whose type is in an internal package. Thus a package can become internal only when no declared interface names it. Ten packages meet this rule now: the six Mermaid printers, the Mermaid parsers <code>syntax</code> and <code>flowchart-syntax</code>, and <code>icons</code> and <code>writer</code> of <code>diagrams-svg</code>. The other four Mermaid parsers and the six converters meet it after <a href="#mmd-1">MMD-1</a> and <a href="#mmd-2">MMD-2</a>. Validation checks the rule for each declared package (<a href="#chk-1">CHK-1</a>).</p>
+
+<h3 id="mmd-1">MMD-1. One public package for the Mermaid limit types <span class="label">Call</span></h3>
+<p>The facade functions accept four limit types that the parser packages define. The converters and printers also accept them. The limit types move to a new declared package below all of them:</p>
+<pre><code class="language-moonbit">// moonrockz/diagrams-mermaid/limits
+pub struct SwimlaneLimits { ... }      // was @swimlane-syntax.Limits; also used for flowcharts
+pub struct StateLimits { ... }         // was @state-syntax.Limits
+pub struct ZenumlLimits { ... }        // was @zenuml-syntax.Limits
+pub struct ArchitectureLimits { ... }  // was @architecture-syntax.Limits</code></pre>
+<p>Each type keeps its fields, its <code>new</code> constructor and its default values. The facade parameter names (<code>limits</code>, <code>zenuml_limits</code>, <code>architecture_limits</code>, <code>state_limits</code>) stay. The facade cannot define the types, because the parsers need them and the facade imports the parsers. Alternatives: put each type in the matching AST package, which mixes resource limits into the tree model; or define a second set of limit types in the facade and convert them, which duplicates eight-field types and their defaults.</p>
+
+<h3 id="mmd-2">MMD-2. The Mermaid facade owns its conversion result types <span class="label">Call</span></h3>
+<p>Each converter returns a <code>Conversion</code> struct with an optional model and diagnostics. The facade defines one result type for each conversion and builds it from the internal result:</p>
+<pre><code class="language-moonbit">// moonrockz/diagrams-mermaid
+pub struct StateConversion {
+  state : @state.StateDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn to_state(@state-ast.Diagram, limits? : @limits.StateLimits, id? : String) -> StateConversion</code></pre>
+<p>The six types are <code>StateConversion</code>, <code>FlowchartConversion</code>, <code>SwimlaneConversion</code>, <code>ArchitectureConversion</code>, <code>SequenceConversion</code> and <code>ZenumlConversion</code>. Field names and optionality stay equal, so a caller that reads <code>.state</code> or <code>.diagnostics</code> does not change. Derived traits stay equal to those of the replaced types. Alternative: one generic <code>Conversion[T]</code>. Rejected: it changes the field names, and a generic type is more difficult to map in a foreign binding.</p>
+
+<h3 id="mmd-3">MMD-3. Mermaid reading goes through the facade only <span class="label">Owner</span></h3>
+<p>Today a consumer can import a parser, a printer and a converter package and read Mermaid without a renderer package. <code>test:state-consumer</code> and <code>test:flowchart-consumer</code> qualify this. After the change, <code>moonrockz/diagrams-mermaid</code> is the only entry point, and it imports <code>diagrams-svg</code> for <code>render_svg</code>. A read-only consumer then compiles the renderer packages; the linker removes the code that the consumer does not call. The owner accepted this cost for the smaller surface. The Mermaid reader consumers of the two qualifications change to the facade and add <code>diagrams-svg</code> to their modules. The PlantUML reader consumer does not change, because its packages stay public (<a href="#puml-1">PUML-1</a>). The owner confirmed this choice again for tool authors: they read, print and convert through the facade and import the tree packages directly. The later npm binding builds typed functions for each diagram kind on the facade. The extra options of the swimlane parser (<code>header</code>, <code>diagnostic_prefix</code>, <code>accepted_headers</code>) serve the flowchart parser only and are not available to a consumer. Alternatives: a renderer-free declared package <code>diagrams-mermaid/source</code> that owns read, print and convert, which adds a public package and changes the import of each facade caller; or public parser, printer and converter packages, which keeps the Mermaid surface at 30 packages.</p>
+
+<h3 id="puml-1">PUML-1. PlantUML packages are not split <span class="label">Call</span></h3>
+<p>Each PlantUML format package holds its document type together with its reader, printer and converter. The facade <code>Document</code> enum names six of these packages, and <code>json</code> and <code>yaml</code> name <code>data</code>. To hide the readers, each package would need a split into a tree package and a parser package. This change keeps the nine packages whole in the <code>syntax</code> tier and removes only their helpers. A later change can do the split when a consumer needs it.</p>
+
+<h3 id="help-1">HELP-1. One rule for helper functions <span class="label">Call</span></h3>
+<p>A public free function or value in a declared package stays public only when a specification, a README or a guide gives it a purpose for a consumer. For each other one:</p>
+<table>
+<thead><tr><th>Use found</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>Only in its own package</td><td>Make it private. Delete it when it has no use.</td></tr>
+<tr><td>In sibling packages of the same module</td><td>Move it to an internal support package of the module, for example <code>diagrams-svg/internal/paint</code>.</td></tr>
+<tr><td>In a different module</td><td>Keep it public.</td></tr>
+</tbody>
+</table>
+<p>A reference scan gave the candidates below. The scan matches names as text, so each candidate needs a review in its pull request. The diff of the checked-in <code>pkg.generated.mbti</code> files shows the final result.</p>
+<details>
+<summary>Candidate helpers by module</summary>
+<table>
+<thead><tr><th>Module</th><th>No use outside the package</th><th>Sibling packages only</th></tr></thead>
+<tbody>
+<tr><td><code>diagrams-mermaid</code></td><td><code>cst.position</code>, <code>swimlane-syntax.max_metadata_depth</code>, <code>architecture-syntax.unquote</code>, <code>state-syntax.valid_id</code></td><td><code>cst.span</code>, <code>swimlane-ast.canonical_json</code>, <code>swimlane-ast.canonical_yaml</code>. Helpers of packages that become internal need no action.</td></tr>
+<tr><td><code>diagrams-plantuml</code></td><td><code>envelope.java_trim</code>, <code>envelope.kind_of_word</code>, <code>yaml.java_trim</code>, <code>data.is_highlight_line</code>, <code>ebnf.no_note</code>, <code>json.print_value</code>, <code>regex.print_pattern</code></td><td><code>envelope.trim</code>, <code>envelope.has_preprocessor_call</code>, <code>cst.slice</code>, <code>data.member_id</code>, <code>data.parse_selector</code>, <code>data.read_selectors</code>, <code>data.resolve</code></td></tr>
+<tr><td><code>diagrams-svg</code></td><td><code>architecture-layout.measure</code>, <code>data-tree-layout.{display_text, highlight_background, ink_of, kind_of, label_clearance}</code>, <code>railroad-layout.{channel_color, term_colors}</code>, <code>swimlane-layout.{label_text, project_label}</code>, <code>theme.luminance</code></td><td><code>bpmn-layout.{activity, family, midpoint, svg_number}</code>, <code>data-tree-layout.svg_number</code>, <code>swimlane-layout.{attachment_cost, family, outline}</code>, <code>theme.{all_families, contrast, family_of, over, parse_color, text_shade}</code>, <code>flowchart-layout.diagnostics</code>, <code>state-layout.diagnostics</code></td></tr>
+<tr><td><code>diagrams-query</code></td><td><code>is_capture_name</code>, <code>is_identifier</code>, <code>max_projection_fields</code>; <code>bpmn.{category_name, field_name, reserved_namespaces, scalar_tag, tree_namespace}</code></td><td>None</td></tr>
+<tr><td><code>diagrams</code></td><td><code>state.fresh_id</code>, <code>sequence.resolve</code>, <code>animation.data_key</code>, <code>railroad-trace.validate_result</code></td><td><code>flowchart.fresh_id</code></td></tr>
+</tbody>
+</table>
+</details>
+<p>Values with a clear consumer purpose stay public although the scan found no use: the <code>diagnostic_codes</code> lists, <code>plantuml_version</code>, <code>plantuml_commit</code>, the <code>render_*</code> and <code>*_path</code> functions of <code>diagrams-svg</code>, the limit constants <code>min_contrast</code>, <code>min_text_size</code> and <code>max_duration_ms</code>, and <code>export_gif_data</code>. Types are out of scope for this rule: a type that no caller names can still be the type of a returned value.</p>
+
+<h3 id="chk-1">CHK-1. A manifest and a validation task <span class="label">Call</span></h3>
+<p>The manifest is one tracked text file, <code>pkgs/public-api.toml</code>, with one table for each tier:</p>
+<pre><code class="language-toml">[contract]
+packages = [
+  "moonrockz/diagrams-mermaid",
+  "moonrockz/diagrams-mermaid/limits",
+]
+
+[syntax]
+packages = [
+  "moonrockz/diagrams-mermaid/state-ast",
+]
+
+[geometry]
+packages = [
+  "moonrockz/diagrams-svg/state-layout",
+]</code></pre>
+<p>A new script <code>scripts/validate-surface.mbtx</code> runs as the mise task <code>validate:surface</code>, and <code>validate</code> depends on it. It makes three checks from files only, without a build:</p>
+<ol>
+<li>Each directory under <code>pkgs/</code> that has <code>moon.pkg</code> and no <code>internal</code> path segment is in the manifest.</li>
+<li>Each manifest entry is such a directory.</li>
+<li>The import list of the <code>pkg.generated.mbti</code> of each declared package has no path with an <code>internal</code> segment.</li>
+</ol>
+<p>Check 3 uses the interface files that <code>mise run lint</code> already keeps current. During the change, a fourth table <code>[transitional]</code> lists packages that are public now and become internal in a later task group. The last task group removes that table from the manifest and from the script. Alternative: derive the list from the directory layout only. Rejected: a new public package would then need no decision and no review.</p>
+
+<h3 id="test-1">TEST-1. Acceptance suites use the facades <span class="label">Call</span></h3>
+<p>The <code>tests/</code> module is a different module, so it cannot import an internal package. The six affected suites change their calls to the facade: <code>@mermaid.read_diagram</code>, <code>@mermaid.print_diagram</code>, the <code>@mermaid.to_*</code> functions and the <code>@limits</code> constructors. This makes the suites test what a consumer gets. The assertions of <code>zenuml-integration</code> on the icon catalog and the SVG writer move to tests in <code>pkgs/diagrams-svg</code>, because they test an internal part. The suite continues to check each key of the participant registry. For that, the public package <code>moonrockz/diagrams/icons</code> gets one function, <code>registry_keys()</code>, which gives the keys in lexical order. A test in the internal icon package makes sure that this function agrees with the catalog. The swimlane and ZenUML printers each have an inventory of diagnostic codes. The facade gets <code>swimlane_print_diagnostic_codes</code> and <code>zenuml_print_diagnostic_codes</code>, so that a consumer can continue to read them. Tests in the directory of a package continue to test that package directly.</p>
+
+<h3 id="test-2">TEST-2. A fresh-consumer check proves the boundary <span class="label">Call</span></h3>
+<p>A new script <code>scripts/test-surface-consumer.mbtx</code>, in the pattern of <code>scripts/test-state-consumer.mbtx</code>, makes a temporary module outside the workspace. The module imports each declared package from the manifest and builds on the four targets. A second temporary module imports one internal package of each module that has one, and the script requires the visibility error. The mise task is <code>test:surface-consumer</code>.</p>
+
+<h3 id="site-1">SITE-1. Retire API routes and anchors through a reviewed list <span class="label">Owner</span></h3>
+<p>The site builds one API page for each package, and <code>apps/site/fixtures/compatibility/routes.json</code> holds the routes and anchors that the <code>next</code> tree must keep. A package that moves under <code>internal/</code> loses its old route, and a removed declaration loses its anchor. The owner chose to permit this through a list, not through a new capture of the baseline. The fixture gets two keys:</p>
+<pre><code class="language-json">{
+  "retired_pages": {
+    "api/moonrockz/diagrams-mermaid/printer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid"
+  },
+  "retired_anchors": {
+    "api/moonrockz/diagrams-plantuml/envelope/index.html": ["java_trim"]
+  }
+}</code></pre>
+<p><code>scripts/site-compatibility.mbtx</code> accepts a missing baseline page only when <code>retired_pages</code> names it, and a missing anchor only when <code>retired_anchors</code> names it for that page. A retired entry that is still present is not an error, because released trees keep their pages. The <code>pages</code> baseline does not change. Each task group adds the entries for the routes and anchors that it retires. Alternative: stub pages at the retired routes. Not chosen: it depends on what the site toolkit permits for pages outside its content model.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>A consumer on mooncakes.io imports a moved package or a removed helper and fails to build after the next release.</td><td>The modules are at 0.5.0 and the module name is provisional. <code>CHANGELOG.md</code> gets a table from each old import to its replacement. The breaking release needs owner approval.</td></tr>
+<tr><td>The reference scan gives a wrong helper candidate, and a helper with a consumer purpose becomes private.</td><td>The scan is only an input. The author applies the rule in HELP-1 to each candidate, and the reviewer sees each removal in the <code>pkg.generated.mbti</code> diff. The fresh-consumer suites and the README doc tests fail when a documented call disappears.</td></tr>
+<tr><td>A consumer that only reads Mermaid compiles the renderer packages, with a longer build.</td><td>Accepted in MMD-3. The fresh-consumer qualifications continue to build the reader consumers on all four targets, so a failure of the larger build shows in <code>mise run check</code>.</td></tr>
+<tr><td>The facade result types of MMD-2 drift from the internal converter results.</td><td>Each facade function builds its result from the two fields of the internal result. The migrated acceptance suites compare models and diagnostics with the stored corpus results.</td></tr>
+<tr><td>A generator script writes into the old directory of a moved package and makes a stray file.</td><td>Each task group updates the script paths in the same pull request and runs the related <code>validate:*</code> task, which compares the generated files byte for byte.</td></tr>
+<tr><td>Acceptance suites lose direct access to a parser option that the facade does not pass through, for example <code>accepted_headers</code> of the swimlane parser.</td><td>The suites in <code>tests/</code> do not use such options today. Tests that need them stay in the directory of the parser package.</td></tr>
+<tr><td>The geometry tier and the PlantUML packages stay a large public surface.</td><td>Accepted. The tiers name them, so the binding change can leave the geometry tier out and a later change can reduce them with their own specification changes.</td></tr>
+</tbody>
+</table>
+
+<h2 id="migration">Migration plan</h2>
+<h3 id="mig-1">MIG-1. One breaking step for each task group, without forwarding packages <span class="label">Call</span></h3>
+<p>Each task group moves its packages, updates all callers in the repository and passes <code>mise run check</code> in one pull request. No forwarding package stays at the old path: a forwarding package would again be public and would need the internal types that INT-2 forbids. Rollback of a group is a revert of its pull request, because no data or stored format changes.</p>
+<p>For a consumer, the migration is a change of imports:</p>
+<table>
+<thead><tr><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td><code>@state_syntax.read(source, limits=...)</code> and the other Mermaid parsers</td><td><code>@mermaid.read_diagram(source, state_limits=...)</code>, then match the <code>ParsedDiagram</code></td></tr>
+<tr><td><code>@state_printer.print(ast)</code> and the other Mermaid printers</td><td><code>@mermaid.print_diagram(State(ast))</code></td></tr>
+<tr><td><code>@state_conversion.to_state(ast)</code>, <code>@zenuml.convert(ast)</code> and the other converters</td><td><code>@mermaid.to_state(ast)</code>, <code>@mermaid.to_zenuml_sequence(ast)</code></td></tr>
+<tr><td><code>@state_syntax.Limits::new(...)</code></td><td><code>@limits.StateLimits::new(...)</code> from <code>moonrockz/diagrams-mermaid/limits</code></td></tr>
+<tr><td><code>moonrockz/diagrams-svg/icons</code>, <code>moonrockz/diagrams-svg/writer</code></td><td>No replacement. Render through <code>moonrockz/diagrams-svg</code>.</td></tr>
+</tbody>
+</table>
+<p>The version stays at 0.5.0 in this change. The release that carries the change is a separate, owner-approved step.</p>
+
+<h2 id="open-questions">Open questions</h2>
+<ul>
+<li>The name of each internal support package from HELP-1. The author chooses it when the shared helpers of a module are known. It is not visible to a consumer.</li>
+</ul>
+
+</main>
+</body>
+</html>

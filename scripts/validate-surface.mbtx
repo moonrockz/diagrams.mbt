@@ -1,0 +1,304 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Check the declared public surface of the library modules.
+///
+/// `pkgs/public-api.toml` declares each package that a consumer can import, in one table
+/// for each tier. Every other library package must be under an `internal/` directory.
+///
+/// - Each package under `pkgs/` without an `internal` path segment is in one table.
+/// - Each declared package exists and is not internal.
+/// - The interface (`pkg.generated.mbti`) of a declared package names no internal package.
+///
+/// Usage: `mise run validate:surface`, or `moonx scripts/validate-surface.mbtx`.
+/// It exits with 0 when the surface is valid, else with 1.
+
+///|
+/// The manifest of the declared public packages.
+let manifest_path : String = "pkgs/public-api.toml"
+
+///|
+/// The tables that the manifest can have. `transitional` holds packages that are public
+/// now and that a later task group of `encapsulate-public-api` moves under `internal/`.
+let tiers : Array[String] = ["contract", "syntax", "geometry", "transitional"]
+
+///|
+/// A library package: its name and the packages that its interface imports.
+struct Package {
+  name : String
+  interface_imports : Array[String]
+}
+
+///|
+/// The quoted strings of `text`, in order.
+fn quoted(text : String) -> Array[String] {
+  let found = []
+  let mut rest = text[:]
+  while rest.find("\"") is Some(start) {
+    let tail = rest[start + 1:]
+    guard tail.find("\"") is Some(end) else { break }
+    found.push(tail[:end].to_owned())
+    rest = tail[end + 1:]
+  }
+  found
+}
+
+///|
+/// The declared packages of the manifest text, as `(table, package)` pairs in file order.
+/// A line `[name]` starts a table. A line that starts with a quote declares one package.
+fn declared(manifest : String) -> Array[(String, String)] {
+  let entries = []
+  let mut table = ""
+  for line in manifest.split("\n") {
+    let entry = line.trim(chars=" \t\r").to_owned()
+    if entry.has_prefix("[") && entry.has_suffix("]") {
+      table = entry[1:entry.length() - 1].to_owned()
+      continue
+    }
+    guard entry.has_prefix("\"") else { continue }
+    for name in quoted(entry) {
+      entries.push((table, name))
+    }
+  }
+  entries
+}
+
+///|
+/// Whether the package path `name` has an `internal` segment.
+fn is_internal(name : String) -> Bool {
+  name.split("/").any(segment => segment.to_owned() == "internal")
+}
+
+///|
+/// The packages that the interface text `interface` imports.
+fn interface_imports(interface : String) -> Array[String] {
+  guard interface.find("import {") is Some(start) else { return [] }
+  let body = interface[start:]
+  guard body.find("}") is Some(end) else { return [] }
+  quoted(body[:end].to_owned())
+}
+
+///|
+/// The errors of the manifest text `manifest` for the library packages `packages`.
+fn surface_errors(
+  manifest : String,
+  packages : Array[Package],
+) -> Array[String] {
+  let errors = []
+  let entries = declared(manifest)
+  let tables : Map[String, String] = Map([])
+  for entry in entries {
+    let (table, name) = entry
+    if !tiers.contains(table) {
+      errors.push("\{name} is in the unknown table [\{table}]")
+    }
+    if tables.get(name) is Some(first) {
+      errors.push("\{name} is declared twice, in [\{first}] and [\{table}]")
+      continue
+    }
+    tables[name] = table
+    if is_internal(name) {
+      errors.push("\{name} is declared in [\{table}] but is internal")
+    } else if !packages.iter().any(pkg => pkg.name == name) {
+      errors.push("\{name} is declared in [\{table}] but is not a package")
+    }
+  }
+  for pkg in packages {
+    guard !is_internal(pkg.name) else { continue }
+    guard tables.contains(pkg.name) else {
+      errors.push(
+        "\{pkg.name} is importable but \{manifest_path} does not declare it; declare it or move it under internal/",
+      )
+      continue
+    }
+    for imported in pkg.interface_imports {
+      if is_internal(imported) {
+        errors.push(
+          "the interface of \{pkg.name} names the internal package \{imported}",
+        )
+      }
+    }
+  }
+  errors
+}
+
+///|
+/// The `name` value of the `moon.mod` text `manifest`.
+fn module_name(manifest : String) -> String? {
+  for line in manifest.split("\n") {
+    let entry = line.trim(chars=" \t\r").to_owned()
+    guard entry.has_prefix("name") else { continue }
+    guard quoted(entry) is [name, ..] else { continue }
+    return Some(name)
+  }
+  None
+}
+
+///|
+/// The packages at and below `dir`, which is the directory of the package `name`.
+async fn packages_below(dir : String, name : String) -> Array[Package] {
+  let found = []
+  if @fs.exists("\{dir}/moon.pkg") {
+    let interface = "\{dir}/pkg.generated.mbti"
+    found.push({
+      name,
+      interface_imports: if @fs.exists(interface) {
+        interface_imports(@fs.read_file(interface).text())
+      } else {
+        []
+      },
+    })
+  }
+  for entry in @fs.readdir(dir, sort=true) {
+    guard entry != "_build" && entry != ".mooncakes" else { continue }
+    let child = "\{dir}/\{entry}"
+    guard @fs.kind(child) is Directory else { continue }
+    for pkg in packages_below(child, "\{name}/\{entry}") {
+      found.push(pkg)
+    }
+  }
+  found
+}
+
+///|
+async fn main {
+  println("🔍 Verifying the declared public surface...")
+  guard @fs.exists(manifest_path) else {
+    println("❌ ERROR: \{manifest_path} is missing")
+    @env.exit(1)
+  }
+  let packages = []
+  for entry in @fs.readdir("pkgs", sort=true) {
+    let dir = "pkgs/\{entry}"
+    guard @fs.kind(dir) is Directory else { continue }
+    guard @fs.exists("\{dir}/moon.mod") else { continue }
+    guard module_name(@fs.read_file("\{dir}/moon.mod").text()) is Some(name) else {
+      println("❌ ERROR: \{dir}/moon.mod has no name")
+      @env.exit(1)
+    }
+    for pkg in packages_below(dir, name) {
+      packages.push(pkg)
+    }
+  }
+  let errors = surface_errors(@fs.read_file(manifest_path).text(), packages)
+  for message in errors {
+    println("❌ ERROR: \{message}")
+  }
+  if errors.is_empty() {
+    let declared_count = packages
+      .iter()
+      .filter(pkg => !is_internal(pkg.name))
+      .count()
+    println(
+      "✅ \{declared_count} public packages declared; \{packages.length() - declared_count} internal",
+    )
+  } else {
+    println("❌ Found \{errors.length()} surface error(s)")
+    @env.exit(1)
+  }
+}
+
+///|
+/// A manifest with one package in each of two tiers.
+let sample : String =
+  #|[contract]
+  #|packages = [
+  #|  "moonrockz/demo",
+  #|]
+  #|
+  #|[syntax]
+  #|packages = [
+  #|  "moonrockz/demo/ast",
+  #|]
+
+///|
+/// The packages that `sample` declares, plus one internal package.
+fn sample_packages() -> Array[Package] {
+  [
+    { name: "moonrockz/demo", interface_imports: ["moonrockz/demo/ast"], },
+    { name: "moonrockz/demo/ast", interface_imports: [], },
+    { name: "moonrockz/demo/internal/parser", interface_imports: [], },
+  ]
+}
+
+///|
+test "a declared surface with internal packages is valid" {
+  assert_eq(surface_errors(sample, sample_packages()), [])
+}
+
+///|
+test "an importable package without a declaration fails and is named" {
+  let packages = sample_packages()
+  packages.push({ name: "moonrockz/demo/printer", interface_imports: [], })
+  assert_eq(surface_errors(sample, packages), [
+    "moonrockz/demo/printer is importable but pkgs/public-api.toml does not declare it; declare it or move it under internal/",
+  ])
+}
+
+///|
+test "a stale declaration fails and is named" {
+  let packages = [
+    { name: "moonrockz/demo", interface_imports: [], },
+    { name: "moonrockz/demo/internal/ast", interface_imports: [], },
+  ]
+  assert_eq(surface_errors(sample, packages), [
+    "moonrockz/demo/ast is declared in [syntax] but is not a package",
+  ])
+  let moved = sample.replace(old="demo/ast", new="demo/internal/ast")
+  assert_eq(surface_errors(moved, packages), [
+    "moonrockz/demo/internal/ast is declared in [syntax] but is internal",
+  ])
+}
+
+///|
+test "an interface that names an internal package fails and names both" {
+  let packages = sample_packages()
+  packages[0] = {
+    name: "moonrockz/demo",
+    interface_imports: [
+      "moonbitlang/core/debug", "moonrockz/demo/internal/parser",
+    ],
+  }
+  assert_eq(surface_errors(sample, packages), [
+    "the interface of moonrockz/demo names the internal package moonrockz/demo/internal/parser",
+  ])
+}
+
+///|
+test "an unknown table and a second declaration fail" {
+  let manifest = sample +
+    "\n[private]\npackages = [\n  \"moonrockz/demo\",\n]\n"
+  assert_eq(surface_errors(manifest, sample_packages()), [
+    "moonrockz/demo is in the unknown table [private]", "moonrockz/demo is declared twice, in [contract] and [private]",
+  ])
+}
+
+///|
+test "interface imports and module names are read from their files" {
+  let interface =
+    #|// Generated using `moon info`, DON'T EDIT IT
+    #|package "moonrockz/demo"
+    #|
+    #|import {
+    #|  "moonbitlang/core/debug",
+    #|  "moonrockz/demo/ast",
+    #|}
+    #|
+    #|pub fn read(String) -> @ast.Diagram
+  assert_eq(interface_imports(interface), [
+    "moonbitlang/core/debug", "moonrockz/demo/ast",
+  ])
+  assert_eq(interface_imports("package \"moonrockz/demo\"\n"), [])
+  assert_eq(
+    module_name("name = \"moonrockz/demo\"\n\nversion = \"1.0.0\"\n"),
+    Some("moonrockz/demo"),
+  )
+  assert_true(is_internal("moonrockz/demo/internal"))
+  assert_false(is_internal("moonrockz/demo/internals"))
+}

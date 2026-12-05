@@ -314,8 +314,8 @@ test "grouped expansion retains one native explicit ID and every occurrence" {
 The existing sequence inventories retain their meanings. New
 `swimlane_diagnostic_codes` and `swimlane_conversion_diagnostic_codes` expose the
 native reader and conversion inventories. Constructed-model validation has a
-separate `diagrams/swimlane.diagnostic_codes` inventory. The low-level
-`swimlane-printer.diagnostic_codes` inventory contains `swimlane/print-limit` and
+separate `diagrams/swimlane.diagnostic_codes` inventory. The
+`swimlane_print_diagnostic_codes` inventory contains `swimlane/print-limit` and
 `swimlane/invalid-ast`.
 
 | Code | Meaning |
@@ -350,6 +350,9 @@ test "documented native diagnostic inventories match exported code" {
     "swimlane/work-limit", "swimlane/node-limit", "swimlane/edge-limit", "swimlane/depth-limit",
     "swimlane/direction", "swimlane/ownership-cycle", "swimlane/ownership", "swimlane/invalid-ast",
     "swimlane/presentation-metadata",
+  ])
+  assert_eq(@mermaid.swimlane_print_diagnostic_codes, [
+    "swimlane/print-limit", "swimlane/invalid-ast",
   ])
 }
 ```
@@ -483,9 +486,10 @@ but that phase returns no complete AST, model or output.
 ## Native state diagrams
 
 Both `stateDiagram` and `stateDiagram-v2` use native portable source processing.
-The dedicated `state-ast`, `state-cst`, `state-syntax`, `state-printer` and `state`
+The dedicated `state-ast`, `state-cst`, `state-syntax` and `state`
 packages retain typed values, source spans, hierarchy, concurrent regions,
 pseudostates, descriptions and note attachments. They do not import a renderer.
+The printer is internal; print with `print_diagram`.
 
 ```mbt check
 ///|

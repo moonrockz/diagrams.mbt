@@ -107,7 +107,7 @@ async fn main {
   consumer(
     "reader",
     ["diagrams", "diagrams-svg", "diagrams-mermaid", "diagrams-plantuml"],
-    "\"moonrockz/diagrams-mermaid/flowchart-syntax\" @syntax, \"moonrockz/diagrams-mermaid/flowchart-printer\" @printer, \"moonrockz/diagrams-mermaid/flowchart\" @conversion, \"moonrockz/diagrams-plantuml/activity\", \"moonrockz/diagrams-plantuml/envelope\"",
+    "\"moonrockz/diagrams-mermaid\" @mermaid, \"moonrockz/diagrams-plantuml/activity\", \"moonrockz/diagrams-plantuml/envelope\"",
   )
   consumer(
     "player",

@@ -24,11 +24,11 @@ tests/plantuml-acceptance/corpus.generated.mbt text eol=lf
 # Native Mermaid references and full symbol provenance use original byte digests.
 tests/zenuml-corpus/** -text
 tests/architecture-corpus/** -text
-pkgs/diagrams-svg/icons/** -text
+pkgs/diagrams-svg/internal/icons/** -text
 
 # Portable generated source must match the MoonBit generators on Windows too.
-pkgs/diagrams-svg/icons/*.mbt text eol=lf
-pkgs/diagrams-svg/icons/*.mbti text eol=lf
+pkgs/diagrams-svg/internal/icons/*.mbt text eol=lf
+pkgs/diagrams-svg/internal/icons/*.mbti text eol=lf
 pkgs/diagrams/icons/registry.generated.mbt text eol=lf
 pkgs/diagrams-mermaid/zenuml/oracle.generated_wbtest.mbt text eol=lf
 tests/architecture-acceptance/fixtures.generated.mbt text eol=lf

@@ -17,21 +17,21 @@ fn source() -> String {
 
 ///|
 fn model() -> @model.Architecture {
-  let parsed = @syntax.read(source())
-  @conversion.to_architecture(parsed.ast.unwrap()).architecture.unwrap()
+  let parsed = read_source_text(source())
+  @mermaid.to_architecture(parsed.ast.unwrap()).architecture.unwrap()
 }
 
 ///|
 test "native architecture typed source and canonical print preserve semantics" {
   let source = source()
-  let parsed = @syntax.read(source)
+  let parsed = read_source_text(source)
   assert_eq(parsed.tree.text(), source)
   assert_eq(parsed.diagnostics.length(), 0)
-  let canonical = @printer.print(parsed.ast.unwrap()).output.unwrap()
-  let again = @syntax.read(canonical)
+  let canonical = print_tree(parsed.ast.unwrap()).output.unwrap()
+  let again = read_source_text(canonical)
   assert_eq(again.diagnostics.length(), 0)
   assert_eq(again.ast, parsed.ast)
-  assert_eq(@printer.print(again.ast.unwrap()).output, Some(canonical))
+  assert_eq(print_tree(again.ast.unwrap()).output, Some(canonical))
   let model = model()
   assert_eq(model.groups.length(), 2)
   assert_eq(model.services.length(), 2)
@@ -46,12 +46,12 @@ test "native architecture typed source and canonical print preserve semantics" {
 ///|
 test "lossless metadata CRLF Unicode and safe recovery" {
   let source = "---\r\ntitle: source\r\n---\r\n%%{init: {}}%%\r\narchitecture-beta\r\n%% 😀\r\nservice a[Alpha]\r\na:Z -- L:a\r\nbroken ???\r\nservice b[Beta]\r\n"
-  let parsed = @syntax.read(source)
+  let parsed = read_source_text(source)
   assert_eq(parsed.tree.text(), source)
   assert_eq(parsed.diagnostics.length(), 2)
   assert_eq(parsed.diagnostics[0].span.unwrap().start.line, 8)
   assert_eq(parsed.ast.unwrap().statements.length(), 3)
-  let result = @conversion.to_architecture(parsed.ast.unwrap())
+  let result = @mermaid.to_architecture(parsed.ast.unwrap())
   assert_true(
     result.diagnostics.iter().any(d => d.code == "architecture/metadata-option"),
   )
@@ -302,11 +302,11 @@ test "architecture resource budgets refuse complete syntax models layout and out
       @syntax.Limits::new(alignments=0),
       @syntax.Limits::new(work=1),
     ] {
-    assert_eq(@syntax.read(text, limits~).ast, None)
+    assert_eq(read_source_text(text, limits~).ast, None)
   }
   assert_eq(
-    @printer.print(
-      @syntax.read(text).ast.unwrap(),
+    print_tree(
+      read_source_text(text).ast.unwrap(),
       limits=@syntax.Limits::new(output=1),
     ).output,
     None,
@@ -377,7 +377,7 @@ test "architecture escaping unresolved symbols and separate prefixes stay standa
 ///|
 test "architecture comments titles and malformed quotes recover on statement boundaries" {
   let text = "architecture-beta\ntitle User's topology\n%% don't interpret this quote\nservice a[First] %% don't interpret this either\nservice broken[\"unterminated\nservice next[Next]\n"
-  let read = @syntax.read(text)
+  let read = read_source_text(text)
   assert_eq(read.tree.text(), text)
   assert_eq(read.diagnostics.length(), 1)
   assert_eq(read.diagnostics[0].span.unwrap().start.line, 5)

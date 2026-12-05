@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### Added
+
+- `pkgs/public-api.toml` declares each library package that a consumer can import,
+  in the tiers `contract`, `syntax` and `geometry`. `mise run validate:surface` and
+  `mise run test:surface-consumer` check it.
+- `moonrockz/diagrams/icons`: `registry_keys()` gives the keys of the pinned
+  participant registry in lexical order.
+- `moonrockz/diagrams-mermaid`: the inventories `swimlane_print_diagnostic_codes`
+  and `zenuml_print_diagnostic_codes`.
+
+### Changed
+
+- **Breaking:** these implementation packages are internal. A consumer module
+  cannot import them. Use the replacement.
+
+  | Old import | Replacement |
+  | --- | --- |
+  | `moonrockz/diagrams-mermaid/syntax` (`parse`, `diagnostic_codes`) | `read`, `read_diagram` and `diagnostic_codes` of `moonrockz/diagrams-mermaid` |
+  | `moonrockz/diagrams-mermaid/syntax` (`arrows`) | No replacement |
+  | `moonrockz/diagrams-mermaid/printer` (`print`) | `print` and `print_diagram` of `moonrockz/diagrams-mermaid` |
+  | `moonrockz/diagrams-mermaid/flowchart-syntax` (`read`, `diagnostic_codes`) | `read_diagram` and `flowchart_diagnostic_codes` of `moonrockz/diagrams-mermaid` |
+  | `moonrockz/diagrams-mermaid/flowchart-syntax` (`check_ast`) | `print_diagram` of `moonrockz/diagrams-mermaid` reports the same findings |
+  | `moonrockz/diagrams-mermaid/flowchart-printer`, `state-printer`, `architecture-printer`, `swimlane-printer`, `zenuml-printer` (`print`) | `print_diagram` of `moonrockz/diagrams-mermaid` |
+  | `moonrockz/diagrams-mermaid/swimlane-printer` (`diagnostic_codes`) | `swimlane_print_diagnostic_codes` of `moonrockz/diagrams-mermaid` |
+  | `moonrockz/diagrams-mermaid/zenuml-printer` (`diagnostic_codes`) | `zenuml_print_diagnostic_codes` of `moonrockz/diagrams-mermaid` |
+  | `moonrockz/diagrams-svg/icons` (`registry_keys`) | `registry_keys` of `moonrockz/diagrams/icons` |
+  | `moonrockz/diagrams-svg/icons` (symbol catalog), `moonrockz/diagrams-svg/writer` | No replacement. `moonrockz/diagrams-svg` renders the symbols and writes the SVG |
+
 ## 0.5.0 - 2026-12-04
 
 Raster export, portable tree queries and a Python package. This release needs

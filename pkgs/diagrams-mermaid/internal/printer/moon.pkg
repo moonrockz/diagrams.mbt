@@ -1,0 +1,9 @@
+import {
+  "moonrockz/diagrams-mermaid/ast",
+}
+
+import {
+  "moonrockz/diagrams-mermaid/ast",
+  "moonrockz/diagrams-mermaid/internal/printer",
+  "moonrockz/diagrams-mermaid/internal/syntax",
+} for "test"

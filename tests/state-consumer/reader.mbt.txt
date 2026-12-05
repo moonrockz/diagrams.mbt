@@ -1,14 +1,15 @@
-test "fresh Mermaid state reader prints and converts without rendering imports" {
+test "fresh Mermaid state reader prints and converts through the facade" {
   for header in ["stateDiagram", "stateDiagram-v2"] {
     let source = header + "\n[*] --> Idle\nIdle --> Running : begin\nRunning --> [*]\n"
-    let read = @syntax.read(source)
+    let read = @mermaid.read_diagram(source)
     assert_eq(read.tree.text(),source)
     assert_eq(read.diagnostics,[])
-    let printed = @printer.print(read.ast.unwrap()).output.unwrap()
-    let reread = @syntax.read(printed)
+    guard read.ast is Some(State(ast)) else { fail("expected a state diagram") }
+    let printed = @mermaid.print_diagram(State(ast)).output.unwrap()
+    let reread = @mermaid.read_diagram(printed)
     assert_eq(reread.diagnostics,[])
-    assert_eq(@printer.print(reread.ast.unwrap()).output,Some(printed))
-    let view = @conversion.to_state(read.ast.unwrap()).state.unwrap()
+    assert_eq(@mermaid.print_diagram(reread.ast.unwrap()).output,Some(printed))
+    let view = @mermaid.to_state(ast).state.unwrap()
     assert_eq(view.transitions.length(),3)
     assert_true(view.states.any(s => s.role == Initial))
     assert_true(view.states.any(s => s.role == Final))

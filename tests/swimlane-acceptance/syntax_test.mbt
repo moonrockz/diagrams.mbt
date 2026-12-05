@@ -38,7 +38,7 @@ test "all frozen docs and reference semantics agree with native Mermaid 12.2.0" 
   for fixture in fixtures {
     let name = string(field(fixture, "name"))
     let source = string(field(fixture, "source"))
-    let result = @syntax.read(source)
+    let result = read_source_text(source)
     assert_eq(result.tree.text(), source)
     if !result.diagnostics.is_empty() {
       fail(
@@ -60,7 +60,7 @@ test "all frozen docs and reference semantics agree with native Mermaid 12.2.0" 
       )
     }
     let ast = result.ast.unwrap()
-    let rendered = @printer.print(ast)
+    let rendered = print_tree(ast)
     guard rendered.output is Some(printed) else {
       fail(
         name +
@@ -72,7 +72,7 @@ test "all frozen docs and reference semantics agree with native Mermaid 12.2.0" 
         .join("; "),
       )
     }
-    let again = @syntax.read(printed)
+    let again = read_source_text(printed)
     assert_eq(again.diagnostics.length(), 0)
     assert_eq(again.ast.unwrap().statements.length(), ast.statements.length())
     for i, statement in ast.statements {
@@ -88,8 +88,8 @@ test "all frozen docs and reference semantics agree with native Mermaid 12.2.0" 
         )
       }
     }
-    assert_eq(@printer.print(again.ast.unwrap()).output, Some(printed))
-    let converted = @conversion.to_swimlane(ast)
+    assert_eq(print_tree(again.ast.unwrap()).output, Some(printed))
+    let converted = @mermaid.to_swimlane(ast)
     if converted.swimlane == None {
       fail(
         name +
@@ -310,17 +310,11 @@ test "dispatch supports both kinds and rejects unsupported inputs and renderer f
 
 ///|
 test "conversion has explicit expansion and node limits" {
-  let ast = @syntax.read("swimlane-beta\nA & B --> C & D").ast.unwrap()
-  let limited = @conversion.to_swimlane(
-    ast,
-    limits=@syntax.Limits::new(edges=3),
-  )
+  let ast = read_source_text("swimlane-beta\nA & B --> C & D").ast.unwrap()
+  let limited = @mermaid.to_swimlane(ast, limits=@syntax.Limits::new(edges=3))
   assert_eq(limited.swimlane, None)
   assert_eq(limited.diagnostics[0].code, "swimlane/edge-limit")
-  let limited = @conversion.to_swimlane(
-    ast,
-    limits=@syntax.Limits::new(nodes=2),
-  )
+  let limited = @mermaid.to_swimlane(ast, limits=@syntax.Limits::new(nodes=2))
   assert_eq(limited.swimlane, None)
   assert_eq(limited.diagnostics[0].code, "swimlane/node-limit")
 }
@@ -348,7 +342,7 @@ test "shape registry manifest covers every upstream alias and vector identity" {
 ///|
 test "collapsed groups retain logical endpoints and unowned nodes stay unowned" {
   let source = "swimlane-beta\nsubgraph Lane\nsubgraph Inner\nA[Hidden]\nend\nend\nInner@{ view: collapsed }\nA --> B"
-  let converted = @conversion.to_swimlane(@syntax.read(source).ast.unwrap())
+  let converted = @mermaid.to_swimlane(read_source_text(source).ast.unwrap())
   assert_eq(converted.diagnostics.length(), 0)
   let model = converted.swimlane.unwrap()
   assert_eq(model.nodes.length(), 2)
@@ -363,7 +357,7 @@ test "every frozen vector-only native source has legible static output in both t
   for fixture in array(field(@json.parse(@corpus.reference), "fixtures")) {
     let name = string(field(fixture, "name"))
     let source = string(field(fixture, "source"))
-    let model = @conversion.to_swimlane(@syntax.read(source).ast.unwrap()).swimlane.unwrap()
+    let model = @mermaid.to_swimlane(read_source_text(source).ast.unwrap()).swimlane.unwrap()
     if model.nodes
       .iter()
       .any(node => node.shape == "image" || node.shape == "icon") {
@@ -428,7 +422,7 @@ test "canonical native source bytes are identical across all targets" {
   for fixture in array(field(@json.parse(@corpus.reference), "fixtures")) {
     let source = string(field(fixture, "source"))
     let name = string(field(fixture, "name"))
-    let printed = @printer.print(@syntax.read(source).ast.unwrap())
+    let printed = print_tree(read_source_text(source).ast.unwrap())
     guard printed.output is Some(text) else {
       fail(name + " canonical print failed")
     }
@@ -442,9 +436,9 @@ test "canonical native source bytes are identical across all targets" {
 ///|
 test "typed unknown metadata retains nonfinite scalar identities through canonical printing" {
   let source = "swimlane-beta\nA@{ custom: .nan, positive: .inf, negative: -.inf, overflow: 1e9999 }"
-  let original = @syntax.read(source).ast.unwrap()
-  let text = @printer.print(original).output.unwrap()
-  let roundtrip = @syntax.read(text).ast.unwrap()
+  let original = read_source_text(source).ast.unwrap()
+  let text = print_tree(original).output.unwrap()
+  let roundtrip = read_source_text(text).ast.unwrap()
   assert_eq(original, roundtrip)
   guard roundtrip.statements[0].kind is Nodes(nodes) else {
     fail("expected nodes")

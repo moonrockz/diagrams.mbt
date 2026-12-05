@@ -10,6 +10,8 @@ pub fn known(Reference) -> Bool
 
 pub fn normalize_key(String) -> String
 
+pub fn registry_keys() -> ReadOnlyArray[String]
+
 // Errors
 
 // Types and methods

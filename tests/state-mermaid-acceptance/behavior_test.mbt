@@ -24,13 +24,13 @@ test "typed edits drive canonical output and dispatch preserves old families" {
     })
     .to_array()
   let edited = @ast.Diagram::new(statements, header=ast.header)
-  let output = @printer.print(edited).output.unwrap()
+  let output = print_tree(edited).output.unwrap()
   assert_true(output.contains("edited [guard] / action"))
   assert_eq(
-    @printer.print(@syntax.read(output).ast.unwrap()).output,
+    print_tree(read_source_text(output).ast.unwrap()).output,
     Some(output),
   )
-  let model = @conversion.to_state(@syntax.read(output).ast.unwrap()).state.unwrap()
+  let model = @mermaid.to_state(read_source_text(output).ast.unwrap()).state.unwrap()
   assert_eq(model.states.length(), 2)
   assert_eq(model.states[0].label, model.states[1].label)
   assert_true(model.states[0].id != model.states[1].id)
@@ -47,7 +47,7 @@ test "typed edits drive canonical output and dispatch preserves old families" {
 ///|
 test "UTF16 CRLF diagnostics recover later valid statements without complete conversion" {
   let source = "stateDiagram-v2\r\nstate \"😀\" as A\r\nA -> B\r\nLater\r\n"
-  let read = @syntax.read(source)
+  let read = read_source_text(source)
   assert_eq(read.tree.text(), source)
   let diagnostic = read.diagnostics
     .iter()
@@ -68,8 +68,8 @@ test "UTF16 CRLF diagnostics recover later valid statements without complete con
       }
     }),
   )
-  assert_eq(@conversion.to_state(ast).state, None)
-  assert_eq(@printer.print(ast).output, None)
+  assert_eq(@mermaid.to_state(ast).state, None)
+  assert_eq(print_tree(ast).output, None)
 }
 
 ///|
@@ -84,24 +84,21 @@ test "every explicit state processing budget distinguishes exhaustion" {
       (@syntax.Limits::new(transitions=1), "state/transition-limit"),
       (@syntax.Limits::new(work=1), "state/work-limit"),
     ] {
-    let read = @syntax.read(source, limits~)
+    let read = read_source_text(source, limits~)
     assert_eq(read.ast, None)
     assert_true(read.diagnostics.iter().any(d => d.code == code))
   }
-  let ast = @syntax.read(source).ast.unwrap()
+  let ast = read_source_text(source).ast.unwrap()
+  assert_eq(print_tree(ast, limits=@syntax.Limits::new(output=1)).output, None)
   assert_eq(
-    @printer.print(ast, limits=@syntax.Limits::new(output=1)).output,
+    @mermaid.to_state(ast, limits=@syntax.Limits::new(states=1)).state,
     None,
   )
   assert_eq(
-    @conversion.to_state(ast, limits=@syntax.Limits::new(states=1)).state,
+    @mermaid.to_state(ast, limits=@syntax.Limits::new(work=1)).state,
     None,
   )
-  assert_eq(
-    @conversion.to_state(ast, limits=@syntax.Limits::new(work=1)).state,
-    None,
-  )
-  let errors = @syntax.read(
+  let errors = read_source_text(
     "stateDiagram-v2\nA -> B\nC -> D\nLater\n",
     limits=@syntax.Limits::new(diagnostics=1),
   )
@@ -113,7 +110,7 @@ test "every explicit state processing budget distinguishes exhaustion" {
 ///|
 test "scope ownership parallel transitions descriptions notes and direction preserve semantics" {
   let source = "stateDiagram-v2\ndirection RL\nstate Left {\n[*] --> Same\n}\nstate Right {\n[*] --> Same\nSame : entry / log\nSame : event [guard] / action\nnote left of Same : descriptive\n}\nSame --> Same : first\nSame --> Same : second\n"
-  let model = @conversion.to_state(@syntax.read(source).ast.unwrap()).state.unwrap()
+  let model = @mermaid.to_state(read_source_text(source).ast.unwrap()).state.unwrap()
   assert_eq(model.direction, RL)
   assert_eq(model.states.iter().filter(s => s.role == Initial).count(), 2)
   let same = model.states.iter().find_first(s => s.id == "Same").unwrap()
@@ -130,9 +127,9 @@ test "scope ownership parallel transitions descriptions notes and direction pres
 ///|
 test "hostile labels stay literal and source options remain inert" {
   let source = "%%{init: {'theme':'dark'}}%%\nstateDiagram-v2\nstate \"<script>alert(1)</script>\" as A\nA --> B : <img src=x onerror=alert(1)>\nclassDef x fill:red\n"
-  let read = @syntax.read(source)
+  let read = read_source_text(source)
   assert_eq(read.tree.text(), source)
-  let converted = @conversion.to_state(read.ast.unwrap())
+  let converted = @mermaid.to_state(read.ast.unwrap())
   let model = converted.state.unwrap()
   assert_eq(model.states[0].label, "<script>alert(1)</script>")
   assert_eq(model.transitions[0].label, "<img src=x onerror=alert(1)>")
@@ -145,7 +142,7 @@ test "hostile labels stay literal and source options remain inert" {
 
 ///|
 test "unrepresentable AST edits return no stale source" {
-  let ast = @syntax.read("stateDiagram-v2\nA --> B\n").ast.unwrap()
+  let ast = read_source_text("stateDiagram-v2\nA --> B\n").ast.unwrap()
   let invalid = @ast.Diagram::new([
     {
       kind: Transition(
@@ -158,14 +155,14 @@ test "unrepresentable AST edits return no stale source" {
       span: ast.statements[0].span,
     },
   ])
-  assert_eq(@printer.print(invalid).output, None)
-  assert_eq(@conversion.to_state(invalid).state, None)
+  assert_eq(print_tree(invalid).output, None)
+  assert_eq(@mermaid.to_state(invalid).state, None)
 }
 
 ///|
 test "metadata-like state IDs and quoted note text do not change source meaning" {
   let source = "stateDiagram-v2\naccTitleState : ordinary heading\naccDescrState : ordinary description\naccTitleState --> accDescrState\nnote right of accTitleState : Keep %% literal\n"
-  let model = @conversion.to_state(@syntax.read(source).ast.unwrap()).state.unwrap()
+  let model = @mermaid.to_state(read_source_text(source).ast.unwrap()).state.unwrap()
   assert_eq(model.states[0].id, "accTitleState")
   assert_eq(model.states[0].label, "ordinary heading")
   assert_eq(model.accessibility_title, None)

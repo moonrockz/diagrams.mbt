@@ -205,6 +205,36 @@ After the merge:
 Do not close a bead before its pull request merges. Do not close an epic while it has
 an open child bead, for example a bug that a review found.
 
+## Public packages
+
+A package under `pkgs/` is public when a consumer module can import it. The file
+`pkgs/public-api.toml` declares each public package in one table for its tier:
+
+| Tier | Contents | Promise |
+| --- | --- | --- |
+| `contract` | Models, facades, the query language, theme, raster and playback | The stable surface. A language binding maps this tier |
+| `syntax` | The CST and AST packages of Mermaid and PlantUML | Typed trees for tool authors. A binding maps this tier too |
+| `geometry` | The layout packages of `diagrams-svg` | Layout results and legibility checks. A binding can leave this tier out |
+| `transitional` | Packages that the `encapsulate-public-api` change still moves | Do not add a package to this table |
+
+Put each other package under an `internal/` directory of its module. MoonBit lets only
+the parent of that directory, and the packages below the parent, import it.
+
+- A new package starts under `internal/`. To make it public, add it to a tier in the
+  same pull request and give the reason in the pull request.
+- A type that a public function returns or accepts must be in a declared package. A
+  consumer cannot read the fields or call the methods of a type from an internal
+  package. When a facade needs such a type, define it in the facade or in a declared
+  package.
+- Keep a declaration `pub` only when a consumer has a use for it. A helper that only
+  sibling packages call goes to an internal package.
+- `mise run validate:surface` checks the table against the directories and the
+  `pkg.generated.mbti` files. `mise run test:surface-consumer` proves the boundary from
+  a fresh module on all four targets.
+- When a package becomes internal or a declaration is removed, add the old import and
+  its replacement to the migration table in `CHANGELOG.md`, and add the API route or
+  anchor to the retirement lists in `apps/site/fixtures/compatibility/routes.json`.
+
 ## Releases
 
 Releases run only in GitHub Actions (`.github/workflows/release.yml`, adapted

@@ -1,8 +1,8 @@
 # Mermaid state diagrams
 
 Read `stateDiagram` and `stateDiagram-v2` through the root
-`moonrockz/diagrams-mermaid` API or its dedicated `state-syntax`, `state-printer`
-and `state` packages. Compatibility follows Mermaid 12.2.0. Runtime processing
+`moonrockz/diagrams-mermaid` API. The typed trees are in the `state-ast` and
+`state-cst` packages. Compatibility follows Mermaid 12.2.0. Runtime processing
 uses MoonBit only and supports wasm, wasm-gc, js and native.
 
 ```mermaid
@@ -22,13 +22,12 @@ stateDiagram-v2
 
 `read_diagram` returns `ParsedDiagram::State` and `DiagramTree::State`.
 `to_state` returns an optional immutable `moonrockz/diagrams/state.StateDiagram`
-and diagnostics. A dedicated reader consumer needs these imports:
+and diagnostics. The parser, printer and converter packages are internal. A reader
+consumer needs one import:
 
 ```moonbit
 import {
-  "moonrockz/diagrams-mermaid/state-syntax" @syntax,
-  "moonrockz/diagrams-mermaid/state-printer" @printer,
-  "moonrockz/diagrams-mermaid/state" @conversion,
+  "moonrockz/diagrams-mermaid" @mermaid,
 }
 ```
 
@@ -36,13 +35,14 @@ The following path is checked by the fresh reader consumer on all four targets:
 
 ```moonbit
 let source = "stateDiagram-v2\n[*] --> Idle\nIdle --> Running : begin\nRunning --> [*]\n"
-let read = @syntax.read(source)
+let read = @mermaid.read_diagram(source)
 assert_eq(read.tree.text(), source)
-let ast = read.ast.unwrap()
-let canonical = @printer.print(ast).output.unwrap()
-let model = @conversion.to_state(ast).state.unwrap()
+guard read.ast is Some(State(ast)) else { fail("expected a state diagram") }
+let canonical = @mermaid.print_diagram(State(ast)).output.unwrap()
+let model = @mermaid.to_state(ast).state.unwrap()
 assert_eq(model.transitions.length(), 3)
-assert_eq(@printer.print(@syntax.read(canonical).ast.unwrap()).output, Some(canonical))
+let reread = @mermaid.read_diagram(canonical).ast.unwrap()
+assert_eq(@mermaid.print_diagram(reread).output, Some(canonical))
 ```
 
 The source tree retains comments, directives, front matter, invalid statements,

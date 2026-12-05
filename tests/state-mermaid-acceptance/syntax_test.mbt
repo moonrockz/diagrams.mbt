@@ -37,12 +37,12 @@ test "all pinned documentation and feature sources retain source and canonical t
   for fixture in array(field(@json.parse(@corpus.reference), "fixtures")) {
     let name = string(field(fixture, "name"))
     let source = string(field(fixture, "source"))
-    let result = @syntax.read(source)
+    let result = read_source_text(source)
     assert_eq(result.tree.text(), source)
     if field(fixture, "accepted") == Json(false) {
       if !result.diagnostics.iter().any(d => d.severity == Error) &&
         result.ast
-        .map(ast => @conversion.to_state(ast).state != None)
+        .map(ast => @mermaid.to_state(ast).state != None)
         .unwrap_or(false) {
         failures.push(name + " accepted a pinned refusal")
       }
@@ -50,7 +50,7 @@ test "all pinned documentation and feature sources retain source and canonical t
     }
     if name == "cases/boundary-refusal.mmd" {
       assert_true(result.diagnostics.iter().any(d => d.severity == Error))
-      assert_eq(@conversion.to_state(result.ast.unwrap()).state, None)
+      assert_eq(@mermaid.to_state(result.ast.unwrap()).state, None)
       continue
     }
     if result.diagnostics.iter().any(d => d.severity == Error) {
@@ -69,7 +69,7 @@ test "all pinned documentation and feature sources retain source and canonical t
       failures.push(name + " missing AST")
       continue
     }
-    let printed = @printer.print(ast)
+    let printed = print_tree(ast)
     guard printed.output is Some(output) else {
       failures.push(
         name +
@@ -82,13 +82,13 @@ test "all pinned documentation and feature sources retain source and canonical t
       )
       continue
     }
-    assert_eq(@syntax.read(output).ast, Some(ast))
+    assert_eq(read_source_text(output).ast, Some(ast))
     assert_eq(
-      @printer.print(@syntax.read(output).ast.unwrap()).output,
+      print_tree(read_source_text(output).ast.unwrap()).output,
       Some(output),
     )
     canonical.push(Json([Json(name), Json(output)]))
-    let converted = @conversion.to_state(ast)
+    let converted = @mermaid.to_state(ast)
     if name == "cases/reserved-root.mmd" {
       assert_eq(converted.state, None)
       assert_true(

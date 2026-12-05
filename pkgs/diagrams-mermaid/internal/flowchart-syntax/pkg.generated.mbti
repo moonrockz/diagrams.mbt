@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/flowchart-syntax"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/flowchart-ast",
+  "moonrockz/diagrams-mermaid/swimlane-cst",
+  "moonrockz/diagrams-mermaid/swimlane-syntax",
+}
+
+// Values
+pub fn check_ast(@flowchart-ast.Diagram, limits? : @swimlane-syntax.Limits) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn read(String, header? : String, limits? : @swimlane-syntax.Limits) -> ReadResult
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct ReadResult {
+  tree : @swimlane-cst.Node
+  ast : @flowchart-ast.Diagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn ReadResult::equal(Self, Self) -> Bool
+pub fn ReadResult::not_equal(Self, Self) -> Bool
+pub fn ReadResult::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

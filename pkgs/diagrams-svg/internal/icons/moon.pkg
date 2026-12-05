@@ -1,0 +1,11 @@
+import {
+  "moonrockz/diagrams/icons" @icon_ref,
+  "moonrockz/diagrams-svg/internal/writer",
+}
+
+import {
+  "moonbitlang/core/test",
+  "moonrockz/diagrams/icons" @icon_ref,
+  "moonrockz/diagrams-svg/internal/icons",
+  "moonrockz/diagrams-svg/internal/writer",
+} for "test"

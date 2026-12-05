@@ -17,8 +17,8 @@ fn string(value : Json) -> String {
 }
 
 ///|
-fn read_source(source : String) -> @syntax.ReadResult {
-  @syntax.read(source)
+fn read_source(source : String) -> Reading {
+  read_source_text(source)
 }
 
 ///|
@@ -46,7 +46,7 @@ test "all frozen flowchart docs and grammar cases read print and convert" {
       failures.push(name + " missing flowchart AST")
       continue
     }
-    let printed = @printer.print(ast)
+    let printed = print_tree(ast)
     guard printed.output is Some(output) else {
       failures.push(
         name +
@@ -59,16 +59,16 @@ test "all frozen flowchart docs and grammar cases read print and convert" {
       )
       continue
     }
-    let again = @syntax.read(output, header=ast.header)
+    let again = read_source_text(output)
     if again.ast != Some(ast) || !again.diagnostics.is_empty() {
       failures.push(name + " canonical AST differs")
       continue
     }
-    if @printer.print(again.ast.unwrap()).output != Some(output) {
+    if print_tree(again.ast.unwrap()).output != Some(output) {
       failures.push(name + " second print differs")
     }
     canonicals.push(Json([Json(name), Json(output)]))
-    let converted = @conversion.to_flowchart(ast)
+    let converted = @mermaid.to_flowchart(ast)
     guard converted.flowchart is Some(model) else {
       failures.push(
         name +
