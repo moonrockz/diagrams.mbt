@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-05
+
+A smaller public interface. Each module declares the packages that a consumer can
+import, in the tiers `contract`, `syntax` and `geometry`. Implementation packages
+and helper functions are internal. This release has breaking changes for a consumer
+that imports a parser, printer or converter package of Mermaid directly, or that
+calls a removed helper function. The tables below give each replacement. The models,
+the syntax trees, the functions of the facades and the rendered output do not change.
+
 ### Added
 
 - `pkgs/public-api.toml` declares each library package that a consumer can import,

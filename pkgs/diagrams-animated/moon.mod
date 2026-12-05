@@ -1,11 +1,11 @@
 name = "moonrockz/diagrams-animated"
 
-version = "0.5.0"
+version = "0.6.0"
 
 import {
-  "moonrockz/diagrams-raster@0.5.0",
-  "moonrockz/diagrams@0.5.0",
-  "moonrockz/diagrams-svg@0.5.0",
+  "moonrockz/diagrams-raster@0.6.0",
+  "moonrockz/diagrams@0.6.0",
+  "moonrockz/diagrams-svg@0.6.0",
 }
 
 description = "Standalone illustrative diagram playback for diagrams.mbt"

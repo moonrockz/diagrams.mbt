@@ -1,10 +1,10 @@
 name = "moonrockz/diagrams-raster"
 
-version = "0.5.0"
+version = "0.6.0"
 
 import {
-  "moonrockz/diagrams@0.5.0",
-  "moonrockz/diagrams-svg@0.5.0",
+  "moonrockz/diagrams@0.6.0",
+  "moonrockz/diagrams-svg@0.6.0",
   "Milky2018/xml@0.6.1",
   "Milky2018/svg@0.6.1",
   "mizchi/font@0.8.1",

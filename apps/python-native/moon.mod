@@ -1,12 +1,12 @@
 name = "moonrockz/diagrams-python-native"
 
-version = "0.5.0"
+version = "0.6.0"
 
 import {
-  "moonrockz/diagrams@0.5.0",
-  "moonrockz/diagrams-mermaid@0.5.0",
-  "moonrockz/bpmn@0.5.0",
-  "moonrockz/diagrams-query@0.5.0",
+  "moonrockz/diagrams@0.6.0",
+  "moonrockz/diagrams-mermaid@0.6.0",
+  "moonrockz/bpmn@0.6.0",
+  "moonrockz/diagrams-query@0.6.0",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.10",
 }

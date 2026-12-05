@@ -1,16 +1,16 @@
 name = "moonrockz/diagrams-site"
 
-version = "0.5.0"
+version = "0.6.0"
 
 import {
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.10",
   "moonrockz/telescope@0.7.0",
   "bobzhang/beautiful_mermaid@0.2.2",
-  "moonrockz/diagrams-mermaid@0.5.0",
-  "moonrockz/diagrams@0.5.0",
-  "moonrockz/diagrams-svg@0.5.0",
-  "moonrockz/diagrams-plantuml@0.5.0",
+  "moonrockz/diagrams-mermaid@0.6.0",
+  "moonrockz/diagrams@0.6.0",
+  "moonrockz/diagrams-svg@0.6.0",
+  "moonrockz/diagrams-plantuml@0.6.0",
 }
 
 description = "Static docs site generator for diagrams.mbt, excluded from publication"
