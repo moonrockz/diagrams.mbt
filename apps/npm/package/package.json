@@ -1,6 +1,6 @@
 {
   "name": "@moonrockz/diagrams",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read, edit, print, convert and render Mermaid diagrams. Compiled from the MoonBit library diagrams.mbt.",
   "license": "Apache-2.0",
   "repository": {

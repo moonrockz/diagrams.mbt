@@ -10,6 +10,8 @@
   when its version changes on `main`. See [the JavaScript docs](docs/npm/getting-started.md).
 - The first npm release of `@moonrockz/diagrams` is 0.1.0, compiled from diagrams.mbt
   0.6.0.
+- npm release 0.1.1 of `@moonrockz/diagrams` has the same contents as 0.1.0. It is
+  the first release published with npm trusted publishing.
 
 ### Changed
 
