@@ -110,21 +110,42 @@ async fn inventory(root : String, prefix~ : String = "") -> Map[String, Json] {
 }
 
 ///|
+/// The retired heading anchors that `retired` lists for `page`.
+fn retired_for(retired : Map[String, Json], page : String) -> Array[Json] {
+  match retired.get(page) {
+    Some(Array(ids)) => ids
+    _ => []
+  }
+}
+
+///|
+/// The baseline routes and anchors of `expected` that `actual` lacks.
+///
+/// `retired_pages` names the routes that a reviewed change removed, each with its
+/// reason. `retired_anchors` names the removed anchors of each page. A retired
+/// route or anchor can be absent. It can also be present, because released version
+/// trees keep their pages.
 fn missing(
   expected : Map[String, Json],
   actual : Map[String, Json],
+  retired_pages~ : Map[String, Json] = Map([]),
+  retired_anchors~ : Map[String, Json] = Map([]),
 ) -> Array[String] {
   let problems = []
   for page, ids in expected {
     match actual.get(page) {
-      None => problems.push("Missing page: " + page)
+      None =>
+        if !retired_pages.contains(page) {
+          problems.push("Missing page: " + page)
+        }
       Some(Array(found)) => {
         guard ids is Array(required) else {
           problems.push("Invalid baseline anchors for " + page)
           continue
         }
+        let retired = retired_for(retired_anchors, page)
         for id in required {
-          if !found.contains(id) {
+          if !found.contains(id) && !retired.contains(id) {
             problems.push(
               "Missing anchor: " +
               page +
@@ -139,6 +160,60 @@ fn missing(
   }
   problems.sort()
   problems
+}
+
+///|
+/// The entries of the retirement lists that name no baseline route or anchor.
+/// Such an entry is a mistake in the list, so the check rejects it.
+fn stale_retirements(
+  expected : Map[String, Json],
+  retired_pages : Map[String, Json],
+  retired_anchors : Map[String, Json],
+) -> Array[String] {
+  let problems = []
+  for page, reason in retired_pages {
+    if !expected.contains(page) {
+      problems.push("Retired page is not in the baseline: " + page)
+    } else if !(reason is String(text) && text != "") {
+      problems.push("Retired page has no reason: " + page)
+    }
+  }
+  for page, ids in retired_anchors {
+    guard expected.get(page) is Some(Array(required)) else {
+      problems.push("Retired anchors name a page outside the baseline: " + page)
+      continue
+    }
+    guard ids is Array(retired) else {
+      problems.push("Invalid retired anchors for " + page)
+      continue
+    }
+    for id in retired {
+      if !required.contains(id) {
+        problems.push(
+          "Retired anchor is not in the baseline: " +
+          page +
+          "#" +
+          (if id is String(text) { text } else { "" }),
+        )
+      }
+    }
+  }
+  problems.sort()
+  problems
+}
+
+///|
+/// The object at `key` of the baseline `fields`, or an empty map without the key.
+fn retirement_list(
+  fields : Map[String, Json],
+  key : String,
+) -> Map[String, Json] raise Failure {
+  match fields.get(key) {
+    None => Map([])
+    Some(Object(entries)) => entries
+    Some(_) =>
+      raise Failure("Invalid " + key + " in the compatibility baseline")
+  }
 }
 
 ///|
@@ -168,14 +243,21 @@ async fn main {
       fields.get("pages") is Some(Object(expected)) else {
       raise Failure("Invalid site compatibility baseline: " + path)
     }
-    let problems = missing(expected, pages)
+    let retired_pages = retirement_list(fields, "retired_pages")
+    let retired_anchors = retirement_list(fields, "retired_anchors")
+    let problems = stale_retirements(expected, retired_pages, retired_anchors)
+    for problem in missing(expected, pages, retired_pages~, retired_anchors~) {
+      problems.push(problem)
+    }
     for problem in problems {
       eprintln(problem)
     }
     if !problems.is_empty() {
       @env.exit(1)
     }
-    println("Retained \{expected.length()} legacy routes and their anchors")
+    println(
+      "Retained \{expected.length() - retired_pages.length()} legacy routes and their anchors; \{retired_pages.length()} routes are retired",
+    )
   }
 }
 
@@ -191,6 +273,65 @@ test "compatibility permits additions and rejects missing routes or anchors" {
   @test.assert_eq(
     missing(baseline, { "docs/guide/index.html": [] }).length(),
     1,
+  )
+}
+
+///|
+test "a retired route or anchor can be absent, and an unlisted one cannot" {
+  let baseline : Map[String, Json] = {
+    "api/demo/printer/index.html": ["print"],
+    "api/demo/index.html": ["read", "helper"],
+  }
+  let built : Map[String, Json] = { "api/demo/index.html": ["read"] }
+  @test.assert_eq(missing(baseline, built), [
+    "Missing page: api/demo/printer/index.html", "Missing anchor: api/demo/index.html#helper",
+  ])
+  let retired_pages : Map[String, Json] = {
+    "api/demo/printer/index.html": "internal; use demo",
+  }
+  let retired_anchors : Map[String, Json] = {
+    "api/demo/index.html": ["helper"],
+  }
+  @test.assert_eq(missing(baseline, built, retired_pages~), [
+    "Missing anchor: api/demo/index.html#helper",
+  ])
+  @test.assert_eq(missing(baseline, built, retired_pages~, retired_anchors~), [])
+  // A released tree keeps its pages, so a retired entry can be present.
+  @test.assert_eq(
+    missing(baseline, baseline, retired_pages~, retired_anchors~),
+    [],
+  )
+  // The list retires one anchor of a page, not the other anchors.
+  @test.assert_eq(
+    missing(
+      baseline,
+      { "api/demo/index.html": [] },
+      retired_pages~,
+      retired_anchors~,
+    ),
+    ["Missing anchor: api/demo/index.html#read"],
+  )
+}
+
+///|
+test "a retirement list names only baseline routes and anchors, with a reason" {
+  let baseline : Map[String, Json] = { "api/demo/index.html": ["read"] }
+  @test.assert_eq(
+    stale_retirements(
+      baseline,
+      { "api/other/index.html": "internal", "api/demo/index.html": "" },
+      { "api/demo/index.html": ["write"], "api/none/index.html": ["read"] },
+    ),
+    [
+      "Retired page has no reason: api/demo/index.html", "Retired page is not in the baseline: api/other/index.html",
+      "Retired anchor is not in the baseline: api/demo/index.html#write", "Retired anchors name a page outside the baseline: api/none/index.html",
+    ],
+  )
+  @test.assert_eq(
+    stale_retirements(baseline, { "api/demo/index.html": "internal" }, {
+      "api/demo/index.html": ["read"],
+    }),
+    [],
   )
 }
 

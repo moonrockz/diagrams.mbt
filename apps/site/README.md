@@ -136,6 +136,13 @@ The reviewed compatibility inventory is `fixtures/compatibility/routes.json`.
 Run `mise run check:site-compatibility -- --out _site/next` for a selected tree.
 Do not recapture the baseline to accept removed routes or anchors.
 
+An API route or anchor can retire only when its package became internal or its
+declaration left the public interface. Name each one in the same pull request, in
+`retired_pages` (route to reason) or `retired_anchors` (route to anchor list) of the
+fixture. The check fails for a missing route or anchor that these lists do not name,
+and for a list entry that the `pages` baseline does not have. A retired entry can
+still be present, because released version trees keep their pages.
+
 See the historical [0.2.1 adoption verification](verification-0.2.1.md) for the fresh public
 consumer, browser matrix and unchanged historical archive assembly evidence.
 
