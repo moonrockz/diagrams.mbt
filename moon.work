@@ -3,6 +3,7 @@ members = [
   "./apps/site",
   "./apps/raster-browser",
   "./apps/python-native",
+  "./apps/npm",
   "./pkgs/diagrams",
   "./pkgs/bpmn",
   "./pkgs/diagrams-query",

@@ -1,0 +1,31 @@
+{
+  "name": "@moonrockz/diagrams",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Read, edit, print, convert and render Mermaid diagrams. Compiled from the MoonBit library diagrams.mbt.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moonrockz/diagrams.mbt.git",
+    "directory": "apps/npm/package"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    "./mermaid": {
+      "types": "./mermaid.d.ts",
+      "default": "./mermaid.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "mermaid.js",
+    "mermaid.d.ts",
+    "mermaid.core.js",
+    "runtime.js",
+    "runtime.d.ts"
+  ]
+}

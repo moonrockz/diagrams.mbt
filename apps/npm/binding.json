@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "name": "mermaid",
+      "functions": [
+        { "package": "moonrockz/diagrams-mermaid", "name": "read_diagram" },
+        { "package": "moonrockz/diagrams-mermaid", "name": "print_diagram" },
+        { "package": "moonrockz/diagrams-mermaid", "name": "to_state" },
+        { "package": "moonrockz/diagrams-npm/facade", "name": "render_svg" }
+      ],
+      "complete": [],
+      "exclude": {}
+    }
+  ]
+}

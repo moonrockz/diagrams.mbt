@@ -1,0 +1,11 @@
+import {
+  "moonrockz/diagrams/render",
+  "moonrockz/diagrams-mermaid" @mermaid,
+  "moonrockz/diagrams-svg" @svg,
+}
+
+import {
+  "moonrockz/diagrams-npm/facade",
+  "moonrockz/diagrams-mermaid" @mermaid,
+  "moonrockz/diagrams-svg" @svg,
+} for "test"

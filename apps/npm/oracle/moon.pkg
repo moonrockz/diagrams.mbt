@@ -1,0 +1,12 @@
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+import {
+  "moonrockz/diagrams-mermaid" @mermaid,
+  "moonrockz/diagrams-npm/codec",
+  "moonrockz/diagrams-npm/facade",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+}

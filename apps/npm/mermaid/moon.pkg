@@ -1,0 +1,17 @@
+// The entry point `@moonrockz/diagrams/mermaid`. Each exported function takes and returns
+// JSON text; the wrapper `apps/npm/package/mermaid.js` converts plain data.
+import {
+  "moonrockz/diagrams-npm/codec",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+// The generator writes this file and its check compares it byte for byte, so the formatter
+// skips it.
+formatter(ignore: [ "exports.generated.mbt" ])

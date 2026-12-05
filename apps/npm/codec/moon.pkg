@@ -1,0 +1,40 @@
+// The packages that the generated codec reaches. `mise run npm:generate` names a missing
+// package with the alias that the generated code uses.
+import {
+  "moonbitlang/core/json",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/architecture" @diagrams_architecture,
+  "moonrockz/diagrams/flowchart" @diagrams_flowchart,
+  "moonrockz/diagrams/render" @diagrams_render,
+  "moonrockz/diagrams/state" @diagrams_state,
+  "moonrockz/diagrams-mermaid" @diagrams_mermaid,
+  "moonrockz/diagrams-mermaid/architecture-ast" @diagrams_mermaid_architecture_ast,
+  "moonrockz/diagrams-mermaid/architecture-cst" @diagrams_mermaid_architecture_cst,
+  "moonrockz/diagrams-mermaid/ast" @diagrams_mermaid_ast,
+  "moonrockz/diagrams-mermaid/cst" @diagrams_mermaid_cst,
+  "moonrockz/diagrams-mermaid/flowchart-ast" @diagrams_mermaid_flowchart_ast,
+  "moonrockz/diagrams-mermaid/limits" @diagrams_mermaid_limits,
+  "moonrockz/diagrams-mermaid/state-ast" @diagrams_mermaid_state_ast,
+  "moonrockz/diagrams-mermaid/state-cst" @diagrams_mermaid_state_cst,
+  "moonrockz/diagrams-mermaid/swimlane-ast" @diagrams_mermaid_swimlane_ast,
+  "moonrockz/diagrams-mermaid/swimlane-cst" @diagrams_mermaid_swimlane_cst,
+  "moonrockz/diagrams-mermaid/zenuml-ast" @diagrams_mermaid_zenuml_ast,
+  "moonrockz/diagrams-mermaid/zenuml-cst" @diagrams_mermaid_zenuml_cst,
+  "moonrockz/diagrams-svg" @diagrams_svg,
+  "moonrockz/diagrams-npm/facade" @diagrams_npm_facade,
+}
+
+import {
+  "moonbitlang/core/bench",
+  "moonbitlang/core/json",
+  "moonrockz/diagrams-npm/codec",
+  "moonrockz/diagrams-mermaid" @mermaid,
+  "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/swimlane-ast" @diagrams_mermaid_swimlane_ast,
+  "moonrockz/diagrams-svg" @diagrams_svg,
+  "moonrockz/diagrams-tests/state-mermaid-acceptance" @corpus,
+} for "test"
+
+// The generator writes this file and its check compares it byte for byte, so the formatter
+// skips it.
+formatter(ignore: [ "binding.generated.mbt" ])

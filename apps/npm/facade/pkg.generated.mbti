@@ -1,0 +1,18 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-npm/facade"
+
+import {
+  "moonrockz/diagrams-svg",
+  "moonrockz/diagrams/render",
+}
+
+// Values
+pub fn render_svg(String, mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

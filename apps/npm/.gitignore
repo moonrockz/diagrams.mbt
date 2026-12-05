@@ -1,0 +1,4 @@
+# The MoonBit module that the build copies into the package.
+package/*.core.js
+# The packed tarball.
+package/*.tgz
