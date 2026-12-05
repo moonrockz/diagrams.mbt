@@ -37,10 +37,10 @@ Bead: diagrams-832.3
 
 Depends on group 2.
 
-- [ ] 3.1 Apply the rule of design HELP-1 to each candidate of the Mermaid `syntax` tier packages: make package-only helpers private and move sibling-only helpers to an internal support package; verify the `pkg.generated.mbti` diff shows only the reviewed removals and `mise run test -- native` passes.
-- [ ] 3.2 Apply the rule to each candidate of the nine PlantUML packages and the PlantUML facade; verify the `pkg.generated.mbti` diff shows only the reviewed removals, and `mise run test:plantuml-consumer` and `mise run validate:plantuml-corpus` pass.
-- [ ] 3.3 Add the anchors of the removed helpers to the retirement list; verify `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
-- [ ] 3.4 List the declared packages and tiers in the `diagrams-plantuml` README, change `docs/guides/plantuml-states.md` if it names a removed helper, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
+- [x] 3.1 Apply the rule of design HELP-1 to each candidate of the Mermaid `syntax` tier packages: make package-only helpers private and move sibling-only helpers to an internal support package; verify the `pkg.generated.mbti` diff shows only the reviewed removals and `mise run test -- native` passes.
+- [x] 3.2 Apply the rule to each candidate of the nine PlantUML packages and the PlantUML facade; verify the `pkg.generated.mbti` diff shows only the reviewed removals, and `mise run test:plantuml-consumer` and `mise run validate:plantuml-corpus` pass.
+- [x] 3.3 Add the anchors of the removed helpers to the retirement list; verify `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
+- [x] 3.4 List the declared packages and tiers in the `diagrams-plantuml` README, change `docs/guides/plantuml-states.md` if it names a removed helper, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
 
 ## 4. Remove the helpers of the renderer, query and model packages
 
