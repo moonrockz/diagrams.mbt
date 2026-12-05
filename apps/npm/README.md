@@ -21,7 +21,9 @@ published to mooncakes.io. The openspec change `publish-npm-package` has the des
   the interfaces of the packages that `binding.json` reaches.
   `mise run validate:npm-binding` fails when a generated file is not current.
 - `mise run npm:build` builds each entry package for the `js` target and copies the
-  module to `package/<entry>.core.js`.
+  module to `package/<entry>.core.js`. It copies the license files and writes the root
+  entry point `package/index.js` with the version of `package/package.json` and the
+  library version of the root `moon.mod`. These files are not tracked.
 - `mise run test:npm` builds the package, type-checks and runs the TypeScript consumer,
   checks the example blocks of the README and `docs/npm` against the example files,
   builds the oracle, writes the oracle results and runs the Node.js tests.

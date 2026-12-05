@@ -1,5 +1,7 @@
 # The MoonBit module that the build copies into the package.
 package/*.core.js
+# The root entry point that the build writes from package.json and moon.mod.
+package/index.js
 # The license files that the build copies into the package.
 package/LICENSE
 package/third_party/
