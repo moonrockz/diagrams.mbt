@@ -24,9 +24,8 @@ import {
 let manifest_path : String = "pkgs/public-api.toml"
 
 ///|
-/// The tables that the manifest can have. `transitional` holds packages that are public
-/// now and that a later task group of `encapsulate-public-api` moves under `internal/`.
-let tiers : Array[String] = ["contract", "syntax", "geometry", "transitional"]
+/// The tables that the manifest can have: one for each tier.
+let tiers : Array[String] = ["contract", "syntax", "geometry"]
 
 ///|
 /// A library package: its name and the packages that its interface imports.
@@ -276,6 +275,17 @@ test "an unknown table and a second declaration fail" {
     "\n[private]\npackages = [\n  \"moonrockz/demo\",\n]\n"
   assert_eq(surface_errors(manifest, sample_packages()), [
     "moonrockz/demo is in the unknown table [private]", "moonrockz/demo is declared twice, in [contract] and [private]",
+  ])
+}
+
+///|
+test "a transitional table is not a tier and fails" {
+  let packages = sample_packages()
+  packages.push({ name: "moonrockz/demo/printer", interface_imports: [], })
+  let manifest = sample +
+    "\n[transitional]\npackages = [\n  \"moonrockz/demo/printer\",\n]\n"
+  assert_eq(surface_errors(manifest, packages), [
+    "moonrockz/demo/printer is in the unknown table [transitional]",
   ])
 }
 

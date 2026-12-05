@@ -70,8 +70,3 @@ packages = [
   "moonrockz/diagrams-svg/railroad-layout",
   "moonrockz/diagrams-svg/data-tree-layout",
 ]
-
-# No package is transitional now. The last task group of encapsulate-public-api removes this table.
-[transitional]
-packages = [
-]
