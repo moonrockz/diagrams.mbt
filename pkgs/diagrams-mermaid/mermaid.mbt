@@ -28,8 +28,9 @@ pub fn print(diagram : @ast.Diagram) -> String {
 
 ///|
 /// The sequence model of `diagram`, with the conversion diagnostics.
-pub fn to_sequence(diagram : @ast.Diagram) -> @sequence.Conversion {
-  @sequence.to_sequence(diagram)
+pub fn to_sequence(diagram : @ast.Diagram) -> SequenceConversion {
+  let converted = @sequence.to_sequence(diagram)
+  { sequence: converted.sequence, diagnostics: converted.diagnostics, }
 }
 
 ///|

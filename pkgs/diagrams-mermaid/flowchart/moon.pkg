@@ -1,8 +1,0 @@
-import {
-  "moonbitlang/core/debug",
-  "moonrockz/diagrams",
-  "moonrockz/diagrams/flowchart" @model,
-  "moonrockz/diagrams-mermaid/flowchart-ast" @flow_ast,
-  "moonrockz/diagrams-mermaid/swimlane-ast" @ast,
-  "moonrockz/diagrams-mermaid/swimlane-syntax" @syntax,
-}

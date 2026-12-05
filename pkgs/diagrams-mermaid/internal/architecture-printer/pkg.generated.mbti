@@ -4,11 +4,11 @@ package "moonrockz/diagrams-mermaid/internal/architecture-printer"
 import {
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/architecture-ast",
-  "moonrockz/diagrams-mermaid/architecture-syntax",
+  "moonrockz/diagrams-mermaid/limits",
 }
 
 // Values
-pub fn print(@architecture-ast.Diagram, limits? : @architecture-syntax.Limits) -> PrintResult
+pub fn print(@architecture-ast.Diagram, limits? : @limits.ArchitectureLimits) -> PrintResult
 
 // Errors
 

@@ -1,0 +1,49 @@
+///|
+let source : String = "stateDiagram-v2\nstate \"Waiting\" as Idle\n[*] --> Idle\nIdle --> Running : begin\nRunning --> [*]\n"
+
+///|
+test "a consumer converts a state tree with its own limits and reads the result" {
+  let limits = @limits.StateLimits::new(states=16, transitions=16)
+  let read = @mermaid.read_diagram(source, state_limits=limits)
+  assert_eq(read.diagnostics, [])
+  guard read.ast is Some(State(tree)) else { fail("expected a state diagram") }
+  let converted : @mermaid.StateConversion = @mermaid.to_state(tree, limits~)
+  assert_eq(converted.diagnostics, [])
+  let model : @state.StateDiagram = converted.state.unwrap()
+  assert_eq(model.transitions.length(), 3)
+  assert_true(model.states.any(s => s.label == "Waiting"))
+  // A limit that the tree exceeds gives findings and no model.
+  let refused = @mermaid.to_state(tree, limits=@limits.StateLimits::new(states=1))
+  assert_true(refused.state is None)
+  assert_true(refused.diagnostics.length() > 0)
+}
+
+///|
+test "a consumer changes a state label in the typed tree and prints the tree" {
+  guard @mermaid.read_diagram(source).ast is Some(State(tree)) else {
+    fail("expected a state diagram")
+  }
+  let statements : Array[@ast.Statement] = []
+  for statement in tree.statements {
+    match statement.kind {
+      State(id~, label=Some(_), role~, description~, classes~) =>
+        statements.push({
+          kind: State(id~, label=Some("Ready"), role~, description~, classes~),
+          span: statement.span,
+        })
+      _ => statements.push(statement)
+    }
+  }
+  let edited = @ast.Diagram::new(statements, header=tree.header)
+  let printed : @mermaid.DiagramPrintResult = @mermaid.print_diagram(State(edited))
+  assert_eq(printed.diagnostics, [])
+  let text = printed.output.unwrap()
+  assert_true(text.contains("Ready"))
+  assert_false(text.contains("Waiting"))
+  guard @mermaid.read_diagram(text).ast is Some(State(reread)) else {
+    fail("expected a state diagram")
+  }
+  assert_true(
+    @mermaid.to_state(reread).state.unwrap().states.any(s => s.label == "Ready"),
+  )
+}

@@ -11,7 +11,7 @@ struct Reading {
 /// Read flowchart source through the facade.
 fn read_source_text(
   source : String,
-  limits~ : @shared.Limits = @shared.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
 ) -> Reading {
   let result = @mermaid.read_diagram(source, limits~)
   {
@@ -28,7 +28,7 @@ fn read_source_text(
 /// Print a typed flowchart diagram through the facade.
 fn print_tree(
   ast : @ast.Diagram,
-  limits~ : @shared.Limits = @shared.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
 ) -> @mermaid.DiagramPrintResult {
   @mermaid.print_diagram(Flowchart(ast), limits~)
 }

@@ -38,7 +38,7 @@ fn parent(value : String?) -> String {
 ///|
 pub fn print(
   diagram : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
 ) -> PrintResult {
   let out = StringBuilder()
   let mut work = 0

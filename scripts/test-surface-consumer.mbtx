@@ -13,6 +13,8 @@ import {
 ///
 /// - One temporary module imports each package that `pkgs/public-api.toml` declares and
 ///   builds its test on wasm, wasm-gc, js and native.
+/// - One temporary module runs the Mermaid scenarios of `tests/surface-consumer/` with
+///   declared packages only, on the same targets.
 /// - For each library module that has an internal package, one temporary module imports
 ///   that package. The build must fail with the visibility error of the compiler.
 ///
@@ -127,12 +129,14 @@ async fn first_internal(
 
 ///|
 /// Write the consumer `name` to the directory `dir`. Its workspace has the consumer
-/// and each library module of this checkout.
+/// and each library module of this checkout. `imports` is the text of `moon.pkg`
+/// and `source` is the text of the test file.
 async fn write_consumer(
   dir : String,
   name : String,
   modules : Array[Module],
-  packages : Array[String],
+  imports : String,
+  source : String,
 ) -> Unit {
   let members = ["\".\""]
   for m in modules {
@@ -142,11 +146,51 @@ async fn write_consumer(
   }
   @fs.write_file("\{dir}/moon.mod", consumer_manifest(name, modules))
   @fs.write_file("\{dir}/moon.work", "members = [\{members.join(", ")}]\n")
-  @fs.write_file("\{dir}/moon.pkg", test_imports(packages))
-  @fs.write_file(
-    "\{dir}/consumer_test.mbt",
-    "test \"a fresh consumer builds with these imports\" {\n  assert_true(true)\n}\n",
-  )
+  @fs.write_file("\{dir}/moon.pkg", imports)
+  @fs.write_file("\{dir}/consumer_test.mbt", source)
+}
+
+///|
+/// The test file of a consumer that only imports packages.
+let import_only : String = "test \"a fresh consumer builds with these imports\" {\n  assert_true(true)\n}\n"
+
+///|
+/// The packages that the Mermaid scenarios import, with their aliases.
+let mermaid_imports : Array[(String, String)] = [
+  ("moonrockz/diagrams-mermaid", "mermaid"),
+  ("moonrockz/diagrams-mermaid/limits", "limits"),
+  ("moonrockz/diagrams-mermaid/state-ast", "ast"),
+  ("moonrockz/diagrams/state", "state"),
+]
+
+///|
+/// The fixture of the Mermaid scenarios.
+let mermaid_fixture : String = "tests/surface-consumer/mermaid.mbt.txt"
+
+///|
+/// The entries of `imports` that `packages` does not declare.
+fn undeclared(
+  imports : Array[(String, String)],
+  packages : Array[String],
+) -> Array[String] {
+  imports
+  .iter()
+  .filter(entry => !packages.contains(entry.0))
+  .map(entry => entry.0)
+  .to_array()
+}
+
+///|
+/// The `import` list of a `moon.pkg` file that imports `imports` for tests, each
+/// with its alias.
+fn aliased_imports(imports : Array[(String, String)]) -> String {
+  let text = StringBuilder()
+  text.write_string("import {\n")
+  for entry in imports {
+    text.write_string("  \"\{entry.0}\" @\{entry.1},\n")
+  }
+  text.write_string("} for \"test\"\n")
+  text.to_string()
 }
 
 ///|
@@ -181,7 +225,13 @@ async fn main {
   // Each declared package is importable, on each target.
   let dir = @fs.tmpdir(prefix="surface-public")
   defer @fs.rmdir(dir, recursive=true)
-  write_consumer(dir, "surface-public", modules, packages)
+  write_consumer(
+    dir,
+    "surface-public",
+    modules,
+    test_imports(packages),
+    import_only,
+  )
   for target in ["wasm", "wasm-gc", "js", "native"] {
     let code = @process.run(
       moon,
@@ -205,13 +255,53 @@ async fn main {
     )
   }
 
+  // A consumer reads, converts, edits and prints Mermaid with declared packages only.
+  let leaked = undeclared(mermaid_imports, packages)
+  guard leaked.is_empty() else {
+    eprintln(
+      "The Mermaid scenarios import packages that are not declared: \{leaked.join(", ")}",
+    )
+    @env.exit(1)
+  }
+  let dir = @fs.tmpdir(prefix="surface-mermaid")
+  defer @fs.rmdir(dir, recursive=true)
+  write_consumer(
+    dir,
+    "surface-mermaid",
+    modules,
+    aliased_imports(mermaid_imports),
+    @fs.read_file(mermaid_fixture).text(),
+  )
+  for target in ["wasm", "wasm-gc", "js", "native"] {
+    let code = @process.run(
+      moon,
+      [
+        "test", "--target", target, "--deny-warn", "-p", "qualification/surface-mermaid",
+      ],
+      cwd=dir,
+      stdout=@stdio.stdout,
+      stderr=@stdio.stderr,
+    )
+    if code != 0 {
+      eprintln("The Mermaid scenarios of a fresh consumer failed: \{target}")
+      @env.exit(if code > 0 { code } else { 1 })
+    }
+    println("Fresh consumer of the Mermaid facade passed: \{target}")
+  }
+
   // An internal package is not importable.
   let mut refused = 0
   for m in modules {
     guard first_internal(m.dir, m.name) is Some(internal) else { continue }
     let dir = @fs.tmpdir(prefix="surface-internal")
     defer @fs.rmdir(dir, recursive=true)
-    write_consumer(dir, "surface-internal", modules, [internal])
+    write_consumer(
+      dir,
+      "surface-internal",
+      modules,
+      test_imports([internal]),
+      import_only,
+    )
     let (code, out) = @process.collect_output_merged(
       moon,
       ["check", "--target", "wasm-gc"],
@@ -272,4 +362,21 @@ test "a module manifest gives its name and version" {
   assert_eq(field(manifest, "name"), Some("moonrockz/demo"))
   assert_eq(field(manifest, "version"), Some("1.2.3"))
   assert_eq(field(manifest, "license"), None)
+}
+
+///|
+test "the Mermaid scenarios can import declared packages only" {
+  let packages = ["moonrockz/demo", "moonrockz/demo/ast"]
+  assert_eq(undeclared([("moonrockz/demo", "demo")], packages), [])
+  assert_eq(
+    undeclared(
+      [("moonrockz/demo", "demo"), ("moonrockz/demo/internal/parser", "parser")],
+      packages,
+    ),
+    ["moonrockz/demo/internal/parser"],
+  )
+  assert_eq(
+    aliased_imports([("moonrockz/demo", "demo")]),
+    "import {\n  \"moonrockz/demo\" @demo,\n} for \"test\"\n",
+  )
 }

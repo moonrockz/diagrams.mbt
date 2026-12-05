@@ -4,14 +4,14 @@ package "moonrockz/diagrams-mermaid/internal/swimlane-printer"
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams-mermaid/swimlane-ast",
-  "moonrockz/diagrams-mermaid/swimlane-syntax",
 }
 
 // Values
 pub let diagnostic_codes : ReadOnlyArray[String]
 
-pub fn print(@swimlane-ast.Diagram, limits? : @swimlane-syntax.Limits, header? : String, diagnostic_prefix? : String) -> Printed
+pub fn print(@swimlane-ast.Diagram, limits? : @limits.SwimlaneLimits, header? : String, diagnostic_prefix? : String) -> Printed
 
 // Errors
 

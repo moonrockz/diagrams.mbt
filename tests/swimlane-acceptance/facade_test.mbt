@@ -11,7 +11,7 @@ struct Reading {
 /// Read swimlane source through the facade.
 fn read_source_text(
   source : String,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
 ) -> Reading {
   let result = @mermaid.read_diagram(source, limits~)
   {
@@ -28,7 +28,7 @@ fn read_source_text(
 /// Print a typed swimlane diagram through the facade.
 fn print_tree(
   ast : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
 ) -> @mermaid.DiagramPrintResult {
   @mermaid.print_diagram(Swimlane(ast), limits~)
 }

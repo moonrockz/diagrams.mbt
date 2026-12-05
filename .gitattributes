@@ -15,7 +15,7 @@ tests/corpus/mermaid-swimlanes/** -text
 
 # Generated reference/table source is compared byte-for-byte by its MoonBit task.
 tests/swimlane-acceptance/corpus.generated.mbt text eol=lf
-pkgs/diagrams-mermaid/swimlane-syntax/entities.generated.mbt text eol=lf
+pkgs/diagrams-mermaid/internal/swimlane-syntax/entities.generated.mbt text eol=lf
 
 # PlantUML fixtures and the reference report have frozen byte digests.
 tests/corpus/plantuml-1.2026.9/** -text
@@ -30,7 +30,7 @@ pkgs/diagrams-svg/internal/icons/** -text
 pkgs/diagrams-svg/internal/icons/*.mbt text eol=lf
 pkgs/diagrams-svg/internal/icons/*.mbti text eol=lf
 pkgs/diagrams/icons/registry.generated.mbt text eol=lf
-pkgs/diagrams-mermaid/zenuml/oracle.generated_wbtest.mbt text eol=lf
+pkgs/diagrams-mermaid/internal/zenuml/oracle.generated_wbtest.mbt text eol=lf
 tests/architecture-acceptance/fixtures.generated.mbt text eol=lf
 
 # State compatibility inputs preserve pinned upstream bytes on Windows too.

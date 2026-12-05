@@ -11,7 +11,7 @@ struct Reading {
 /// Read architecture source through the facade.
 fn read_source_text(
   source : String,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
 ) -> Reading {
   let result = @mermaid.read_diagram(source, architecture_limits=limits)
   {
@@ -28,7 +28,7 @@ fn read_source_text(
 /// Print a typed architecture diagram through the facade.
 fn print_tree(
   ast : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
 ) -> @mermaid.DiagramPrintResult {
   @mermaid.print_diagram(Architecture(ast), architecture_limits=limits)
 }

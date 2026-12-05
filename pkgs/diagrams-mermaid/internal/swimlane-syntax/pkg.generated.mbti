@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/swimlane-syntax"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/swimlane-ast",
+  "moonrockz/diagrams-mermaid/swimlane-cst",
+}
+
+// Values
+pub fn decode_content(String) -> String
+
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn front_matter_title(String, limits? : @limits.SwimlaneLimits) -> (String?, String?)
+
+pub fn is_space(Int32) -> Bool
+
+pub fn read(String, limits? : @limits.SwimlaneLimits, header? : String, diagnostic_prefix? : String, accepted_headers? : ArrayView[String]) -> ReadResult
+
+pub fn trim_space(String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct ReadResult {
+  tree : @swimlane-cst.Node
+  ast : @swimlane-ast.Diagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn ReadResult::equal(Self, Self) -> Bool
+pub fn ReadResult::not_equal(Self, Self) -> Bool
+pub fn ReadResult::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

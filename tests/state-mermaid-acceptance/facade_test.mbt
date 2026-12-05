@@ -11,7 +11,7 @@ struct Reading {
 /// Read state source through the facade.
 fn read_source_text(
   source : String,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.StateLimits = @limits.StateLimits::new(),
 ) -> Reading {
   let result = @mermaid.read_diagram(source, state_limits=limits)
   {
@@ -28,7 +28,7 @@ fn read_source_text(
 /// Print a typed state diagram through the facade.
 fn print_tree(
   ast : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.StateLimits = @limits.StateLimits::new(),
 ) -> @mermaid.DiagramPrintResult {
   @mermaid.print_diagram(State(ast), state_limits=limits)
 }

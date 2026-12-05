@@ -44,6 +44,12 @@ test "printer limits bound constructed path lengths and output" {
   }
   let ast = @ast.Diagram::new([huge])
   assert_eq(print(ast).output, None)
-  assert_eq(print(original, limits=@syntax.Limits::new(output=10)).output, None)
-  assert_eq(print(original, limits=@syntax.Limits::new(work=0)).output, None)
+  assert_eq(
+    print(original, limits=@limits.SwimlaneLimits::new(output=10)).output,
+    None,
+  )
+  assert_eq(
+    print(original, limits=@limits.SwimlaneLimits::new(work=0)).output,
+    None,
+  )
 }

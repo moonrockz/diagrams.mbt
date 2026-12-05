@@ -16,7 +16,7 @@ test "annotated calls creation and exception roles render through public dispatc
   let snapshot = @test.Test("annotated interaction")
   snapshot.write(output)
   snapshot.snapshot(filename="interaction.svg")
-  let sequence = @zenuml.convert(@syntax.read(source).ast.unwrap()).sequence.unwrap()
+  let sequence = @mermaid.to_zenuml_sequence(read_zenuml(source).ast.unwrap()).sequence.unwrap()
   let layout = @layout.layout(sequence)
   assert_true(layout.participants[0].icon_box is Some(_))
   for palette in [@theme.Theme::classic().dark, @theme.Theme::classic().light] {
@@ -62,8 +62,8 @@ test "symbols survive render properties isolated definitions playback and export
 
 ///|
 test "exception playback requires ordered explicit sections without inferred finally" {
-  let sequence = @zenuml.convert(
-    @syntax.read(
+  let sequence = @mermaid.to_zenuml_sequence(
+    read_zenuml(
       "zenuml\ntry {\nA->B: success\n} catch(problem) {\nB->A: failed\n} finally {\nA->B: cleanup\n}",
     ).ast.unwrap(),
   ).sequence.unwrap()
@@ -100,7 +100,7 @@ test "unknown symbols identify their names visibly and creation symbols fit meas
   )
   assert_true(result.diagnostics.iter().any(d => d.code == "svg/unknown-icon"))
   assert_true(result.output.unwrap().contains("[zenuml:missingsymbol]"))
-  let sequence = @zenuml.convert(@syntax.read(source()).ast.unwrap()).sequence.unwrap()
+  let sequence = @mermaid.to_zenuml_sequence(read_zenuml(source()).ast.unwrap()).sequence.unwrap()
   let geometry = @layout.layout(sequence)
   let worker = geometry.participants
     .iter()

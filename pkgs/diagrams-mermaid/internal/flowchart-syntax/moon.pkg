@@ -1,7 +1,8 @@
 import {
+  "moonrockz/diagrams-mermaid/limits",
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/flowchart-ast" @ast,
   "moonrockz/diagrams-mermaid/swimlane-cst" @cst,
-  "moonrockz/diagrams-mermaid/swimlane-syntax" @shared,
+  "moonrockz/diagrams-mermaid/internal/swimlane-syntax" @shared,
 }

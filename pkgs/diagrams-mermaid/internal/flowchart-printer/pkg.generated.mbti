@@ -4,11 +4,11 @@ package "moonrockz/diagrams-mermaid/internal/flowchart-printer"
 import {
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/flowchart-ast",
-  "moonrockz/diagrams-mermaid/swimlane-syntax",
+  "moonrockz/diagrams-mermaid/limits",
 }
 
 // Values
-pub fn print(@flowchart-ast.Diagram, limits? : @swimlane-syntax.Limits) -> Printed
+pub fn print(@flowchart-ast.Diagram, limits? : @limits.SwimlaneLimits) -> Printed
 
 // Errors
 

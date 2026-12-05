@@ -19,7 +19,7 @@ fn endpoint(id : String, classes : ReadOnlyArray[String]) -> String {
 /// native grammar. Invalid edits never fall back to the original source.
 pub fn print(
   diagram : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.StateLimits = @limits.StateLimits::new(),
 ) -> Printed {
   fn failed(code : String, message : String) -> Printed {
     { output: None, diagnostics: [@diagrams.Diagnostic::error(code, message)], }
@@ -153,7 +153,7 @@ pub fn print(
   let output = out.to_string()
   let checked = @syntax.read(
     output,
-    limits=@syntax.Limits::new(
+    limits=@limits.StateLimits::new(
       source=limits.output,
       output=limits.output,
       states=limits.states,

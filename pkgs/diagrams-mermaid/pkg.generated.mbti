@@ -4,29 +4,25 @@ package "moonrockz/diagrams-mermaid"
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
-  "moonrockz/diagrams-mermaid/architecture",
   "moonrockz/diagrams-mermaid/architecture-ast",
   "moonrockz/diagrams-mermaid/architecture-cst",
-  "moonrockz/diagrams-mermaid/architecture-syntax",
   "moonrockz/diagrams-mermaid/ast",
   "moonrockz/diagrams-mermaid/cst",
-  "moonrockz/diagrams-mermaid/flowchart",
   "moonrockz/diagrams-mermaid/flowchart-ast",
-  "moonrockz/diagrams-mermaid/sequence",
-  "moonrockz/diagrams-mermaid/state",
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams-mermaid/state-ast",
   "moonrockz/diagrams-mermaid/state-cst",
-  "moonrockz/diagrams-mermaid/state-syntax",
-  "moonrockz/diagrams-mermaid/swimlane",
   "moonrockz/diagrams-mermaid/swimlane-ast",
   "moonrockz/diagrams-mermaid/swimlane-cst",
-  "moonrockz/diagrams-mermaid/swimlane-syntax",
-  "moonrockz/diagrams-mermaid/zenuml",
   "moonrockz/diagrams-mermaid/zenuml-ast",
   "moonrockz/diagrams-mermaid/zenuml-cst",
-  "moonrockz/diagrams-mermaid/zenuml-syntax",
   "moonrockz/diagrams-svg",
+  "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/sequence",
+  "moonrockz/diagrams/state",
+  "moonrockz/diagrams/swimlane",
 }
 
 // Values
@@ -44,11 +40,11 @@ pub let flowchart_diagnostic_codes : ReadOnlyArray[String]
 
 pub fn print(@ast.Diagram) -> String
 
-pub fn print_diagram(ParsedDiagram, limits? : @swimlane-syntax.Limits, zenuml_limits? : @zenuml-syntax.Limits, architecture_limits? : @architecture-syntax.Limits, state_limits? : @state-syntax.Limits) -> DiagramPrintResult
+pub fn print_diagram(ParsedDiagram, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits) -> DiagramPrintResult
 
 pub fn read(String) -> ReadResult
 
-pub fn read_diagram(String, limits? : @swimlane-syntax.Limits, zenuml_limits? : @zenuml-syntax.Limits, architecture_limits? : @architecture-syntax.Limits, state_limits? : @state-syntax.Limits) -> DiagramReadResult
+pub fn read_diagram(String, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits) -> DiagramReadResult
 
 pub fn render_svg(String, renderer? : @diagrams-svg.SvgRenderer) -> @render.Rendered
 
@@ -62,17 +58,17 @@ pub let swimlane_diagnostic_codes : ReadOnlyArray[String]
 
 pub let swimlane_print_diagnostic_codes : ReadOnlyArray[String]
 
-pub fn to_architecture(@architecture-ast.Diagram, limits? : @architecture-syntax.Limits, id? : String) -> @architecture.Conversion
+pub fn to_architecture(@architecture-ast.Diagram, limits? : @limits.ArchitectureLimits, id? : String) -> ArchitectureConversion
 
-pub fn to_flowchart(@flowchart-ast.Diagram, limits? : @swimlane-syntax.Limits, id? : String) -> @flowchart.Conversion
+pub fn to_flowchart(@flowchart-ast.Diagram, limits? : @limits.SwimlaneLimits, id? : String) -> FlowchartConversion
 
-pub fn to_sequence(@ast.Diagram) -> @sequence.Conversion
+pub fn to_sequence(@ast.Diagram) -> SequenceConversion
 
-pub fn to_state(@state-ast.Diagram, limits? : @state-syntax.Limits, id? : String) -> @state.Conversion
+pub fn to_state(@state-ast.Diagram, limits? : @limits.StateLimits, id? : String) -> StateConversion
 
-pub fn to_swimlane(@swimlane-ast.Diagram, limits? : @swimlane-syntax.Limits, id? : String) -> @swimlane.Conversion
+pub fn to_swimlane(@swimlane-ast.Diagram, limits? : @limits.SwimlaneLimits, id? : String) -> SwimlaneConversion
 
-pub fn to_zenuml_sequence(@zenuml-ast.Diagram, limits? : @zenuml-syntax.Limits) -> @zenuml.Conversion
+pub fn to_zenuml_sequence(@zenuml-ast.Diagram, limits? : @limits.ZenumlLimits) -> ZenumlConversion
 
 pub let zenuml_conversion_diagnostic_codes : ReadOnlyArray[String]
 
@@ -83,6 +79,11 @@ pub let zenuml_print_diagnostic_codes : ReadOnlyArray[String]
 // Errors
 
 // Types and methods
+pub struct ArchitectureConversion {
+  architecture : @architecture.Architecture?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
 #derive(Eq, @debug.Debug)
 pub struct DiagramPrintResult {
   output : String?
@@ -118,6 +119,15 @@ pub fn DiagramTree::text(Self) -> String
 pub fn DiagramTree::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub struct FlowchartConversion {
+  flowchart : @flowchart.Flowchart?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn FlowchartConversion::equal(Self, Self) -> Bool
+pub fn FlowchartConversion::not_equal(Self, Self) -> Bool
+pub fn FlowchartConversion::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub(all) enum ParsedDiagram {
   State(@state-ast.Diagram)
   Flowchart(@flowchart-ast.Diagram)
@@ -135,6 +145,34 @@ pub struct ReadResult {
   ast : @ast.Diagram?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
 }
+
+pub struct SequenceConversion {
+  sequence : @sequence.Sequence
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub struct StateConversion {
+  state : @state.StateDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct SwimlaneConversion {
+  swimlane : @swimlane.Swimlane?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn SwimlaneConversion::equal(Self, Self) -> Bool
+pub fn SwimlaneConversion::not_equal(Self, Self) -> Bool
+pub fn SwimlaneConversion::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct ZenumlConversion {
+  sequence : @sequence.Sequence?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn ZenumlConversion::equal(Self, Self) -> Bool
+pub fn ZenumlConversion::not_equal(Self, Self) -> Bool
+pub fn ZenumlConversion::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 
