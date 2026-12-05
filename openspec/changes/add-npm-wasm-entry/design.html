@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-npm-wasm-entry: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.meta { color: var(--muted); }
+.toc, pre, details { background: var(--panel); border: 1px solid var(--line);
+  border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { overflow-x: auto; } pre code { overflow-wrap: normal; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left;
+  overflow-wrap: anywhere; }
+svg { max-width: 100%; height: auto; }
+@media print { main { max-width: none; padding: 0; } pre, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>add-npm-wasm-entry: design</h1>
+<p class="meta">OpenSpec change add-npm-wasm-entry | 2026-12-05 | proposed, waiting for owner approval</p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+<li><a href="#migration">Migration plan</a></li>
+<li><a href="#open-questions">Open questions</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a> for the motivation. The requirements are in
+<a href="specs/npm-package/spec.md">specs/npm-package/spec.md</a>.</p>
+<p>The npm package has these layers today (change <code>publish-npm-package</code>, now
+archived):</p>
+<ul>
+<li>The MoonBit entry package <code>apps/npm/mermaid</code> is a <code>foreign_library</code>
+for the <code>js</code> target only. Its generated file <code>exports.generated.mbt</code> has
+26 functions with <code>#export_name</code>. Each function takes JSON text and gives JSON text
+(design DATA-3 of that change). The codec <code>apps/npm/codec</code> and the adapter
+<code>apps/npm/facade</code> already pass their tests on <code>wasm</code>, <code>wasm-gc</code>,
+<code>js</code> and <code>native</code>.</li>
+<li><code>npm:build</code> compiles the entry package with <code>moon build --target js
+--release</code> and copies the module to <code>apps/npm/package/mermaid.core.js</code>.</li>
+<li>The generated wrapper <code>mermaid.js</code> imports <code>./mermaid.core.js</code> as
+<code>core</code>. Each function changes plain data to JSON text with
+<code>runtime.js</code>, calls <code>core</code>, and changes the result envelope to a value
+or a <code>DiagramsInputError</code>.</li>
+<li>Measured on 2026-12-05 (<code>apps/npm/MEASUREMENTS.md</code>):
+<code>mermaid.core.js</code> is 9,167,524 bytes, 1,146,200 after gzip. The tarball is
+1.2 MB against a budget of 2,000,000 bytes. Most of the module is the renderer and the
+icon data.</li>
+<li><code>engines</code> is <code>node &gt;=20</code>. The fresh-consumer test runs on Node.js
+20.20.2 and the pinned 24.14.1, and in the Chromium of <code>apps/site</code>.</li>
+</ul>
+<p>Because the wrapper talks to <code>core</code> only through 26 functions of JSON text, a
+second <code>core</code> with the same function names can serve the same wrapper. This is the
+base of the design.</p>
+
+<svg viewBox="0 0 760 250" role="img" aria-labelledby="layers-title">
+<title id="layers-title">The two entry points share the wrapper code, the runtime and the types; only the core module differs.</title>
+<g font-family="system-ui, sans-serif" font-size="14" fill="currentColor">
+<rect x="20" y="20" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
+<text x="185" y="47" text-anchor="middle">@moonrockz/diagrams/mermaid (mermaid.js)</text>
+<rect x="410" y="20" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
+<text x="575" y="47" text-anchor="middle">@moonrockz/diagrams/mermaid/wasm (mermaid-wasm.js)</text>
+<rect x="215" y="100" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
+<text x="380" y="127" text-anchor="middle">runtime.js and mermaid.d.ts (shared)</text>
+<rect x="20" y="180" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
+<text x="185" y="207" text-anchor="middle">mermaid.core.js (js target)</text>
+<rect x="410" y="180" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
+<text x="575" y="207" text-anchor="middle">mermaid-wasm.core.js (wasm-gc module)</text>
+<line x1="185" y1="64" x2="300" y2="100" stroke="currentColor"/>
+<line x1="575" y1="64" x2="460" y2="100" stroke="currentColor"/>
+<line x1="185" y1="64" x2="185" y2="180" stroke="currentColor" stroke-dasharray="4 3"/>
+<line x1="575" y1="64" x2="575" y2="180" stroke="currentColor" stroke-dasharray="4 3"/>
+</g>
+</svg>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong></p>
+<ul>
+<li>Give numbers for size, load time, speed and runtime support before the full work, so
+that the owner can stop the change after group 1.</li>
+<li>Use one manifest, one generator, one set of types and one runtime for both entry points.
+A new function of the binding gets both entry points with no extra work.</li>
+<li>Test the WebAssembly entry point with the parity fixtures and the oracle that test the
+JavaScript entry point.</li>
+</ul>
+<p><strong>Non-goals:</strong></p>
+<ul>
+<li>A different value transport. The JSON text of design DATA-3 stays, so that the two
+entry points cannot differ in data handling.</li>
+<li>A WebAssembly module that shares compiled code with the JavaScript module. Each entry
+point carries its own copy of the renderer.</li>
+<li>A smaller renderer. Icon data and layouts stay as they are.</li>
+</ul>
+
+<h2 id="decisions">Decisions</h2>
+
+<h3 id="wasm-1">WASM-1. Build the same entry package for wasm-gc <span class="meta">Call</span></h3>
+<p>Add <code>wasm-gc</code> to <code>supported_targets</code> of <code>apps/npm/mermaid</code>, with
+a <code>wasm-gc</code> link entry that exports the 26 functions. <code>npm:build</code> runs
+<code>moon build --target wasm-gc --release</code> next to the <code>js</code> build. The
+generator writes the export list from the manifest, as it writes
+<code>exports.generated.mbt</code> today. The check of design GEN-1 of
+<code>publish-npm-package</code> compares the list.</p>
+<p>Alternatives: a second entry package <code>apps/npm/mermaid-wasm</code> with a copy of the
+exports. Use it only if group 1 finds that one package cannot have both link
+configurations. The <code>wasm</code> target with linear memory: rejected, because the
+library values are garbage-collected objects and a linear-memory build needs a copy of each
+string through memory.</p>
+
+<h3 id="str-1">STR-1. Strings cross as JavaScript strings <span class="meta">Call</span></h3>
+<p>Link with <code>use-js-builtin-string</code>, so that a MoonBit <code>String</code> parameter
+or result is a JavaScript string. Each call passes one JSON text in and one out, so the
+cost of a string crossing is part of each call. The loader gives the imports of the
+<code>wasm:js-string</code> module as JavaScript functions. A runtime with the JS String
+Builtins uses its fast built-in functions; a runtime without them calls the JavaScript
+functions, which is slower but correct.</p>
+<p>Alternative: copy UTF-16 code units through an exported array, one call for each code
+unit or each block. Rejected unless group 1 finds that the builtins are not available on the
+runtimes of <a href="#rt-1">RT-1</a> and the fallback functions are too slow.</p>
+
+<h3 id="load-1">LOAD-1. The module bytes are in a JavaScript module, and the import instantiates them <span class="meta">Call</span></h3>
+<p>The build writes <code>mermaid-wasm.core.js</code>. It holds the module bytes as a base64
+string, compiles and instantiates them with a top-level <code>await</code>, and exports the
+26 functions of the instance under the names of <code>mermaid.core.js</code>. The wrapper
+<code>mermaid-wasm.js</code> is the wrapper of <code>mermaid.js</code> with this import. So the
+import is complete only when the module is ready, and each function is synchronous, as the
+specification requires.</p>
+<p>Reasons: the module loads the same way in Node.js, in a browser and in a bundler, with no
+file system access, no <code>fetch</code> and no resolution of a <code>.wasm</code> URL. The
+package keeps its rule that its code runs without network and file system access.</p>
+<p>Alternatives:</p>
+<ul>
+<li>A separate <code>.wasm</code> file, loaded with <code>new URL("./mermaid.wasm",
+import.meta.url)</code>, <code>fetch</code> and streaming compilation in a browser, and
+<code>fs</code> in Node.js. It is about a quarter smaller before gzip and compiles while it
+downloads, but it needs <code>fs</code> in Node.js, a second request in a browser and bundler
+configuration. Group 1 measures it. If it is much better, the owner can choose it; that
+needs an update of the specification and of this decision.</li>
+<li>An explicit <code>await init()</code> before the first call. Rejected: the types of the two
+entry points would differ, and a call before <code>init</code> is a new failure mode.</li>
+<li>The WebAssembly ES module integration (<code>import source</code>). Not available in the
+runtimes of <a href="#rt-1">RT-1</a>.</li>
+</ul>
+
+<h3 id="rt-1">RT-1. Runtime support and the error on an old runtime <span class="meta">Call, the owner confirms after group 1</span></h3>
+<p>The WebAssembly entry point needs WebAssembly garbage collection. That is on by default
+in Node.js 22 and later, Chromium 119, Firefox 120 and Safari 18.2. The lowest Node.js
+version of the WebAssembly entry point is the lowest Node.js 22 release that passes the
+fresh-consumer test; the package <code>engines</code> stays <code>&gt;=20</code>, because the
+JavaScript entry point supports Node.js 20. Before it compiles the module,
+<code>mermaid-wasm.core.js</code> validates a very small module that uses a garbage-collected
+type. If the validation fails, the import throws an error that names WebAssembly garbage
+collection and tells the caller to use <code>@moonrockz/diagrams/mermaid</code>.</p>
+<p>Alternative: raise <code>engines</code> to <code>&gt;=22</code> for the whole package.
+Rejected in this change: it changes the JavaScript entry point, which is out of scope.</p>
+
+<h3 id="api-1">API-1. One set of types, one runtime, two wrappers <span class="meta">Call</span></h3>
+<p>The generator writes <code>mermaid-wasm.js</code> from the same operations as
+<code>mermaid.js</code>; only the import of <code>core</code> differs. <code>mermaid-wasm.d.ts</code>
+is one line, <code>export * from "./mermaid.js";</code>, so the two entry points cannot have
+different types. Both wrappers import <code>runtime.js</code>, so
+<code>DiagramsInputError</code> is the same class for both. <code>package.json</code> gets the
+export <code>./mermaid/wasm</code> with <code>types</code> and <code>default</code> conditions.</p>
+
+<h3 id="bld-2">BLD-2. A size budget for two modules <span class="meta">Call</span></h3>
+<p>The tarball holds both modules, so the budget of 2,000,000 bytes (design BLD-1 of
+<code>publish-npm-package</code>) is too small if the WebAssembly module is near the size of
+the JavaScript module. Group 1 measures the packed size with both modules. Group 3 sets the
+budget to that size plus 20%, rounded up to the next 0.5 MB, and records the reason in
+<code>scripts/test-npm-consumer.mbtx</code> and in this design.</p>
+
+<h3 id="test-2">TEST-2. The same tests for both entry points <span class="meta">Call</span></h3>
+<ul>
+<li>The Node.js tests in <code>apps/npm/tests</code> run each parity case against both entry
+points and compare each result with the same oracle file.</li>
+<li>The fresh-consumer test runs <code>scenarios.mjs</code> for the WebAssembly entry point on
+the lowest Node.js 22 of <a href="#rt-1">RT-1</a> and on the pinned Node.js, and checks
+that Node.js 20 gets the error of <a href="#rt-1">RT-1</a> while the JavaScript entry point
+still works there. The browser test renders through both entry points.</li>
+<li>The strict TypeScript consumer gets one example that imports the WebAssembly entry
+point, so the README can show it.</li>
+</ul>
+
+<h3 id="meas-1">MEAS-1. Group 1 ends at an owner decision <span class="meta">Owner</span></h3>
+<p>Group 1 builds the state family for <code>wasm-gc</code>, runs its parity test through the
+WebAssembly entry point, and records in <code>apps/npm/MEASUREMENTS.md</code>, with each
+command:</p>
+<table>
+<thead><tr><th>Measurement</th><th>JavaScript</th><th>WebAssembly</th></tr></thead>
+<tbody>
+<tr><td>Module size, raw and after <code>gzip -9</code></td><td><code>mermaid.core.js</code></td><td>the <code>.wasm</code> file and <code>mermaid-wasm.core.js</code> with base64</td></tr>
+<tr><td>Packed tarball with both modules</td><td colspan="2">one number</td></tr>
+<tr><td>Time from import to the first result, Node.js and Chromium</td><td>yes</td><td>yes</td></tr>
+<tr><td>Median time of read, print, convert and render of the largest state fixture</td><td>yes</td><td>yes, with the built-in strings and with the fallback functions</td></tr>
+<tr><td>Runtime support</td><td>Node.js 20, 22, 24; Chromium</td><td>Node.js 20, 22, 24; Chromium</td></tr>
+</tbody>
+</table>
+<p>The owner then decides if groups 2 to 4 start. Suggested rule: continue when the
+WebAssembly entry point passes the parity test, is not larger after gzip than the JavaScript
+module, and is faster for the first result or for the median operation. If the owner stops
+the change, group 1 removes the experimental build and keeps only the measurements.</p>
+
+<h3 id="rel-2">REL-2. Release in a separate pull request <span class="meta">Owner</span></h3>
+<p>No change to the Release workflow: it publishes the tarball that
+<code>npm-package.yml</code> verified, and that tarball has the new entry point after group 3.
+The owner approves the version change to 0.2.0 in its own pull request, as for 0.1.0 and
+0.1.1.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>A function of the library behaves differently on <code>wasm-gc</code> than on
+<code>js</code>, for example in number formatting in the SVG text.</td><td>The parity test
+compares each result with the native oracle. The library tests already run on
+<code>wasm-gc</code>. A difference is a library bug that group 1 or 2 reports as a bead.</td></tr>
+<tr><td>Base64 makes the module about a third larger before gzip, and a browser cannot
+compile it while it downloads.</td><td>Group 1 measures the separate-file alternative of
+<a href="#load-1">LOAD-1</a>. The owner can choose it from the numbers.</td></tr>
+<tr><td>The tarball is near twice the size of 0.1.1.</td><td><a href="#bld-2">BLD-2</a> sets a
+measured budget. A later change can publish the WebAssembly build as its own package if the
+size is a problem for callers.</td></tr>
+<tr><td>Top-level <code>await</code> makes each importer wait for the compilation, also an
+importer that does not call a function.</td><td>Only importers of
+<code>@moonrockz/diagrams/mermaid/wasm</code> wait. Group 1 measures the time.</td></tr>
+<tr><td>A runtime has WebAssembly garbage collection but not the JS String Builtins.</td><td>The
+fallback functions of <a href="#str-1">STR-1</a> keep it correct. Group 1 measures their
+speed.</td></tr>
+<tr><td>The <code>moon</code> link options for <code>wasm-gc</code> do not accept the
+generated export names.</td><td>Group 1 starts with this check. <a href="#wasm-1">WASM-1</a>
+names the fallback package.</td></tr>
+</tbody>
+</table>
+
+<h2 id="migration">Migration plan</h2>
+<p>No migration. The new entry point is an addition; the JavaScript entry point does not
+change. A caller changes the import path to use WebAssembly and changes it back to stop. To
+roll back before a release, revert the pull requests; after a release, publish a version
+without the export <code>./mermaid/wasm</code>.</p>
+
+<h2 id="open-questions">Open questions</h2>
+<ul>
+<li>The lowest browser versions to state in the documentation. Group 1 finds them from the
+features that the module uses; they do not change the approach.</li>
+<li>The exact lowest Node.js 22 release. Group 3 pins it in the fresh-consumer test.</li>
+</ul>
+
+</main>
+</body>
+</html>
