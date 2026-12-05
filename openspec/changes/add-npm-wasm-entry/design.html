@@ -345,20 +345,33 @@ package first.</li>
 package keeps working.</li>
 </ul>
 
-<h3 id="rel-3">REL-3. The first publication of <code>@moonrockz/diagrams-wasm</code> <span class="meta">Owner, 2026-12-05</span></h3>
-<p>The owner adds a trusted publisher for <code>@moonrockz/diagrams-wasm</code> on the npm
-registry before the release pull request merges: organization <code>moonrockz</code>,
-repository <code>diagrams.mbt</code>, workflow <code>release.yml</code>, environment
-<code>npm</code>, publish allowed. npm accepts this for a package that is not on the registry
-yet, on the website or with <code>npm trust</code> (npm 11.10 or later), and the configuration
-expires if no publication uses it within two days. So the owner merges the release pull
-request within two days of the configuration. The job reads no npm token. After the first
-publication, the owner sets the package to refuse tokens, as for
-<code>@moonrockz/diagrams</code>.</p>
-<p>Fallback, if npm refuses the configuration before the first publication: the job
-<code>npm</code> passes the organization secret <code>NPM_TOKEN</code> for that one publication,
-and a follow-up pull request removes it. The organization keeps the secret until the first
-publication.</p>
+<h3 id="rel-3">REL-3. The first publication of <code>@moonrockz/diagrams-wasm</code> with a token, then trusted publishing <span class="meta">Owner, 2026-12-05</span></h3>
+<p>npm configures a trusted publisher only for a package that is on the registry (the
+<code>npm trust</code> documentation: "The package you're configuring must already exist on
+the npm registry"), and it has no way to create a package without a publication. So the first
+version of <code>@moonrockz/diagrams-wasm</code> is published with a token:</p>
+<ol>
+<li>Group 4 gives the step of the job <code>npm</code> that publishes
+<code>@moonrockz/diagrams-wasm</code> the organization secret <code>NPM_TOKEN</code> as
+<code>NODE_AUTH_TOKEN</code>. The npm CLI tries OIDC first and uses the token when no trusted
+publisher matches. The step that publishes <code>@moonrockz/diagrams</code> gets no token and
+keeps its trusted publisher. Both use <code>--provenance</code>, which needs only
+<code>id-token: write</code>.</li>
+<li>The merge of the release pull request (0.2.0) publishes both packages.</li>
+<li>The owner adds the trusted publisher of <code>@moonrockz/diagrams-wasm</code>
+(organization <code>moonrockz</code>, repository <code>diagrams.mbt</code>, workflow
+<code>release.yml</code>, environment <code>npm</code>, publish allowed) and sets the package to
+require two-factor authentication and refuse tokens, as for
+<code>@moonrockz/diagrams</code>.</li>
+<li>A follow-up pull request removes the token from <code>release.yml</code>, and the owner
+can then delete the secret and revoke its token.</li>
+</ol>
+<p>The token of <code>NPM_TOKEN</code> can publish new packages of the scope
+<code>@moonrockz</code>; the owner confirmed it on 2026-12-05.</p>
+<p>Rejected: a placeholder version published from a workstation, which breaks the rule that
+only the Release workflow publishes and leaves a version without content on the registry; a
+placeholder published through the Release workflow before 0.2.0, which needs the same token
+and an extra release.</p>
 
 <h2 id="risks">Risks and trade-offs</h2>
 <table>
@@ -382,9 +395,13 @@ on different versions (<a href="#ver-1">VER-1</a>).</td></tr>
 the class of the other package.</td><td>The documentation says to use one package. The error
 also has <code>name</code>, <code>path</code> and <code>expected</code>, and it is a
 <code>TypeError</code>.</td></tr>
-<tr><td>The first publication of the new package fails on authentication.</td><td>The
-fallback of <a href="#rel-3">REL-3</a>. The plan of <a href="#rel-2">REL-2</a> publishes only
-the missing package on the next run.</td></tr>
+<tr><td>The first publication of the new package fails on authentication, for example
+because the token expired.</td><td>The owner checks the token before the release pull request
+merges (<a href="#rel-3">REL-3</a>). The plan of <a href="#rel-2">REL-2</a> publishes only the
+missing package on the next run.</td></tr>
+<tr><td>The token stays in the workflow after the first publication.</td><td>Step 4 of
+<a href="#rel-3">REL-3</a> is a follow-up pull request that the release pull request
+names.</td></tr>
 <tr><td>A runtime crashes on the module, as Node.js 22 does.</td><td><a href="#rt-1">RT-1</a>
 refuses Node.js 22 at import. The fresh-consumer test runs many calls of each operation on
 each supported runtime, so a crash fails the test.</td></tr>

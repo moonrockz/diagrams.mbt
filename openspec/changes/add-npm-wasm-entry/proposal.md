@@ -84,8 +84,10 @@ merge, with the pull request and the merge SHA.
   get the new package.
 - `.github/workflows/release.yml`, `.github/workflows/npm-package.yml` and the
   release plan script publish each package. The workflow name, the environment `npm`
-  and the name `@moonrockz/diagrams` do not change. The owner adds a trusted
-  publisher for `@moonrockz/diagrams-wasm` on the npm registry.
+  and the name `@moonrockz/diagrams` do not change. The first publication of
+  `@moonrockz/diagrams-wasm` uses the organization secret `NPM_TOKEN`, because npm
+  configures a trusted publisher only for a package that exists; then the owner adds
+  its trusted publisher and a follow-up pull request removes the token.
 - `apps/npm/package/README.md`, the README of the new package, `docs/npm`,
   `apps/npm/README.md`, `AGENTS.md`, `CONTRIBUTING.md` and `CHANGELOG.md`.
 - No change to the public MoonBit APIs, to rendered output, to the package
