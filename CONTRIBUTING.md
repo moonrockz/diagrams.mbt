@@ -259,27 +259,46 @@ cannot be uploaded again, so do not merge a version change before the
 `Python wheels` checks pass on the pull request. Build the wheels locally with
 `mise run python-native:wheels`. See [the Python docs](docs/python/how-it-works.md).
 
-### npm package
+### npm packages
 
-The npm package `@moonrockz/diagrams` has its own version: `version` in
-`apps/npm/package/package.json`, which starts at 0.1.0. Ask the owner before you
-change it or remove `"private": true`; the merge of that pull request is the
-publication approval. The version change touches only `package.json`: the build
-writes the root entry point `index.js`, which holds the version, from `package.json`
-and `moon.mod`, so it is not tracked. When the change merges to `main`, the same
-Release workflow builds the package, runs `test:npm` and `test:npm-consumer`
-(`npm-package.yml`), and publishes the verified tarball with provenance from the
-job `npm` in the environment `npm`. It publishes nothing for a private package, for
-version 0.0.0 or for a version that the registry has. An npm version cannot be
-published again, so do not merge a version change before the `npm package` checks
-pass on the pull request.
+The npm packages `@moonrockz/diagrams` (`apps/npm/package`, compiled to JavaScript) and
+`@moonrockz/diagrams-wasm` (`apps/npm/package-wasm`, compiled to WebAssembly) have one
+version, independent of the library version: `version` in
+`apps/npm/package/package.json`, and the same value in
+`apps/npm/package-wasm/package.json`. `mise run validate:npm-versions` and the build fail
+when the two differ. Ask the owner before you change the version or remove
+`"private": true` from a manifest; the merge of that pull request is the publication
+approval. The version change touches only the two `package.json` files: the build writes
+the root entry point `index.js` of each package, which holds the version, so it is not
+tracked. When the change merges to `main`, the same Release workflow builds both packages,
+runs `test:npm` and `test:npm-consumer` (`npm-package.yml`), and publishes each verified
+tarball with provenance from the job `npm` in the environment `npm`,
+`@moonrockz/diagrams` first. It publishes nothing for a private package, for version
+0.0.0 or for a version that the registry has, so a run that failed after the first
+package publishes only the second when it runs again. An npm version cannot be published
+again, so do not merge a version change before the `npm package` checks pass on the pull
+request.
 
-The job publishes with npm trusted publishing: the trusted publisher of the package
-names the workflow `release.yml` and the environment `npm`, and the job reads no npm
-token. The trusted publisher allows `npm publish` and not `npm dist-tag`; `npm
-publish` gives the new version the tag `latest`. The package requires two-factor
-authentication and refuses tokens, so a publication from outside the workflow needs
-the owner's login. See [the JavaScript docs](docs/npm/getting-started.md).
+The job publishes with npm trusted publishing: the trusted publisher of each package
+names the workflow `release.yml` and the environment `npm`. The trusted publisher allows
+`npm publish` and not `npm dist-tag`; `npm publish` gives the new version the tag
+`latest`. `@moonrockz/diagrams` requires two-factor authentication and refuses tokens, so
+a publication from outside the workflow needs the owner's login.
+
+npm configures a trusted publisher only for a package that is on the registry, so the
+first publication of `@moonrockz/diagrams-wasm` uses the organization secret `NPM_TOKEN`
+in its step of the job `npm` (design REL-3 of `add-npm-wasm-entry`). After that
+publication:
+
+1. The owner adds the trusted publisher of `@moonrockz/diagrams-wasm` (organization
+   `moonrockz`, repository `diagrams.mbt`, workflow `release.yml`, environment `npm`,
+   publish allowed) and sets the package to require two-factor authentication and refuse
+   tokens.
+2. A follow-up pull request removes `NODE_AUTH_TOKEN` and the `.npmrc` line from that
+   step.
+3. The owner deletes the secret `NPM_TOKEN` and revokes its token.
+
+See [the JavaScript docs](docs/npm/getting-started.md).
 
 ## Commits and pull requests
 

@@ -25,17 +25,22 @@
 #                 PyPI publisher of the project diagrams.mbt names this workflow
 #                 and the environment pypi, so the upload must stay in this file.
 #
-# The npm path is separate as well (openspec publish-npm-package, REL-1):
+# The npm path is separate as well (openspec publish-npm-package, REL-1, and
+# add-npm-wasm-entry, REL-2). It has two packages with one version:
+# @moonrockz/diagrams (apps/npm/package) and @moonrockz/diagrams-wasm
+# (apps/npm/package-wasm).
 #
-# plan            also decides, with release:npm-plan, if a push to main has a
-#                 version of apps/npm/package/package.json that is not private,
-#                 not 0.0.0 and not on the npm registry.
-# npm-package     builds the package, runs its parity, type and fresh consumer
-#                 tests and gives the verified tarball (npm-package.yml).
-# npm             publishes that tarball with npm trusted publishing and
-#                 provenance from the environment npm. The npm trusted publisher
-#                 of @moonrockz/diagrams names this workflow and the environment
-#                 npm, so the publication must stay in this file.
+# plan            also decides, with release:npm-plan, which package a push to main
+#                 publishes: each one whose manifest is not private, not 0.0.0 and
+#                 whose version the npm registry does not have.
+# npm-package     builds both packages, runs their parity, type and fresh consumer
+#                 tests and gives the verified tarballs (npm-package.yml).
+# npm             publishes each tarball of the plan with provenance from the
+#                 environment npm, @moonrockz/diagrams first. The npm trusted
+#                 publishers name this workflow and the environment npm, so the
+#                 publication must stay in this file. A run that publishes one
+#                 package and fails on the other can run again: the plan then
+#                 publishes only the other.
 #
 # Pull requests that change release files, and manual runs with dry_run, only
 # plan, validate and build the site asset. Re-running failed jobs is safe:
@@ -47,7 +52,11 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [moon.mod, apps/python-native/python/diagrams_mbt/__init__.py, apps/npm/package/package.json]
+    paths:
+      - moon.mod
+      - apps/python-native/python/diagrams_mbt/__init__.py
+      - apps/npm/package/package.json
+      - apps/npm/package-wasm/package.json
     tags: ['v*']
   pull_request:
     paths:
@@ -64,6 +73,7 @@ on:
       - apps/python-native/python/**
       - .github/workflows/npm-package.yml
       - apps/npm/package/package.json
+      - apps/npm/package-wasm/package.json
   workflow_dispatch:
     inputs:
       dry_run:
@@ -97,6 +107,8 @@ jobs:
       npm_release: ${{ steps.npmplan.outputs.npm_release }}
       npm_dry_run: ${{ steps.npmplan.outputs.npm_dry_run }}
       npm_version: ${{ steps.npmplan.outputs.npm_version }}
+      npm_publish_diagrams: ${{ steps.npmplan.outputs.npm_publish_diagrams }}
+      npm_publish_diagrams_wasm: ${{ steps.npmplan.outputs.npm_publish_diagrams_wasm }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -257,9 +269,13 @@ jobs:
     timeout-minutes: 15
     environment:
       name: npm
-      url: https://www.npmjs.com/package/@moonrockz/diagrams/v/${{ needs.plan.outputs.npm_version }}
+      # The page of @moonrockz/diagrams, or of @moonrockz/diagrams-wasm when the run publishes only it.
+      url: >-
+        ${{ format('https://www.npmjs.com/package/{0}/v/{1}',
+        needs.plan.outputs.npm_publish_diagrams == 'true' && '@moonrockz/diagrams' || '@moonrockz/diagrams-wasm',
+        needs.plan.outputs.npm_version) }}
     # id-token: write gives npm the OIDC token of the trusted publisher, which authenticates the
-    # publication and signs its provenance statement. The job reads no npm token.
+    # publication and signs its provenance statement.
     permissions:
       contents: read
       id-token: write
@@ -270,14 +286,16 @@ jobs:
         uses: ./.github/actions/setup
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Download the verified tarball
+      - name: Download the verified tarballs
         uses: actions/download-artifact@v8
         with:
           name: npm-package
           path: ${{ runner.temp }}/npm-package
       # npm trusted publishing (npm 11.5.1 or later) exchanges the OIDC token of this job for a
-      # short-lived publish token. The trusted publisher allows npm publish and not npm dist-tag.
-      - name: Publish the tarball with provenance
+      # short-lived publish token. The trusted publisher allows npm publish and not npm dist-tag. This
+      # step reads no npm token, and the package refuses tokens.
+      - name: Publish @moonrockz/diagrams with provenance
+        if: needs.plan.outputs.npm_publish_diagrams == 'true'
         env:
           VERSION: ${{ needs.plan.outputs.npm_version }}
         run: |
@@ -285,3 +303,20 @@ jobs:
           tarball="$RUNNER_TEMP/npm-package/moonrockz-diagrams-$VERSION.tgz"
           test -f "$tarball" || { echo "::error::The verified tarball $tarball is missing"; exit 1; }
           npm publish "$tarball" --access public --provenance
+      # npm configures a trusted publisher only for a package that is on the registry, so the first
+      # publication of @moonrockz/diagrams-wasm uses the organization secret NPM_TOKEN (design REL-3 of
+      # add-npm-wasm-entry). npm tries OIDC first and uses the token when no trusted publisher
+      # matches. After the first publication, the owner configures the trusted publisher of
+      # @moonrockz/diagrams-wasm for this workflow and the environment npm, and a follow-up pull
+      # request removes NODE_AUTH_TOKEN and the .npmrc line.
+      - name: Publish @moonrockz/diagrams-wasm with provenance
+        if: needs.plan.outputs.npm_publish_diagrams_wasm == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ needs.plan.outputs.npm_version }}
+        run: |
+          set -euo pipefail
+          tarball="$RUNNER_TEMP/npm-package/moonrockz-diagrams-wasm-$VERSION.tgz"
+          test -f "$tarball" || { echo "::error::The verified tarball $tarball is missing"; exit 1; }
+          printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$RUNNER_TEMP/.npmrc"
+          NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc" npm publish "$tarball" --access public --provenance
