@@ -114,7 +114,7 @@ pub fn to_swimlane(
     for data in decl.metadata {
       if !charge(data.0.length()) ||
         !charge(
-          @ast.canonical_json(
+          @metadata.canonical_json(
             data.1,
             depth_limit=limits.metadata_depth,
             work_limit=(limits.work - work).max(0),
@@ -231,7 +231,7 @@ pub fn to_swimlane(
       let value = match data.1 {
         String(value) => value
         _ =>
-          @ast.canonical_json(
+          @metadata.canonical_json(
             data.1,
             depth_limit=limits.metadata_depth,
             work_limit=(limits.work - work).max(0),

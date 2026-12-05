@@ -15,8 +15,6 @@ pub let diagnostic_codes : ReadOnlyArray[String]
 
 pub fn print_body(Document, limits? : @envelope.Limits) -> Result[String, ReadOnlyArray[@diagrams.Diagnostic]]
 
-pub fn print_value(Value, limits? : @envelope.Limits) -> Result[String, ReadOnlyArray[@diagrams.Diagnostic]]
-
 pub fn read(@envelope.Scan, limits? : @envelope.Limits) -> ReadResult
 
 pub fn to_data_tree(Document, id? : String, limits? : @envelope.Limits) -> Conversion

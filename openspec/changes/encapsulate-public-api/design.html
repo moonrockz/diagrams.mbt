@@ -174,6 +174,7 @@ pub fn to_state(@state-ast.Diagram, limits? : @limits.StateLimits, id? : String)
 </tbody>
 </table>
 </details>
+<p>The review of group 3 kept four candidates public and gave each a purpose in the README of <code>diagrams-plantuml</code>: <code>regex.print_pattern</code> and <code>ebnf.no_note</code>, which the tests of their packages use through the public interface as a tool author does, and <code>data.parse_selector</code> and <code>data.resolve</code>, which read and resolve the public <code>Selector</code> type. The review also found that the three other Mermaid tree packages use <code>cst.span</code>, and that <code>data.value_id</code> has uses only in sibling packages. The support packages are <code>diagrams-mermaid/internal/{positions,metadata}</code> and <code>diagrams-plantuml/internal/{text,data-ids,selectors}</code>.</p>
 <p>Values with a clear consumer purpose stay public although the scan found no use: the <code>diagnostic_codes</code> lists, <code>plantuml_version</code>, <code>plantuml_commit</code>, the <code>render_*</code> and <code>*_path</code> functions of <code>diagrams-svg</code>, the limit constants <code>min_contrast</code>, <code>min_text_size</code> and <code>max_duration_ms</code>, and <code>export_gif_data</code>. Types are out of scope for this rule: a type that no caller names can still be the type of a returned value.</p>
 
 <h3 id="chk-1">CHK-1. A manifest and a validation task <span class="label">Call</span></h3>

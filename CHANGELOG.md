@@ -41,6 +41,17 @@
   | `trim`, `unquote`, `valid_id`, `decode_content`, `is_space`, `trim_space` and `front_matter_title` of the four parser packages | No replacement |
   | `moonrockz/diagrams-svg/icons` (`registry_keys`) | `registry_keys` of `moonrockz/diagrams/icons` |
   | `moonrockz/diagrams-svg/icons` (symbol catalog), `moonrockz/diagrams-svg/writer` | No replacement. `moonrockz/diagrams-svg` renders the symbols and writes the SVG |
+- **Breaking:** helper functions of the tree packages are no longer public. They
+  had no purpose for a consumer.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `position`, `span` of `moonrockz/diagrams-mermaid/cst` | No replacement. The statements of the typed tree hold their spans |
+  | `canonical_json`, `canonical_yaml` of `moonrockz/diagrams-mermaid/swimlane-ast` | No replacement. `print_diagram` writes canonical metadata |
+  | `slice`, `span` of `moonrockz/diagrams-plantuml/cst` | No replacement |
+  | `trim`, `java_trim`, `has_preprocessor_call`, `kind_of_word` of `moonrockz/diagrams-plantuml/envelope` | No replacement |
+  | `member_id`, `value_id`, `read_selectors`, `is_highlight_line` of `moonrockz/diagrams-plantuml/data` | No replacement. The nodes of a `DataTree` hold their identities, and `read` of `json` and `yaml` gives the selectors |
+  | `print_value` of `moonrockz/diagrams-plantuml/json`, `java_trim` of `moonrockz/diagrams-plantuml/yaml` | No replacement. `print_body` writes a document |
 
 ## 0.5.0 - 2026-12-04
 

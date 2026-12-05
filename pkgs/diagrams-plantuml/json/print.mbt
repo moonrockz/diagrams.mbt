@@ -6,7 +6,7 @@ fn write_string(out : StringBuilder, text : String) -> Unit {
   out.write_char('"')
   let mut run = 0
   fn flush(at : Int32) {
-    out.write_string(@cst.slice(text, run, at))
+    out.write_string(@text.slice(text, run, at))
   }
   for i in 0..<n {
     let c = text.code_unit_at(i).to_int()
@@ -67,7 +67,7 @@ fn hex4(c : Int32) -> String {
   let out = StringBuilder()
   for shift in [12, 8, 4, 0] {
     let d = (c >> shift) & 15
-    out.write_string(@cst.slice(digits, d, d + 1))
+    out.write_string(@text.slice(digits, d, d + 1))
   }
   out.to_string()
 }
@@ -85,7 +85,7 @@ priv enum Step {
 /// Write the canonical text of one value: two-space indentation, one member
 /// or element on each line, `{}` and `[]` for empty containers. The output
 /// has no trailing line break. Numbers keep their exact lexemes.
-pub fn print_value(
+fn print_value(
   value : Value,
   limits~ : @envelope.Limits = @envelope.Limits::new(),
 ) -> Result[String, ReadOnlyArray[@diagrams.Diagnostic]] {

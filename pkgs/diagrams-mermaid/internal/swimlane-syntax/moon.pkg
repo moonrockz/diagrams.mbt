@@ -1,4 +1,5 @@
 import {
+  "moonrockz/diagrams-mermaid/internal/metadata",
   "moonbit-community/yaml" @yaml_events,
   "moonbitstack/moonyaml" @yaml,
   "moonbitlang/core/debug",

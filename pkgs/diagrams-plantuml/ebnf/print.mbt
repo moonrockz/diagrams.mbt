@@ -173,7 +173,7 @@ pub fn print_body(
         }
         for i, line in lines {
           let ends = line.has_suffix("*)")
-          if line.contains("\n") || line != @envelope.trim(line) {
+          if line.contains("\n") || line != @text.trim(line) {
             ignore(
               p.fail("a note line cannot have a line break or outer spaces"),
             )
@@ -217,7 +217,7 @@ pub fn print_body(
           None => " "
         }
         let line = rule.name + below + " =" + body + ";"
-        if @envelope.has_preprocessor_call(line) {
+        if @text.has_preprocessor_call(line) {
           ignore(p.fail("the rule text reads as a preprocessor call"))
         }
         out.write_string(p.charge(line + "\n"))

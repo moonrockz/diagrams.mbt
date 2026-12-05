@@ -4,22 +4,13 @@ package "moonrockz/diagrams-plantuml/data"
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
-  "moonrockz/diagrams-plantuml/envelope",
   "moonrockz/diagrams/data-tree",
 }
 
 // Values
-pub fn is_highlight_line(String) -> Bool
-
-pub fn member_id(ArrayView[Int32]) -> String
-
 pub fn parse_selector(String) -> Result[Selector, String]
 
-pub fn read_selectors(@envelope.Scan, String) -> (Array[Selector], Array[@diagrams.Diagnostic])
-
 pub fn resolve(@data-tree.DataTree, ArrayView[Selector], String, work_limit? : Int32) -> Resolution
-
-pub fn value_id(ArrayView[Int32]) -> String
 
 // Errors
 

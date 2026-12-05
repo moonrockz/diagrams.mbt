@@ -42,10 +42,3 @@ test "malformed selectors are errors" {
     assert_true(@data.parse_selector(text) is Err(_), msg=text)
   }
 }
-
-///|
-test "path identities do not use names" {
-  assert_eq(@data.value_id([]), "v")
-  assert_eq(@data.value_id([0, 2]), "v/0/2")
-  assert_eq(@data.member_id([0, 2]), "m/0/2")
-}

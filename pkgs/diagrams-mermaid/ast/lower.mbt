@@ -48,7 +48,7 @@ fn frame_kind(word : String) -> FrameKind? {
 fn statement(source : String, node : @cst.Node) -> Statement? {
   let tokens = significant(node)
   guard tokens.last() is Some(last) else { return None }
-  let span = @cst.span(
+  let span = @positions.span(
     source,
     tokens[0].offset,
     last.offset + last.text.length(),

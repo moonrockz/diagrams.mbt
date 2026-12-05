@@ -21,6 +21,29 @@ pinned JAR is test-only reference tooling; see
 | `@startuml` activity | `@flowchart.Flowchart` | Modern and legacy activity dialects. Structural data only. |
 | `@startuml` state | `@state.StateDiagram` | Hierarchy, concurrent regions, pseudostates and descriptive history. |
 
+## Packages
+
+A consumer can import these packages. `pkgs/public-api.toml` in the repository
+declares them with their tiers.
+
+| Package | Tier | Contents |
+| --- | --- | --- |
+| `moonrockz/diagrams-plantuml` | contract | Read, print, convert and render each block kind |
+| `moonrockz/diagrams-plantuml/cst` | syntax | The lossless tree of a document |
+| `moonrockz/diagrams-plantuml/envelope` | syntax | `scan` and `scan_body`: the blocks, the lines and the limits of a source |
+| `moonrockz/diagrams-plantuml/regex`, `ebnf`, `json`, `yaml`, `activity`, `state` | syntax | The typed tree of one block kind with its `read`, `print_body` and conversion function |
+| `moonrockz/diagrams-plantuml/data` | syntax | The `#highlight` selectors of JSON and YAML blocks |
+
+Each tree package has functions for a tool author in addition to `read` and
+`print_body`:
+
+- `@regex.print_pattern` writes one pattern from typed values.
+- `@ebnf.no_note` is the empty `Notes` value for an expression that you construct.
+- `@data.parse_selector` reads one `#highlight` line, and `Selector::to_line` writes
+  it. `@data.resolve` gives the highlights that selectors select in a data tree.
+
+Text helpers and identity helpers of the readers are internal.
+
 ## Read, print and convert
 
 `read` accepts exactly one native block. `read_body` accepts a raw body when the

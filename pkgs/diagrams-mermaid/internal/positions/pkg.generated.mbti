@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/positions"
+
+import {
+  "moonrockz/diagrams",
+}
+
+// Values
+pub fn position(String, Int32) -> @diagrams.Position
+
+pub fn span(String, Int32, Int32) -> @diagrams.Span
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

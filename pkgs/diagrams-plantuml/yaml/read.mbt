@@ -152,7 +152,7 @@ pub fn read(
     }
   }
   let nodes = scan.line_nodes(line => made.get(line.offset))
-  let (selectors, highlight_issues) = @data.read_selectors(scan, "yaml")
+  let (selectors, highlight_issues) = @selectors.read_selectors(scan, "yaml")
   for diagnostic in highlight_issues {
     report(diagnostic)
   }

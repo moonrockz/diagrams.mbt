@@ -71,10 +71,10 @@ fn code_point(text : String, i : Int32) -> (String, Int32) {
   if c >= 0xd800 && c <= 0xdbff && i + 1 < text.length() {
     let d = text.code_unit_at(i + 1).to_int()
     if d >= 0xdc00 && d <= 0xdfff {
-      return (@cst.slice(text, i, i + 2), 2)
+      return (@text.slice(text, i, i + 2), 2)
     }
   }
-  (@cst.slice(text, i, i + 1), 1)
+  (@text.slice(text, i, i + 1), 1)
 }
 
 ///|
@@ -198,7 +198,7 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
               "regex/unsupported-escape", "Unclosed escape braces", i, n,
             )
           }
-          let inner = @cst.slice(text, i + 3, k)
+          let inner = @text.slice(text, i + 3, k)
           if inner.is_empty() {
             return fail(
               "regex/unsupported-escape",
@@ -254,7 +254,7 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
               (i + 6).min(n),
             )
           }
-          push(Class(CodePoint(@cst.slice(text, i, i + 6))), i, i + 6)
+          push(Class(CodePoint(@text.slice(text, i, i + 6))), i, i + 6)
           i += 6
           continue
         }
@@ -268,18 +268,18 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
               (i + 5).min(n),
             )
           }
-          push(Class(CodePoint(@cst.slice(text, i, i + 5))), i, i + 5)
+          push(Class(CodePoint(@text.slice(text, i, i + 5))), i, i + 5)
           i += 5
           continue
         }
         _ =>
           if d >= 49 && d <= 57 {
-            push(Backref(@cst.slice(text, i + 1, i + 2)), i, i + 2)
+            push(Backref(@text.slice(text, i + 1, i + 2)), i, i + 2)
           } else if is_letter_unit(d) {
             if !shorthand(d) {
               return fail(
                 "regex/unsupported-escape",
-                "Unsupported escape \\\{@cst.slice(text, i + 1, i + 2)}",
+                "Unsupported escape \\\{@text.slice(text, i + 1, i + 2)}",
                 i,
                 i + 2,
               )
@@ -307,7 +307,7 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
           n,
         )
       }
-      push(Class(Posix(@cst.slice(text, i + 3, k))), i, k + 3)
+      push(Class(Posix(@text.slice(text, i + 3, k))), i, k + 3)
       i = k + 3
     } else if c == 91 {
       let mut k = i + 1
@@ -320,10 +320,10 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
       if k >= n {
         return fail("regex/unclosed-set", "Unclosed character set", i, n)
       }
-      let content = @cst.slice(text, i + 1, k)
+      let content = @text.slice(text, i + 1, k)
       let negated = content.has_prefix("^")
       let body = if negated {
-        @cst.slice(content, 1, content.length())
+        @text.slice(content, 1, content.length())
       } else {
         content
       }
@@ -370,7 +370,7 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
           (k + 1).min(n),
         )
       }
-      push(Named(@cst.slice(text, i + 3, k)), i, k + 1)
+      push(Named(@text.slice(text, i + 3, k)), i, k + 1)
       push(Open(Marked), i, k + 1)
       i = k + 1
     } else if c == 40 && at(i + 1) == 63 && at(i + 2) == 58 {
@@ -404,7 +404,7 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
       }
       let reluctant = at(k) == 63
       let end = if reluctant { k + 1 } else { k }
-      let spelling = @cst.slice(text, i, end)
+      let spelling = @text.slice(text, i, end)
       let bounds = if c == 42 {
         @model.Bounds::new(0, reluctant~, spelling~)
       } else if c == 43 {
@@ -420,7 +420,7 @@ fn tokenize(text : String, base : Int32) -> Result[Array[Tok], Failure] {
             end,
           )
         }
-        let inner = @cst.slice(text, i + 1, k - 1)
+        let inner = @text.slice(text, i + 1, k - 1)
         let parts = inner.split(",").map(p => p.to_owned()).collect()
         let valid = inner.length() > 0 &&
           inner.iter().all(ch => (ch >= '0' && ch <= '9') || ch == ',')
@@ -771,11 +771,13 @@ fn pattern_node(line : @envelope.Line) -> @cst.Node {
   }
   if lead > 0 {
     children.push(
-      Token(@cst.Token::new(Whitespace, @cst.slice(text, 0, lead), line.offset)),
+      Token(
+        @cst.Token::new(Whitespace, @text.slice(text, 0, lead), line.offset),
+      ),
     )
   }
   if tail > lead {
-    let body = @cst.slice(text, lead, tail)
+    let body = @text.slice(text, lead, tail)
     let offset = line.offset + lead
     match tokenize(body, offset) {
       Ok(tokens) => {
@@ -788,7 +790,7 @@ fn pattern_node(line : @envelope.Line) -> @cst.Node {
               Token(
                 @cst.Token::new(
                   Comment,
-                  @cst.slice(body, cursor, a),
+                  @text.slice(body, cursor, a),
                   offset + cursor,
                 ),
               ),
@@ -804,7 +806,7 @@ fn pattern_node(line : @envelope.Line) -> @cst.Node {
               _ => Text
             }
             children.push(
-              Token(@cst.Token::new(kind, @cst.slice(body, a, b), tok.start)),
+              Token(@cst.Token::new(kind, @text.slice(body, a, b), tok.start)),
             )
             cursor = b
           }
@@ -814,7 +816,7 @@ fn pattern_node(line : @envelope.Line) -> @cst.Node {
             Token(
               @cst.Token::new(
                 Comment,
-                @cst.slice(body, cursor, body.length()),
+                @text.slice(body, cursor, body.length()),
                 offset + cursor,
               ),
             ),
@@ -829,7 +831,7 @@ fn pattern_node(line : @envelope.Line) -> @cst.Node {
       Token(
         @cst.Token::new(
           Whitespace,
-          @cst.slice(text, tail, text.length()),
+          @text.slice(text, tail, text.length()),
           line.offset + tail,
         ),
       ),
@@ -854,7 +856,7 @@ pub fn read(
   let nodes = scan.line_nodes(line => Some(pattern_node(line)))
   let patterns = scan.lines
     .iter()
-    .filter(line => line.role is Body && !@envelope.trim(line.text).is_empty())
+    .filter(line => line.role is Body && !@text.trim(line.text).is_empty())
     .to_array()
   fn done(document : Document?) -> ReadResult {
     let failed = diagnostics.iter().any(d => d.severity == Error)
@@ -899,7 +901,7 @@ pub fn read(
           ) {
       lead += 1
     }
-    let body = @envelope.trim(text)
+    let body = @text.trim(text)
     let offset = line.offset + lead
     match parse_pattern(body, offset, (a, b) => scan.span(a, b), limits) {
       Ok(pattern) =>

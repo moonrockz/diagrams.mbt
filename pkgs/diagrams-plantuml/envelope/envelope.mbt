@@ -29,7 +29,7 @@ pub fn Kind::word(self : Kind) -> String {
 }
 
 ///|
-pub fn kind_of_word(word : String) -> Kind? {
+fn kind_of_word(word : String) -> Kind? {
   match word {
     "regex" => Some(Regex)
     "ebnf" => Some(Ebnf)
@@ -267,8 +267,8 @@ fn split_lines(source : String) -> Array[Raw] {
       }
       out.push({
         offset: start,
-        text: @cst.slice(source, start, i),
-        newline: @cst.slice(source, i, i + width),
+        text: @text.slice(source, start, i),
+        newline: @text.slice(source, i, i + width),
       })
       i += width
       start = i
@@ -277,7 +277,11 @@ fn split_lines(source : String) -> Array[Raw] {
     }
   }
   if start < n || n == 0 {
-    out.push({ offset: start, text: @cst.slice(source, start, n), newline: "", })
+    out.push({
+      offset: start,
+      text: @text.slice(source, start, n),
+      newline: "",
+    })
   }
   out
 }
@@ -290,7 +294,7 @@ fn is_space_unit(c : Int32) -> Bool {
 ///|
 /// `text` without leading and trailing code units up to U+0020, as Java
 /// `String.trim` removes them.
-pub fn java_trim(text : String) -> String {
+fn java_trim(text : String) -> String {
   let mut a = 0
   let mut b = text.length()
   while a < b && text.code_unit_at(a).to_int() <= 32 {
@@ -299,21 +303,7 @@ pub fn java_trim(text : String) -> String {
   while b > a && text.code_unit_at(b - 1).to_int() <= 32 {
     b -= 1
   }
-  @cst.slice(text, a, b)
-}
-
-///|
-/// `text` without leading and trailing spaces, tabs and byte-order marks.
-pub fn trim(text : String) -> String {
-  let mut a = 0
-  let mut b = text.length()
-  while a < b && is_space_unit(text.code_unit_at(a).to_int()) {
-    a += 1
-  }
-  while b > a && is_space_unit(text.code_unit_at(b - 1).to_int()) {
-    b -= 1
-  }
-  @cst.slice(text, a, b)
+  @text.slice(text, a, b)
 }
 
 ///|
@@ -327,45 +317,14 @@ fn has_word(text : String, word : String) -> Bool {
 
 ///|
 fn after_word(text : String, word : String) -> String {
-  trim(@cst.slice(text, word.length(), text.length()))
-}
-
-///|
-/// True when `text` calls a preprocessor function such as `%date()`.
-pub fn has_preprocessor_call(text : String) -> Bool {
-  let n = text.length()
-  let mut i = 0
-  while i < n {
-    if text.code_unit_at(i).to_int() == 37 {
-      let mut j = i + 1
-      fn name(c : Int32) -> Bool {
-        (c >= 97 && c <= 122) ||
-        (c >= 65 && c <= 90) ||
-        c == 95 ||
-        (c >= 48 && c <= 57)
-      }
-      while j < n && name(text.code_unit_at(j).to_int()) {
-        j += 1
-      }
-      if j > i + 1 && j < n && text.code_unit_at(j).to_int() == 40 {
-        let first = text.code_unit_at(i + 1).to_int()
-        if !(first >= 48 && first <= 57) {
-          return true
-        }
-      }
-      i = j
-    } else {
-      i += 1
-    }
-  }
-  false
+  @text.trim(@text.slice(text, word.length(), text.length()))
 }
 
 ///|
 fn marker(text : String, prefix : String) -> (String, String?)? {
-  let t = trim(text)
+  let t = @text.trim(text)
   guard t.has_prefix(prefix) else { return None }
-  let rest = @cst.slice(t, prefix.length(), t.length())
+  let rest = @text.slice(t, prefix.length(), t.length())
   let mut i = 0
   while i < rest.length() {
     let c = rest.code_unit_at(i).to_int()
@@ -377,8 +336,8 @@ fn marker(text : String, prefix : String) -> (String, String?)? {
   if i == 0 {
     return None
   }
-  let word = @cst.slice(rest, 0, i)
-  let tail = trim(@cst.slice(rest, i, rest.length()))
+  let word = @text.slice(rest, 0, i)
+  let tail = @text.trim(@text.slice(rest, i, rest.length()))
   if i < rest.length() && !is_space_unit(rest.code_unit_at(i).to_int()) {
     return None
   }
@@ -387,7 +346,7 @@ fn marker(text : String, prefix : String) -> (String, String?)? {
 
 ///|
 fn is_trivia(text : String) -> Bool {
-  let t = trim(text)
+  let t = @text.trim(text)
   t.is_empty() || t.has_prefix("'")
 }
 
@@ -488,7 +447,7 @@ pub fn scan(source : String, limits~ : Limits = Limits::new()) -> Scan {
   let mut in_block_comment = false
   while i < raws.length() {
     let raw = raws[i]
-    let t = trim(raw.text)
+    let t = @text.trim(raw.text)
     if in_block_comment {
       head.push(trivia_node(raw, Comment))
       if t.has_suffix("'/") {
@@ -588,7 +547,7 @@ pub fn scan(source : String, limits~ : Limits = Limits::new()) -> Scan {
       let mut block = false
       while j < raws.length() {
         let raw = raws[j]
-        let t = trim(raw.text)
+        let t = @text.trim(raw.text)
         if block {
           tail.push(trivia_node(raw, Comment))
           if t.has_suffix("'/") {
@@ -631,7 +590,7 @@ pub fn scan(source : String, limits~ : Limits = Limits::new()) -> Scan {
     let mut shared_end : String? = None
     let mut action_text = false
     for raw in body_raws {
-      let t = trim(raw.text)
+      let t = @text.trim(raw.text)
       if comment {
         if t.has_suffix("'/") {
           comment = false
@@ -735,7 +694,7 @@ pub fn scan(source : String, limits~ : Limits = Limits::new()) -> Scan {
     i => index.span(i, i),
     fn(code, message, start, end) {
       if code.has_prefix("!") {
-        warning(@cst.slice(code, 1, code.length()), message, start, end)
+        warning(@text.slice(code, 1, code.length()), message, start, end)
       } else {
         error(code, message, start, end)
       }
@@ -829,7 +788,7 @@ fn classify(
   fn block_end(start : Int32, close : (String) -> Bool) -> Int32? {
     let mut k = start + 1
     while k < raws.length() {
-      if close(trim(raws[k].text)) {
+      if close(@text.trim(raws[k].text)) {
         return Some(k)
       }
       k += 1
@@ -838,7 +797,7 @@ fn classify(
   }
   while i < raws.length() {
     let raw = raws[i]
-    let t = if data { java_trim(raw.text) } else { trim(raw.text) }
+    let t = if data { java_trim(raw.text) } else { @text.trim(raw.text) }
     let (start, end) = whole(i)
     // Activity labels and notes can contain words that otherwise introduce
     // envelope metadata. Keep those lines in their body construct.
@@ -920,7 +879,7 @@ fn classify(
       i += 1
       continue
     }
-    if has_preprocessor_call(raw.text) {
+    if @text.has_preprocessor_call(raw.text) {
       statement(i, i, Directive, Directive)
       report(
         "plantuml/unsupported-preprocessing", "Preprocessor function calls are not evaluated",
@@ -934,7 +893,7 @@ fn classify(
         Some(last) => {
           let content = []
           for k in (i + 1)..<last {
-            content.push(trim(raws[k].text))
+            content.push(@text.trim(raws[k].text))
           }
           statements.push(Style(ReadOnlyArray::from_array(content)))
           statement(i, last, Style, Text)
@@ -976,7 +935,7 @@ fn classify(
     }
     if header && (word_at(t, "title") || (!data && t.has_prefix("title:"))) {
       let text = if t.has_prefix("title:") {
-        trim(@cst.slice(t, 6, t.length()))
+        @text.trim(@text.slice(t, 6, t.length()))
       } else {
         after_word(t, "title")
       }
@@ -1022,7 +981,7 @@ fn classify(
           Some(last) => {
             let content = []
             for k in (i + 1)..<last {
-              content.push(trim(raws[k].text))
+              content.push(@text.trim(raws[k].text))
             }
             statements.push(Legend(ReadOnlyArray::from_array(content)))
             statement(i, last, Legend, Text)
@@ -1065,7 +1024,7 @@ fn classify(
               content.push(rest)
             }
             for k in (i + 1)..<last {
-              content.push(trim(raws[k].text))
+              content.push(@text.trim(raws[k].text))
             }
             statements.push(Skinparam(ReadOnlyArray::from_array(content)))
             statement(i, last, Skinparam, Text)
@@ -1217,7 +1176,7 @@ pub fn scan_body(
         diagnostics.push(
           if code.has_prefix("!") {
             @diagrams.Diagnostic::warning(
-              @cst.slice(code, 1, code.length()),
+              @text.slice(code, 1, code.length()),
               message,
               span=index.span(start, end),
             )

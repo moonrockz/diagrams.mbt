@@ -14,12 +14,12 @@ pub let diagnostic_codes : ReadOnlyArray[String] = [
 
 ///|
 fn trim(text : String) -> String {
-  @envelope.trim(text)
+  @text.trim(text)
 }
 
 ///|
 fn part(text : String, start : Int32, end : Int32) -> String {
-  @cst.slice(text, start, end)
+  @text.slice(text, start, end)
 }
 
 ///|

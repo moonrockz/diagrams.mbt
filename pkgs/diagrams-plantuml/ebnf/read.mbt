@@ -127,7 +127,7 @@ fn tokenize(
       while i < n && literal_char(at(i)) && !skipped(i) {
         i += 1
       }
-      out.push(tok(Literal, @cst.slice(text, start, i), start, i))
+      out.push(tok(Literal, @text.slice(text, start, i), start, i))
     } else if c == 42 {
       out.push(tok(RepetitionSymbol, "", i, i + 1))
       i += 1
@@ -137,11 +137,11 @@ fn tokenize(
       while i < n && !(at(i) == 42 && at(i + 1) == 41) {
         i += 1
       }
-      let content = @cst.slice(text, start + 2, i.min(n))
+      let content = @text.slice(text, start + 2, i.min(n))
       if i < n {
         i += 2
       }
-      if !@envelope.trim(content).is_empty() {
+      if !@text.trim(content).is_empty() {
         out.push(tok(CommentToken, content, start, i))
       }
     } else if c == 44 {
@@ -190,7 +190,7 @@ fn tokenize(
           end: source.offset(n - 1) + 1,
         })
       }
-      let data = @cst.slice(text, start + 1, i)
+      let data = @text.slice(text, start + 1, i)
       out.push(
         tok(
           if c == 34 {
@@ -386,8 +386,8 @@ fn build_rule(
     })
   }
   // Text after the terminating semicolon is ignored by PlantUML 1.2026.9.
-  let rest = @envelope.trim(
-    @cst.slice(
+  let rest = @text.trim(
+    @text.slice(
       source.text,
       stop.min(source.text.length()),
       source.text.length(),
@@ -438,7 +438,7 @@ fn build_rule(
         guard stack.pop() is Some(top) else {
           return syntax("A note has no term")
         }
-        let text = @envelope.trim(t.data)
+        let text = @text.trim(t.data)
         fn noted(n : Notes) -> Notes {
           if t.sym == CommentAbove {
             { ..n, above: Some(text), }
@@ -571,7 +571,7 @@ fn comment_ends(text : String, from : Int32, limit : Int32) -> Array[Int32] {
   while k >= from {
     if text.code_unit_at(k).to_int() == 42 &&
       text.code_unit_at(k + 1).to_int() == 41 {
-      if !@envelope.trim(@cst.slice(text, from, k)).is_empty() {
+      if !@text.trim(@text.slice(text, from, k)).is_empty() {
         ends.push(k)
       }
     }
@@ -636,7 +636,7 @@ fn single_rule(text : String) -> SingleRule? {
           return Some({
             name_start: start,
             above,
-            below: Some(@envelope.trim(@cst.slice(text, j + 2, e))),
+            below: Some(@text.trim(@text.slice(text, j + 2, e))),
             skip: s,
           })
         }
@@ -652,9 +652,7 @@ fn single_rule(text : String) -> SingleRule? {
       while space(m) {
         m += 1
       }
-      if after_name(m, Some(@envelope.trim(@cst.slice(text, 2, e))), [
-          (0, e + 2),
-        ])
+      if after_name(m, Some(@text.trim(@text.slice(text, 2, e))), [(0, e + 2)])
         is Some(rule) {
         return Some(rule)
       }
@@ -724,7 +722,7 @@ pub fn read(
     k < n && lines[k].role is Body
   }
   fn trimmed(k : Int32) -> String {
-    @envelope.trim(lines[k].text)
+    @text.trim(lines[k].text)
   }
   // The first non-trivia line at or after `k` that `test` accepts, within
   // consecutive body lines.
@@ -769,10 +767,10 @@ pub fn read(
         k += 1
       }
       if close is Some(c) &&
-        @envelope.trim(@cst.slice(t, c + 2, t.length())).is_empty() {
+        @text.trim(@text.slice(t, c + 2, t.length())).is_empty() {
         items.push(
           Note_(
-            [@envelope.trim(@cst.slice(t, 2, c))],
+            [@text.trim(@text.slice(t, 2, c))],
             line.offset + lead,
             line.offset + line.text.length(),
           ),
@@ -792,12 +790,12 @@ pub fn read(
         for k in i..<=last {
           let mut s = trimmed(k)
           if k == i {
-            s = @cst.slice(s, width, s.length())
+            s = @text.slice(s, width, s.length())
           }
           if k == last {
-            s = @cst.slice(s, 0, (s.length() - width).max(0))
+            s = @text.slice(s, 0, (s.length() - width).max(0))
           }
-          notes.push(@envelope.trim(s))
+          notes.push(@text.trim(s))
         }
         items.push(
           Note_(

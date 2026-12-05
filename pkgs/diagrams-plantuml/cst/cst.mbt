@@ -221,15 +221,3 @@ pub fn Lines::position(self : Lines, offset : Int32) -> @diagrams.Position {
 pub fn Lines::span(self : Lines, start : Int32, end : Int32) -> @diagrams.Span {
   { start: self.position(start), end: self.position(end), }
 }
-
-///|
-/// The span of a half-open UTF-16 range of `source`.
-pub fn span(source : String, start : Int32, end : Int32) -> @diagrams.Span {
-  Lines::new(source).span(start, end)
-}
-
-///|
-/// The owned text of the half-open UTF-16 range `start` to `end` of `text`.
-pub fn slice(text : String, start : Int32, end : Int32) -> String {
-  text.exact_view(start~, end~).to_owned()
-}

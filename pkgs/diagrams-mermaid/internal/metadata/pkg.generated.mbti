@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/metadata"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn canonical_json(@json.Json, depth_limit? : Int32, work_limit? : Int32, output_limit? : Int32) -> String?
+
+pub fn canonical_yaml(@json.Json, depth_limit? : Int32, work_limit? : Int32, output_limit? : Int32) -> String?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

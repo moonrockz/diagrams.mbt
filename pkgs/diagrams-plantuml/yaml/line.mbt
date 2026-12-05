@@ -52,9 +52,9 @@ fn is_trim_unit(c : Int32) -> Bool {
 ///|
 /// The text without leading and trailing code units up to U+0020, as Java
 /// `String.trim` gives.
-pub fn java_trim(text : String) -> String {
+fn java_trim(text : String) -> String {
   let (a, b) = trim_range(text, 0, text.length())
-  @cst.slice(text, a, b)
+  @text.slice(text, a, b)
 }
 
 ///|
@@ -80,7 +80,7 @@ fn expand(text : String) -> (String, Array[Int32]) {
   let mut run = 0
   for i in 0..<text.length() {
     if text.code_unit_at(i).to_int() == 9 {
-      out.write_string(@cst.slice(text, run, i))
+      out.write_string(@text.slice(text, run, i))
       out.write_string("    ")
       run = i + 1
       origin.push(i)
@@ -91,7 +91,7 @@ fn expand(text : String) -> (String, Array[Int32]) {
       origin.push(i)
     }
   }
-  out.write_string(@cst.slice(text, run, text.length()))
+  out.write_string(@text.slice(text, run, text.length()))
   origin.push(text.length())
   (out.to_string(), origin)
 }
@@ -106,7 +106,7 @@ fn unquote(text : String) -> String {
   let first = text.code_unit_at(0).to_int()
   let last = text.code_unit_at(n - 1).to_int()
   if (first == 34 && last == 34) || (first == 39 && last == 39) {
-    @cst.slice(text, 1, n - 1)
+    @text.slice(text, 1, n - 1)
   } else {
     text
   }
@@ -139,13 +139,13 @@ fn to_list(text : String) -> Array[String] {
     if in_quote != 0 {
       if c == 92 {
         if i + 1 < n {
-          current.write_string(@cst.slice(text, i + 1, i + 2))
+          current.write_string(@text.slice(text, i + 1, i + 2))
           i += 1
         }
       } else if c == in_quote {
         in_quote = 0
       } else {
-        current.write_string(@cst.slice(text, i, i + 1))
+        current.write_string(@text.slice(text, i, i + 1))
       }
     } else if !quoted_item &&
       is_quote(c) &&
@@ -157,11 +157,11 @@ fn to_list(text : String) -> Array[String] {
       finish()
     } else if c == 92 {
       if i + 1 < n {
-        current.write_string(@cst.slice(text, i + 1, i + 2))
+        current.write_string(@text.slice(text, i + 1, i + 2))
         i += 1
       }
     } else {
-      current.write_string(@cst.slice(text, i, i + 1))
+      current.write_string(@text.slice(text, i, i + 1))
     }
     i += 1
   }
@@ -250,7 +250,7 @@ fn classify(e : String) -> Class {
     }
   }
   if colon < 0 {
-    let raw = @cst.slice(e, body, c_end)
+    let raw = @text.slice(e, body, c_end)
     return {
       ..base,
       ty: if item {
@@ -266,8 +266,8 @@ fn classify(e : String) -> Class {
   }
   let (key_start, key_end) = trim_range(e, body, colon)
   let (value_start, value_end) = trim_range(e, colon + 1, c_end)
-  let raw_key = @cst.slice(e, key_start, key_end)
-  let raw_value = @cst.slice(e, value_start, value_end)
+  let raw_key = @text.slice(e, key_start, key_end)
+  let raw_value = @text.slice(e, value_start, value_end)
   let key : Scalar = { text: unquote(raw_key), raw: Some(raw_key), }
   let parts = {
     ..base,
@@ -295,7 +295,7 @@ fn classify(e : String) -> Class {
       ..parts,
       ty: Flow,
       value: { text: raw_value, raw: Some(raw_value), },
-      flow: to_list(@cst.slice(raw_value, 1, raw_value.length() - 1)),
+      flow: to_list(@text.slice(raw_value, 1, raw_value.length() - 1)),
     }
   }
   {
@@ -398,7 +398,7 @@ fn marks_to_tokens(
     let b = origin[end]
     if b > a {
       out.push(
-        Token(@cst.Token::new(kind, @cst.slice(text, a, b), line.offset + a)),
+        Token(@cst.Token::new(kind, @text.slice(text, a, b), line.offset + a)),
       )
     }
   }
