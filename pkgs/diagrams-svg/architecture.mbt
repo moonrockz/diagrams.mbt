@@ -33,6 +33,7 @@ fn architecture_label(
   x : Int32,
   y : Int32,
   class : String,
+  fill? : String,
 ) -> @writer.Node {
   let children = text
     .split("\n")
@@ -53,7 +54,7 @@ fn architecture_label(
       ("text-anchor", "middle"),
       ("font-family", font_stack),
       ("font-size", "13"),
-      ("fill", p.color("text")),
+      ("fill", fill.unwrap_or_else(() => p.color("text"))),
     ],
     children~,
   )
@@ -96,6 +97,26 @@ fn architecture_path(
 }
 
 ///|
+/// Decorations around an architecture box in integer user units.
+fn architecture_decorations(
+  overrides : Overrides,
+  id : String,
+  box : @architecture_layout.Rect,
+) -> Array[@writer.Node] {
+  let decorations = overrides.decorations_of(id)
+  if decorations.is_empty() {
+    return []
+  }
+  decoration_nodes(
+    decorations[:],
+    box.x.to_double(),
+    box.y.to_double(),
+    box.width.to_double(),
+    box.height.to_double(),
+  )
+}
+
+///|
 fn paint_architecture(
   model : @architecture.Architecture,
   theme : @theme.Theme,
@@ -104,6 +125,7 @@ fn paint_architecture(
   limits : @architecture_layout.Limits,
   geometry? : @architecture_layout.Geometry,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  overrides~ : Overrides = Overrides::none(),
 ) -> @render.Rendered {
   if !connector_options_valid(connectors) {
     return @render.Rendered::failed("image/svg+xml", [
@@ -132,7 +154,10 @@ fn paint_architecture(
   if mode == Adaptive {
     defs.push(
       @writer.element("style", children=[
-        @writer.text(style_sheet(theme, selector="svg#" + prefix + "diagram")),
+        @writer.text(
+          style_sheet(theme, selector="svg#" + prefix + "diagram") +
+          overrides.css(selector="svg#" + prefix + "diagram"),
+        ),
       ]),
     )
   }
@@ -166,11 +191,12 @@ fn paint_architecture(
     if shape.kind != Group {
       continue
     }
+    let appearance = overrides.element(shape.id)
     let children = [
       architecture_rect(
         shape.box,
-        p.color("external-fill"),
-        p.color("external-stroke"),
+        appearance.bind(a => a.fill).unwrap_or(p.color("external-fill")),
+        appearance.bind(a => a.stroke).unwrap_or(p.color("external-stroke")),
         "architecture-group",
       ),
       architecture_label(
@@ -179,6 +205,7 @@ fn paint_architecture(
         shape.box.x + shape.box.width / 2,
         shape.box.y + 23,
         "group-label",
+        fill?=appearance.bind(a => a.ink),
       ),
     ]
     for group in model.groups {
@@ -207,6 +234,7 @@ fn paint_architecture(
         }
       }
     }
+    children.append(architecture_decorations(overrides, shape.id, shape.box))
     groups.push(
       @writer.element(
         "g",
@@ -231,21 +259,25 @@ fn paint_architecture(
       ("data-id", shape.id),
     ]
     let children = []
+    let appearance = overrides.element(shape.id)
     if shape.kind == Junction {
-      children.push(
-        @writer.element("circle", attrs=[
-          ("cx", (shape.box.x + shape.box.width / 2).to_string()),
-          ("cy", (shape.box.y + shape.box.height / 2).to_string()),
-          ("r", "8"),
-          ("fill", p.color("arrow")),
-        ]),
-      )
+      let circle = [
+        ("cx", (shape.box.x + shape.box.width / 2).to_string()),
+        ("cy", (shape.box.y + shape.box.height / 2).to_string()),
+        ("r", "8"),
+        ("fill", appearance.bind(a => a.fill).unwrap_or(p.color("arrow"))),
+      ]
+      if appearance.bind(a => a.stroke) is Some(stroke) {
+        circle.push(("stroke", stroke))
+        circle.push(("stroke-width", "1.5"))
+      }
+      children.push(@writer.element("circle", attrs=circle))
     } else {
       children.push(
         architecture_rect(
           shape.box,
-          p.color("backend-fill"),
-          p.color("backend-stroke"),
+          appearance.bind(a => a.fill).unwrap_or(p.color("backend-fill")),
+          appearance.bind(a => a.stroke).unwrap_or(p.color("backend-stroke")),
           "service-box",
         ),
       )
@@ -296,24 +328,28 @@ fn paint_architecture(
           22 -
           (shape.label.split("\n").count() - 1) * 18,
           "service-label",
+          fill?=appearance.bind(a => a.ink),
         ),
       )
     }
+    children.append(architecture_decorations(overrides, shape.id, shape.box))
     nodes.push(@writer.element("g", attrs~, children~))
   }
   for i, route in g.connections {
     let edge = route.connection
+    let appearance = overrides.element(edge.id)
+    let stroke = appearance.bind(a => a.stroke).unwrap_or(p.color("arrow"))
     let attrs = [
       ("class", "architecture-path"),
       ("d", architecture_path(route.points)),
       ("fill", "none"),
-      ("stroke", p.color("arrow")),
+      ("stroke", stroke),
       ("stroke-width", "1.5"),
     ]
     for (end, head) in [("start", edge.source_head), ("end", edge.target_head)] {
       if head {
         let id = prefix + "head-" + i.to_string() + "-" + end
-        defs.push(marker(id, Arrow, p.color("arrow"), false))
+        defs.push(marker(id, Arrow, stroke, false))
         attrs.push(("marker-" + end, "url(#" + id + ")"))
       }
     }
@@ -329,7 +365,29 @@ fn paint_architecture(
           box.x + box.width / 2,
           box.y + 14,
           "edge-label",
+          fill?=appearance.bind(a => a.ink),
         ),
+      )
+    }
+    if !route.points.is_empty() && !overrides.decorations_of(edge.id).is_empty() {
+      let first = route.points[0]
+      let mut x1 = first.x
+      let mut y1 = first.y
+      let mut x2 = first.x
+      let mut y2 = first.y
+      for point in route.points {
+        x1 = x1.min(point.x)
+        y1 = y1.min(point.y)
+        x2 = x2.max(point.x)
+        y2 = y2.max(point.y)
+      }
+      children.append(
+        architecture_decorations(overrides, edge.id, {
+          x: x1,
+          y: y1,
+          width: x2 - x1,
+          height: y2 - y1,
+        }),
       )
     }
     paths.push(

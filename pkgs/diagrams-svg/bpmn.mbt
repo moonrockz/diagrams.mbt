@@ -71,6 +71,13 @@ fn BpmnPaint::shape(
     self.outline(shape),
   ]
   children.append(self.markers(shape, starts))
+  let decorations = self.overrides.decorations_of(node.id)
+  if !decorations.is_empty() {
+    let b = shape.box
+    children.append(
+      decoration_nodes(decorations[:], b.x, b.y, b.width, b.height),
+    )
+  }
   self.element("g", attrs~, children~)
 }
 
@@ -131,7 +138,7 @@ fn bpmn_prefix(
       Text(_) => ()
       Element(name, attrs, children) => {
         if name == "style" {
-          occurrences += 4
+          occurrences += 4 + paint.overrides.selectors()
         }
         for (key, _) in attrs {
           if key == "id" || key == "marker-start" || key == "marker-end" {
@@ -162,6 +169,7 @@ fn paint_bpmn(
   limits : @bpmn_layout.Limits,
   precomputed? : @bpmn_layout.Result,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  overrides~ : Overrides = Overrides::none(),
 ) -> @render.Rendered {
   if !connector_options_valid(connectors) {
     return @render.Rendered::failed("image/svg+xml", [
@@ -184,6 +192,7 @@ fn paint_bpmn(
   }
   let c = BpmnPaint::{
     paint: Paint::{ theme, mode, },
+    overrides,
     limit: limits.output_units,
     diagnostics,
     used: 0,
@@ -246,7 +255,9 @@ fn paint_bpmn(
   }
   let definitions = c.definitions()
   if mode == Adaptive {
-    definitions.push(c.element("style", children=[c.text(style_sheet(theme))]))
+    definitions.push(
+      c.element("style", children=[c.text(style_sheet(theme) + overrides.css())]),
+    )
   }
   let root = c.element(
     "svg",
@@ -387,7 +398,7 @@ fn paint_bpmn(
     }
   }
   @render.Rendered::ok(
-    @writer.to_string(scope_svg(root, prefix, theme)),
+    @writer.to_string(scope_svg(root, prefix, theme, overrides~)),
     "image/svg+xml",
     diagnostics~,
   )

@@ -187,7 +187,7 @@ pub fn ResolvedScene::visual(
 ///|
 fn baseline_family(
   visual : @projection.Visual,
-  tree : @observation.Tree,
+  layout : @render.Diagram,
 ) -> @theme.Family? {
   let shape = visual.shape
   match visual.element {
@@ -199,11 +199,14 @@ fn baseline_family(
     Architecture(Service(_)) => Some(Backend)
     Architecture(Group(_)) => Some(External)
     Sequence(Participant(participant)) => {
-      // The painter cycles plain participants through families in model order.
+      // The painter cycles plain participants through families in the model
+      // order of the diagram that it lays out, not in containment order.
+      let mut kind = participant.render_kind()
       let mut cycle = 0
-      for i in 0..<tree.length() {
-        if tree.element(i) is Some(Sequence(Participant(p))) {
-          if tree.handle(i).unwrap() == visual.origin {
+      if layout is Sequence(sequence) {
+        for p in sequence.participants {
+          if p.id == participant.id {
+            kind = p.render_kind()
             break
           }
           if p.render_kind() == Participant {
@@ -211,7 +214,7 @@ fn baseline_family(
           }
         }
       }
-      Some(@support.family_of(participant.render_kind(), cycle))
+      Some(@support.family_of(kind, cycle))
     }
     _ => None
   }
@@ -286,7 +289,7 @@ pub fn resolve(
   let scheme = context.status
   for visual in view.visuals {
     let family = match visual.role {
-      Body => baseline_family(visual, view.model.tree)
+      Body => baseline_family(visual, view.layout)
       Decoration(_) => None
     }
     let baseline = baseline_colors(family, context.theme)
