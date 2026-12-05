@@ -153,26 +153,30 @@ run = "moonx scripts/lint-yaml.mbtx"
 
 [tasks.validate]
 description = "Run all validation checks"
-depends = ["validate:packages", "validate:surface", "validate:versions", "validate:corpus", "validate:swimlane-corpus", "validate:bpmn-corpus", "validate:query-corpus", "validate:traversal-corpus", "validate:bpmn-schema", "validate:animation-assets", "validate:examples", "validate:plantuml-corpus", "validate:icons", "validate:native-mermaid-corpus", "validate:flowchart-mermaid-corpus", "validate:activity-corpus", "validate:state-mermaid-corpus", "validate:state-plantuml-corpus", "validate:raster-fonts", "validate:raster-assets", "validate:npm-binding"]
+depends = ["validate:packages", "validate:surface", "validate:versions", "validate:corpus", "validate:swimlane-corpus", "validate:bpmn-corpus", "validate:query-corpus", "validate:traversal-corpus", "validate:bpmn-schema", "validate:animation-assets", "validate:examples", "validate:plantuml-corpus", "validate:icons", "validate:native-mermaid-corpus", "validate:flowchart-mermaid-corpus", "validate:activity-corpus", "validate:state-mermaid-corpus", "validate:state-plantuml-corpus", "validate:raster-fonts", "validate:raster-assets", "validate:npm-binding", "validate:npm-versions"]
 
 [tasks."validate:npm-binding"]
 description = "Check that the generated npm binding agrees with the interfaces and apps/npm/binding.json"
 run = "moonx scripts/npm-binding.mbtx check"
+
+[tasks."validate:npm-versions"]
+description = "Check that the npm packages @moonrockz/diagrams and @moonrockz/diagrams-wasm have one version"
+run = "moonx scripts/npm-package.mbtx versions"
 
 [tasks."npm:generate"]
 description = "Generate the npm binding from the interfaces and apps/npm/binding.json"
 run = "moonx scripts/npm-binding.mbtx generate"
 
 [tasks."npm:build"]
-description = "Build the entry modules of the npm package into apps/npm/package"
+description = "Build the entry modules of the npm packages into apps/npm/package and apps/npm/package-wasm"
 run = "moonx scripts/npm-package.mbtx build"
 
 [tasks."test:npm"]
-description = "Build the npm package, write the oracle results and run the Node.js tests"
+description = "Build the npm packages, write the oracle results and run the Node.js tests for each"
 run = "moonx scripts/npm-package.mbtx test"
 
 [tasks."test:npm-consumer"]
-description = "Pack the npm package, install it in an empty project and run it on Node.js 20, the pinned Node.js and Chromium"
+description = "Pack each npm package, install it alone in an empty project and run it on its lowest Node.js, the pinned Node.js and Chromium"
 depends = ["npm:build"]
 run = "moonx scripts/test-npm-consumer.mbtx"
 

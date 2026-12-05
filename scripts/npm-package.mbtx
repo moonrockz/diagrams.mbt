@@ -13,32 +13,36 @@ import {
 ----
 
 ///|
-/// Build and test the npm package `@moonrockz/diagrams` (openspec change
-/// publish-npm-package, designs BLD-1 and TEST-1).
+/// Build and test the npm packages `@moonrockz/diagrams` (openspec change
+/// publish-npm-package, designs BLD-1 and TEST-1) and `@moonrockz/diagrams-wasm`
+/// (openspec change add-npm-wasm-entry).
 ///
-/// Usage: `mise run npm:build` and `mise run test:npm`, or
-/// `moonx scripts/npm-package.mbtx build|test`.
+/// Usage: `mise run npm:build`, `mise run test:npm` and `mise run validate:npm-versions`,
+/// or `moonx scripts/npm-package.mbtx build|test|versions`.
 ///
-/// - `build` builds each entry package of `apps/npm/binding.json` with
-///   `moon build --target js --release`, copies its module to
-///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports. It builds
-///   each entry package with `moon build --target wasm-gc --release`, optimizes the
-///   module with `wasm-opt` and writes `apps/npm/package/<entry>-wasm.core.js`, which
-///   the generated WebAssembly wrapper `<entry>-wasm.js` imports (openspec change
-///   add-npm-wasm-entry). It copies the license files of design PKG-3 into the package
-///   directory, and writes the root entry point `apps/npm/package/index.js` with the version of
-///   `package.json` and the library version of `moon.mod`.
+/// - `build` checks that both packages have one version (design VER-1). It builds each
+///   entry package of `apps/npm/binding.json` with `moon build --target js --release`
+///   and copies its module to `apps/npm/package/<entry>.core.js`, which the generated
+///   wrapper imports. It builds each entry package with
+///   `moon build --target wasm-gc --release`, optimizes the module with `wasm-opt` and
+///   writes the WebAssembly core `apps/npm/package-wasm/<entry>.core.js`, and copies
+///   the wrapper, the types and the runtime of `apps/npm/package` next to it (design
+///   API-1). It copies the license files of design PKG-3 into both package
+///   directories, and writes the root entry point `index.js` of each with the package
+///   version and the library version of `moon.mod`.
 /// - `test` runs `build` and type-checks the TypeScript consumer of
 ///   `apps/npm/tests/consumer` with the pinned `tsc`: the examples must compile and
 ///   each file of `errors` must not. It runs each example with Node.js and checks that
-///   each example block of the README and of `docs/npm` is equal to its file. Then
-///   it builds the native oracle, writes the expected result of each fixture to
-///   `_build/npm/oracle`, and runs the Node.js tests of `apps/npm/tests`.
+///   each example block of the READMEs and of `docs/npm` is equal to its file. Then it
+///   builds the native oracle, writes the expected result of each fixture to
+///   `_build/npm/oracle`, and runs the Node.js tests of `apps/npm/tests` once for each
+///   package.
+/// - `versions` checks that both packages have one version.
 ///
 /// The script exits with a nonzero code on failure.
 
 ///|
-let usage : String = "Usage: npm-package.mbtx build|test"
+let usage : String = "Usage: npm-package.mbtx build|test|versions"
 
 ///|
 let npm_dir : String = "apps/npm"
@@ -77,11 +81,21 @@ let license_files : Array[(String, String)] = [
 ///|
 /// The documents whose example blocks must be equal to the example files.
 let example_documents : Array[String] = [
-  "apps/npm/package/README.md", "docs/npm/getting-started.md",
+  "apps/npm/package/README.md", "apps/npm/package-wasm/README.md", "docs/npm/getting-started.md",
 ]
 
 ///|
 let consumer_dir : String = "apps/npm/tests/consumer"
+
+///|
+/// The directory of the package `@moonrockz/diagrams-wasm` (design PKG-W of the
+/// openspec change add-npm-wasm-entry).
+let wasm_dir : String = "apps/npm/package-wasm"
+
+///|
+/// The files that the WebAssembly package shares with `apps/npm/package` besides the
+/// wrapper and the types of each entry point (design API-1 of add-npm-wasm-entry).
+let shared_files : Array[String] = ["runtime.js", "runtime.d.ts", "index.d.ts"]
 
 ///|
 /// The wasm-opt passes for the wasm-gc module of an entry point (openspec change
@@ -277,9 +291,12 @@ async fn check_consumer() -> Unit {
     recursive=true,
     allow_exist=true,
   )
-  let link = "\{consumer_dir}/node_modules/@moonrockz/diagrams"
-  @fs.remove(link, allow_missing=true)
-  @fs.symlink(target="../../../../package", link)
+  for linked in [("diagrams", "package"), ("diagrams-wasm", "package-wasm")] {
+    let (name, dir) = linked
+    let link = "\{consumer_dir}/node_modules/@moonrockz/\{name}"
+    @fs.remove(link, allow_missing=true)
+    @fs.symlink(target="../../../../\{dir}", link)
+  }
   for name in @fs.readdir("\{npm_dir}/package") {
     guard name.has_suffix(".d.ts") else { continue }
     let found = any_lines(@fs.read_file("\{npm_dir}/package/\{name}").text())
@@ -347,7 +364,23 @@ async fn check_consumer() -> Unit {
 }
 
 ///|
+/// The two package directories: `@moonrockz/diagrams` and `@moonrockz/diagrams-wasm`
+/// (design PKG-W of add-npm-wasm-entry).
+let package_dirs : Array[String] = ["\{npm_dir}/package", wasm_dir]
+
+///|
+async fn copy_file(source : String, target : String) -> Unit {
+  if target.contains("/") {
+    let dir = target[:target.rev_find("/").unwrap()].to_owned()
+    @fs.mkdir(dir, recursive=true, allow_exist=true)
+  }
+  @fs.write_file(target, @fs.read_file(source).binary())
+}
+
+///|
 async fn build() -> Unit {
+  // Design VER-1 of add-npm-wasm-entry: both packages have one version.
+  let version = package_version()
   let names = entries(@fs.read_file("\{npm_dir}/binding.json").text())
   println("🔨 Building the entry packages (js, release): \{names.join(", ")}")
   run(
@@ -361,7 +394,9 @@ async fn build() -> Unit {
     @fs.write_file(target, @fs.read_file(compiled).binary())
     println("📦 \{target}")
   }
-  // The WebAssembly entry points (openspec change add-npm-wasm-entry).
+  // The package @moonrockz/diagrams-wasm (openspec change add-npm-wasm-entry): the
+  // WebAssembly core of each entry point, with the wrapper, the types and the runtime
+  // of @moonrockz/diagrams (design API-1).
   println(
     "🔨 Building the entry packages (wasm-gc, release): \{names.join(", ")}",
   )
@@ -371,15 +406,15 @@ async fn build() -> Unit {
     names.map(name => "\{npm_dir}/\{name}"),
   )
   let template = @fs.read_file("\{npm_dir}/wasm/core.template.js").text()
+  @fs.mkdir(out_dir, recursive=true, allow_exist=true)
   for name in names {
     let built = "_build/wasm-gc/release/build/moonrockz/diagrams-npm/\{name}/\{name}.wasm"
     let compiled = "\{out_dir}/\{name}.wasm"
-    @fs.mkdir(out_dir, recursive=true, allow_exist=true)
     run("wasm-opt", wasm_opt_flags + [built, "-o", compiled])
     let exports = export_names(
       @fs.read_file("\{npm_dir}/\{name}/exports.generated.mbt").text(),
     )
-    let core = "\{npm_dir}/package/\{name}-wasm.core.js"
+    let core = "\{wasm_dir}/\{name}.core.js"
     @fs.write_file(
       core,
       wasm_core_source(
@@ -390,23 +425,60 @@ async fn build() -> Unit {
       ),
     )
     println("📦 \{core}: \{exports.length()} functions")
-  }
-  for file in license_files {
-    let (source, target) = file
-    let path = "\{npm_dir}/package/\{target}"
-    if target.contains("/") {
-      let dir = path[:path.rev_find("/").unwrap()].to_owned()
-      @fs.mkdir(dir, recursive=true, allow_exist=true)
+    for file in ["\{name}.js", "\{name}.d.ts"] {
+      copy_file("\{npm_dir}/package/\{file}", "\{wasm_dir}/\{file}")
     }
-    @fs.write_file(path, @fs.read_file(source).binary())
   }
-  println("📦 \{license_files.length()} license files")
-  let manifest = "\{npm_dir}/package/package.json"
-  let version = version_of(@fs.read_file(manifest).text(), manifest)
+  for file in shared_files {
+    copy_file("\{npm_dir}/package/\{file}", "\{wasm_dir}/\{file}")
+  }
   let library = version_of(@fs.read_file("moon.mod").text(), "moon.mod")
-  @fs.write_file("\{npm_dir}/package/index.js", index_source(version, library))
-  println(
-    "📦 \{npm_dir}/package/index.js: version \{version}, library \{library}",
+  for dir in package_dirs {
+    for file in license_files {
+      let (source, target) = file
+      copy_file(source, "\{dir}/\{target}")
+    }
+    @fs.write_file("\{dir}/index.js", index_source(version, library))
+    println(
+      "📦 \{dir}: \{license_files.length()} license files, index.js with version \{version}, library \{library}",
+    )
+  }
+}
+
+///|
+/// The version of both packages, or a failure when the manifests have different
+/// versions (design VER-1 of add-npm-wasm-entry).
+async fn package_version() -> String {
+  let versions = []
+  for dir in package_dirs {
+    let manifest = "\{dir}/package.json"
+    versions.push(
+      (manifest, version_of(@fs.read_file(manifest).text(), manifest)),
+    )
+  }
+  match version_problem(versions) {
+    Some(problem) => {
+      eprintln("❌ \{problem}")
+      @env.exit(1)
+      panic()
+    }
+    None => versions[0].1
+  }
+}
+
+///|
+/// The problem of the versions of the package manifests, as (file, version): each must
+/// be the version of the first.
+fn version_problem(versions : Array[(String, String)]) -> String? {
+  let (first, expected) = versions[0]
+  let different = versions.filter(item => item.1 != expected)
+  if different.is_empty() {
+    return None
+  }
+  let named = versions.map(item => "\{item.0} has \{item.1}")
+  Some(
+    "the npm packages must have one version (\{first} is the source): " +
+    named.join(", "),
   )
 }
 
@@ -434,12 +506,12 @@ async fn run_tests() -> Unit {
     eprintln("❌ \{npm_dir}/tests has no test file")
     @env.exit(1)
   }
-  // Each entry point runs the same tests (design TEST-2 of add-npm-wasm-entry).
-  for entry in ["mermaid", "mermaid-wasm"] {
-    println("🧪 Entry point \{entry}")
+  // Each package runs the same tests (design TEST-2 of add-npm-wasm-entry).
+  for dir in package_dirs {
+    println("🧪 Package \{dir}")
     run("node", ["--test"] + tests, extra_env={
       "DIAGRAMS_NPM_ORACLE": @fs.realpath(oracle),
-      "DIAGRAMS_NPM_ENTRY": entry,
+      "DIAGRAMS_NPM_PACKAGE": dir[dir.rev_find("/").unwrap() + 1:].to_owned(),
     })
   }
 }
@@ -454,6 +526,10 @@ async fn main {
   match args[1] {
     "build" => build()
     "test" => run_tests()
+    "versions" => {
+      let version = package_version()
+      println("✅ npm packages: version \{version}")
+    }
     _ => {
       eprintln(usage)
       @env.exit(2)
@@ -585,4 +661,18 @@ test "the packed module is the gzip of the module" {
   assert_eq(packed[0], b'\x1f')
   assert_eq(packed[1], b'\x8b')
   assert_eq(@gzip.decompress(packed[:]), data)
+}
+
+///|
+test "the packages must have one version" {
+  assert_eq(
+    version_problem([("a/package.json", "0.2.0"), ("b/package.json", "0.2.0")]),
+    None,
+  )
+  assert_eq(
+    version_problem([("a/package.json", "0.2.0"), ("b/package.json", "0.1.1")]),
+    Some(
+      "the npm packages must have one version (a/package.json is the source): a/package.json has 0.2.0, b/package.json has 0.1.1",
+    ),
+  )
 }

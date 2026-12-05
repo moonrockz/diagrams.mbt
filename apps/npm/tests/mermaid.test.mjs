@@ -1,16 +1,16 @@
 // The Node.js tests of the entry points `@moonrockz/diagrams/mermaid` and
-// `@moonrockz/diagrams/mermaid/wasm`. Run them with `mise run test:npm`, which builds the
-// package, writes the oracle results first and runs the tests once for each entry point.
-// DIAGRAMS_NPM_ENTRY names the module of the entry point: `mermaid` (the default) or
-// `mermaid-wasm`.
+// `@moonrockz/diagrams-wasm/mermaid`. Run them with `mise run test:npm`, which builds the
+// packages, writes the oracle results first and runs the tests once for each package.
+// DIAGRAMS_NPM_PACKAGE names the package directory under apps/npm: `package` (the
+// default) or `package-wasm`.
 
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 
-const entry = process.env.DIAGRAMS_NPM_ENTRY ?? "mermaid";
-const mermaid = await import(`../package/${entry}.js`);
+const packageDir = process.env.DIAGRAMS_NPM_PACKAGE ?? "package";
+const mermaid = await import(`../${packageDir}/mermaid.js`);
 const {
   DiagramsInputError,
   print,
@@ -324,9 +324,9 @@ describe("code lists", () => {
   });
 });
 
-// Design TEST-2 of add-npm-wasm-entry: the WebAssembly entry point has the exports, the
-// values and the validation errors of the JavaScript entry point.
-describe("the JavaScript entry point and this entry point", { skip: entry === "mermaid" && "the JavaScript entry point" }, () => {
+// Design TEST-2 of add-npm-wasm-entry: the WebAssembly package has the exports, the values
+// and the validation errors of the JavaScript package.
+describe("the JavaScript package and this package", { skip: packageDir === "package" && "the JavaScript package" }, () => {
   const sources = {
     State: "stateDiagram-v2\n    [*] --> A\n    A --> B\n",
     Flowchart: "flowchart LR\n    A --> B\n",
@@ -349,6 +349,15 @@ describe("the JavaScript entry point and this entry point", { skip: entry === "m
     assert.fail("no error");
   }
 
+  test("the root entry points have the same version and library version", async () => {
+    const js = await import("../package/index.js");
+    const own = await import(`../${packageDir}/index.js`);
+    assert.deepStrictEqual(Object.keys(own).sort(), Object.keys(js).sort());
+    assert.equal(own.version, js.version);
+    assert.equal(own.libraryVersion, js.libraryVersion);
+    assert.equal(own.DiagramsInputError, mermaid.DiagramsInputError);
+  });
+
   test("the exports and the values are the same", async () => {
     const js = await javascript();
     assert.deepStrictEqual(Object.keys(mermaid).sort(), Object.keys(js).sort());
@@ -356,7 +365,7 @@ describe("the JavaScript entry point and this entry point", { skip: entry === "m
       if (typeof value === "function") assert.equal(typeof mermaid[name], "function", name);
       else assert.deepStrictEqual(mermaid[name], value, name);
     }
-    assert.equal(mermaid.DiagramsInputError, js.DiagramsInputError);
+    assert.equal(mermaid.DiagramsInputError.name, js.DiagramsInputError.name);
   });
 
   test("each validation error has the class, path and message of the JavaScript entry point", async () => {
@@ -383,7 +392,10 @@ describe("the JavaScript entry point and this entry point", { skip: entry === "m
       const expected = failure(() => call(js));
       const actual = failure(() => call(mermaid));
       assert.ok(expected instanceof js.DiagramsInputError, String(expected));
-      assert.ok(actual instanceof js.DiagramsInputError, String(actual));
+      // Each package has its own runtime and so its own error class (design API-1).
+      assert.ok(actual instanceof mermaid.DiagramsInputError, String(actual));
+      assert.ok(actual instanceof TypeError, String(actual));
+      assert.equal(actual.name, expected.name);
       assert.deepStrictEqual(
         { path: actual.path, expected: actual.expected, message: actual.message },
         { path: expected.path, expected: expected.expected, message: expected.message },
