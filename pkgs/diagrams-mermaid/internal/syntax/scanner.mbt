@@ -70,7 +70,7 @@ fn Scanner::error(
     @diagrams.Diagnostic::error(
       code,
       message,
-      span=@cst.span(self.src, start, end),
+      span=@positions.span(self.src, start, end),
     ),
   )
 }

@@ -298,5 +298,5 @@ test "diagnostic codes are stable and unique" {
     assert_true(!seen.contains(code))
     seen[code] = true
   }
-  ignore(@data.value_id([]))
+  ignore(@data_ids.value_id([]))
 }

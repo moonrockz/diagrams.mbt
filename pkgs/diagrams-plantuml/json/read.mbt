@@ -83,11 +83,11 @@ fn decode_string(
   while i < n {
     let c = text.code_unit_at(i).to_int()
     if c == 34 {
-      out.write_string(@cst.slice(text, run, i))
+      out.write_string(@text.slice(text, run, i))
       return (i + 1, out.to_string(), problem)
     }
     if c == 92 {
-      out.write_string(@cst.slice(text, run, i))
+      out.write_string(@text.slice(text, run, i))
       let e = if i + 1 < n { text.code_unit_at(i + 1).to_int() } else { -1 }
       match e {
         34 | 47 | 92 => {
@@ -165,7 +165,7 @@ fn decode_string(
     }
     i += 1
   }
-  out.write_string(@cst.slice(text, run, n))
+  out.write_string(@text.slice(text, run, n))
   (
     n,
     out.to_string(),
@@ -184,7 +184,7 @@ fn Lexer::line(self : Lexer, line : @envelope.Line) -> @cst.Node {
   let mut blank = true
   fn token(kind : @cst.TokenKind, start : Int32, end : Int32) {
     children.push(
-      Token(@cst.Token::new(kind, @cst.slice(text, start, end), base + start)),
+      Token(@cst.Token::new(kind, @text.slice(text, start, end), base + start)),
     )
   }
   fn tok(lexeme : Lexeme, start : Int32, end : Int32) {
@@ -192,7 +192,7 @@ fn Lexer::line(self : Lexer, line : @envelope.Line) -> @cst.Node {
       lexeme,
       start: base + start,
       end: base + end,
-      text: @cst.slice(text, start, end),
+      text: @text.slice(text, start, end),
     })
   }
   fn issue(code : String, message : String, start : Int32, end : Int32) {
@@ -268,7 +268,7 @@ fn Lexer::line(self : Lexer, line : @envelope.Line) -> @cst.Node {
           while i < n && is_number_unit(text.code_unit_at(i).to_int()) {
             i += 1
           }
-          let lexeme = @cst.slice(text, start, i)
+          let lexeme = @text.slice(text, start, i)
           if @data_tree.valid_number(lexeme) {
             token(Number, start, i)
             tok(Num(lexeme), start, i)
@@ -286,7 +286,7 @@ fn Lexer::line(self : Lexer, line : @envelope.Line) -> @cst.Node {
           while i < n && is_word_unit(text.code_unit_at(i).to_int()) {
             i += 1
           }
-          let word = @cst.slice(text, start, i)
+          let word = @text.slice(text, start, i)
           let literal : ValueKind? = match word {
             "true" => Some(Boolean(true))
             "false" => Some(Boolean(false))
@@ -315,7 +315,7 @@ fn Lexer::line(self : Lexer, line : @envelope.Line) -> @cst.Node {
           tok(Bad, start, i)
           issue(
             "json/unexpected-character",
-            "Unexpected character '\{@cst.slice(text, start, i)}'",
+            "Unexpected character '\{@text.slice(text, start, i)}'",
             start,
             i,
           )
@@ -404,7 +404,7 @@ pub fn read(
       @diagrams.Diagnostic::error(code, message, span=scan.span(start, end)),
     )
   }
-  let (selectors, highlight_issues) = @data.read_selectors(scan, "json")
+  let (selectors, highlight_issues) = @selectors.read_selectors(scan, "json")
   for diagnostic in highlight_issues {
     report(diagnostic)
   }

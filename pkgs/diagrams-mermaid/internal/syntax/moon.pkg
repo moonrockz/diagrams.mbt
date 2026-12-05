@@ -1,6 +1,7 @@
 import {
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/cst",
+  "moonrockz/diagrams-mermaid/internal/positions",
 }
 
 import {

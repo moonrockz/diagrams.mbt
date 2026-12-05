@@ -7,9 +7,6 @@ import {
 }
 
 // Values
-pub fn slice(String, Int32, Int32) -> String
-
-pub fn span(String, Int32, Int32) -> @diagrams.Span
 
 // Errors
 

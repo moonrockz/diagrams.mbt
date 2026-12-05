@@ -255,7 +255,7 @@ pub fn print_pattern(
         text.has_prefix("\t") ||
         text.has_suffix(" ") ||
         text.has_suffix("\t") ||
-        @envelope.has_preprocessor_call(text)
+        @text.has_preprocessor_call(text)
       let first = text.split(" ").next().map(s => s.to_owned()).unwrap_or("")
       let statement = [
           "title", "caption", "header", "footer", "legend", "skinparam", "skin",
@@ -284,7 +284,7 @@ pub fn print_pattern(
         Err([
           @diagrams.Diagnostic::error(
             "regex/unrepresentable",
-            "Cannot write the pattern: " + @cst.slice(code, 22, code.length()),
+            "Cannot write the pattern: " + @text.slice(code, 22, code.length()),
           ),
         ])
       } else {

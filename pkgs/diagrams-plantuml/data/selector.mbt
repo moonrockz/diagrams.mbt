@@ -64,12 +64,6 @@ pub fn Selector::is_plain(self : Selector) -> Bool {
 let highlight_word = "#highlight "
 
 ///|
-/// True when the trimmed line is a `#highlight` statement.
-pub fn is_highlight_line(text : String) -> Bool {
-  @envelope.trim(text).has_prefix(highlight_word)
-}
-
-///|
 fn quoted(text : String) -> String {
   let out = StringBuilder()
   out.write_char('"')
@@ -121,11 +115,11 @@ fn is_blank_unit(c : Int32) -> Bool {
 /// PlantUML splits on every `/` before it removes quotes; this library does
 /// not, so a quoted name that contains `/` selects one member.
 pub fn parse_selector(line : String) -> Result[Selector, String] {
-  let t = @envelope.trim(line)
+  let t = @text.trim(line)
   guard t.has_prefix(highlight_word) else {
     return Err("A highlight starts with '#highlight '")
   }
-  let text = @envelope.trim(@cst.slice(t, highlight_word.length(), t.length()))
+  let text = @text.trim(@text.slice(t, highlight_word.length(), t.length()))
   let n = text.length()
   let segments : Array[Segment] = []
   let mut stereotype : String? = None
@@ -139,15 +133,15 @@ pub fn parse_selector(line : String) -> Result[Selector, String] {
     }
     if i + 1 < n && unit(i) == 60 && unit(i + 1) == 60 {
       // `<<` starts the stereotype; it runs to the end of the line.
-      let rest = @cst.slice(text, i, n)
-      let rest = @envelope.trim(rest)
+      let rest = @text.slice(text, i, n)
+      let rest = @text.trim(rest)
       if rest.length() < 4 || !rest.has_suffix(">>") {
         return Err("A highlight stereotype must end with '>>'")
       }
       if segments.is_empty() {
         return Err("A highlight needs a path before its stereotype")
       }
-      stereotype = Some(@cst.slice(rest, 2, rest.length() - 2))
+      stereotype = Some(@text.slice(rest, 2, rest.length() - 2))
       break
     }
     if i >= n {
@@ -170,12 +164,12 @@ pub fn parse_selector(line : String) -> Result[Selector, String] {
         if c == 92 &&
           j + 1 < n &&
           (unit(j + 1) == 34 || unit(j + 1) == 92 || unit(j + 1) == 42) {
-          name.write_string(@cst.slice(text, run, j))
+          name.write_string(@text.slice(text, run, j))
           escaped = true
           run = j + 1
           j += 2
         } else if c == 34 {
-          name.write_string(@cst.slice(text, run, j))
+          name.write_string(@text.slice(text, run, j))
           closed = true
           j += 1
           break
@@ -225,7 +219,7 @@ pub fn parse_selector(line : String) -> Result[Selector, String] {
         }
         i += 1
       }
-      let raw = @envelope.trim(@cst.slice(text, start, i))
+      let raw = @text.trim(@text.slice(text, start, i))
       if raw.is_empty() {
         return Err("A highlight path has an empty segment")
       }
@@ -253,33 +247,4 @@ pub fn parse_selector(line : String) -> Result[Selector, String] {
     return Err("Expected '/' or '<<' after a highlight segment")
   }
   Ok(Selector::new(segments, stereotype?))
-}
-
-///|
-/// Read the selectors of the `#highlight` statement lines of a scan. A line
-/// that does not parse gives an error with the code `<prefix>/invalid-highlight`.
-pub fn read_selectors(
-  scan : @envelope.Scan,
-  prefix : String,
-) -> (Array[Selector], Array[@diagrams.Diagnostic]) {
-  let selectors = []
-  let diagnostics = []
-  for line in scan.lines {
-    guard line.role is Statement(node) && node.kind == Highlight else {
-      continue
-    }
-    let span = scan.span(line.offset, line.offset + line.text.length())
-    match parse_selector(line.text) {
-      Ok(selector) => selectors.push({ ..selector, span: Some(span), })
-      Err(message) =>
-        diagnostics.push(
-          @diagrams.Diagnostic::error(
-            "\{prefix}/invalid-highlight",
-            message,
-            span~,
-          ),
-        )
-    }
-  }
-  (selectors, diagnostics)
 }

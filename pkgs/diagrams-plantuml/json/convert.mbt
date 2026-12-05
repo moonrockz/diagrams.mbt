@@ -47,7 +47,7 @@ pub fn to_data_tree(
         "JSON nesting exceeds the depth limit of \{limits.depth}",
       )
     }
-    let node_id = @data.value_id(path)
+    let node_id = @data_ids.value_id(path)
     let child_path = (i : Int32) => {
       let next = path.copy()
       next.push(i)
@@ -60,9 +60,9 @@ pub fn to_data_tree(
           let p = child_path(i)
           entries.push(
             @data_tree.Member::named(
-              @data.member_id(p),
+              @data_ids.member_id(p),
               entry.name.text,
-              @data.value_id(p),
+              @data_ids.value_id(p),
               source?=entry.span,
             ),
           )
@@ -79,9 +79,9 @@ pub fn to_data_tree(
           let p = child_path(i)
           entries.push(
             @data_tree.Member::index(
-              @data.member_id(p),
+              @data_ids.member_id(p),
               i,
-              @data.value_id(p),
+              @data_ids.value_id(p),
               source?=item.span,
             ),
           )
@@ -110,7 +110,12 @@ pub fn to_data_tree(
         _ => last
       }
     })
-  let base = @data_tree.DataTree::new(view, @data.value_id([]), nodes, title?)
+  let base = @data_tree.DataTree::new(
+    view,
+    @data_ids.value_id([]),
+    nodes,
+    title?,
+  )
   let resolution = @data.resolve(
     base,
     document.highlights,
@@ -123,7 +128,7 @@ pub fn to_data_tree(
   }
   let tree = @data_tree.DataTree::new(
     view,
-    @data.value_id([]),
+    @data_ids.value_id([]),
     nodes,
     highlights=resolution.highlights,
     title?,

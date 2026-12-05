@@ -384,7 +384,7 @@ pub fn to_data_tree(
       )
     }
     let line = builder.slots[slot].line
-    let node_id = @data.value_id(path)
+    let node_id = @data_ids.value_id(path)
     let child_path = (i : Int32) => {
       let next = path.copy()
       next.push(i)
@@ -410,9 +410,9 @@ pub fn to_data_tree(
           let p = child_path(i)
           entries.push(
             @data_tree.Member::index(
-              @data.member_id(p),
+              @data_ids.member_id(p),
               i,
-              @data.value_id(p),
+              @data_ids.value_id(p),
               source?=span_of(builder.slots[item].line),
             ),
           )
@@ -429,9 +429,9 @@ pub fn to_data_tree(
           let p = child_path(i)
           members.push(
             @data_tree.Member::named(
-              @data.member_id(p),
+              @data_ids.member_id(p),
               entry.0,
-              @data.value_id(p),
+              @data_ids.value_id(p),
               source?=span_of(builder.entry_lines.get(entry.1).unwrap_or(line)),
             ),
           )
@@ -453,7 +453,12 @@ pub fn to_data_tree(
         _ => last
       }
     })
-  let base = @data_tree.DataTree::new(view, @data.value_id([]), nodes, title?)
+  let base = @data_tree.DataTree::new(
+    view,
+    @data_ids.value_id([]),
+    nodes,
+    title?,
+  )
   let resolution = @data.resolve(
     base,
     document.highlights,
@@ -466,7 +471,7 @@ pub fn to_data_tree(
   }
   let tree = @data_tree.DataTree::new(
     view,
-    @data.value_id([]),
+    @data_ids.value_id([]),
     nodes,
     highlights=resolution.highlights,
     title?,

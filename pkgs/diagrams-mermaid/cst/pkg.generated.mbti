@@ -3,13 +3,9 @@ package "moonrockz/diagrams-mermaid/cst"
 
 import {
   "moonbitlang/core/debug",
-  "moonrockz/diagrams",
 }
 
 // Values
-pub fn position(String, Int32) -> @diagrams.Position
-
-pub fn span(String, Int32, Int32) -> @diagrams.Span
 
 // Errors
 

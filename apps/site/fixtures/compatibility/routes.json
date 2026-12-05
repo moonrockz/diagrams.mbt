@@ -17,7 +17,41 @@
     "api/moonrockz/diagrams-svg/icons/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-svg",
     "api/moonrockz/diagrams-svg/writer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-svg"
   },
-  "retired_anchors": {},
+  "retired_anchors": {
+    "api/moonrockz/diagrams-mermaid/cst/index.html": [
+      "api-values",
+      "position",
+      "span"
+    ],
+    "api/moonrockz/diagrams-mermaid/swimlane-ast/index.html": [
+      "api-values",
+      "canonical_json",
+      "canonical_yaml"
+    ],
+    "api/moonrockz/diagrams-plantuml/cst/index.html": [
+      "api-values",
+      "slice",
+      "span"
+    ],
+    "api/moonrockz/diagrams-plantuml/data/index.html": [
+      "is_highlight_line",
+      "member_id",
+      "read_selectors",
+      "value_id"
+    ],
+    "api/moonrockz/diagrams-plantuml/envelope/index.html": [
+      "has_preprocessor_call",
+      "java_trim",
+      "kind_of_word",
+      "trim"
+    ],
+    "api/moonrockz/diagrams-plantuml/json/index.html": [
+      "print_value"
+    ],
+    "api/moonrockz/diagrams-plantuml/yaml/index.html": [
+      "java_trim"
+    ]
+  },
   "pages": {
     "api/moonrockz/bpmn/index.html": [
       "Cst",

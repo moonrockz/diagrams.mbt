@@ -1,0 +1,3 @@
+import {
+  "moonrockz/diagrams-plantuml/internal/data-ids" @data_ids,
+} for "test"

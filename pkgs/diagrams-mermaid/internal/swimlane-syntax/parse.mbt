@@ -301,7 +301,7 @@ fn metadata(
     }
   }
   guard parsed is Some(parsed) else { return None }
-  guard @ast.canonical_json(
+  guard @metadata.canonical_json(
       parsed,
       depth_limit=context.limits.metadata_depth,
       work_limit=(context.limits.work - context.work).max(0),

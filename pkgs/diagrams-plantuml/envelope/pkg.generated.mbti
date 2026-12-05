@@ -10,17 +10,9 @@ import {
 // Values
 pub let diagnostic_codes : ReadOnlyArray[String]
 
-pub fn has_preprocessor_call(String) -> Bool
-
-pub fn java_trim(String) -> String
-
-pub fn kind_of_word(String) -> Kind?
-
 pub fn scan(String, limits? : Limits) -> Scan
 
 pub fn scan_body(Kind, String, limits? : Limits) -> Scan
-
-pub fn trim(String) -> String
 
 // Errors
 

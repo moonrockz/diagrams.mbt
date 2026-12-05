@@ -8,9 +8,6 @@ import {
 }
 
 // Values
-pub fn canonical_json(@json.Json, depth_limit? : Int32, work_limit? : Int32, output_limit? : Int32) -> String?
-
-pub fn canonical_yaml(@json.Json, depth_limit? : Int32, work_limit? : Int32, output_limit? : Int32) -> String?
 
 // Errors
 

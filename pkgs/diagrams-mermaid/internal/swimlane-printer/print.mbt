@@ -44,7 +44,7 @@ priv struct PrintContext {
 ///|
 fn metadata_text(value : Json, context : PrintContext) -> String {
   match
-    @ast.canonical_json(
+    @metadata.canonical_json(
       value,
       depth_limit=context.limits.metadata_depth,
       work_limit=context.limits.work,
@@ -126,7 +126,7 @@ fn node_text(node : @ast.NodeDecl, context : PrintContext) -> String {
       )
     }
     match
-      @ast.canonical_yaml(
+      @metadata.canonical_yaml(
         Json(fields),
         depth_limit=context.limits.metadata_depth,
         work_limit=context.limits.work,

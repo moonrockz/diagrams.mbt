@@ -13,8 +13,6 @@ import {
 // Values
 pub let diagnostic_codes : ReadOnlyArray[String]
 
-pub fn java_trim(String) -> String
-
 pub fn print_body(Document, limits? : @envelope.Limits) -> Result[String, ReadOnlyArray[@diagrams.Diagnostic]]
 
 pub fn read(@envelope.Scan, limits? : @envelope.Limits) -> ReadResult

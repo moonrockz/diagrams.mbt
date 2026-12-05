@@ -1,4 +1,7 @@
 import {
+  "moonrockz/diagrams-plantuml/internal/data-ids" @data_ids,
+  "moonrockz/diagrams-plantuml/internal/selectors",
+  "moonrockz/diagrams-plantuml/internal/text",
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
   "moonrockz/diagrams/data-tree" @data_tree,
@@ -10,7 +13,7 @@ import {
 import {
   "moonrockz/diagrams-plantuml/yaml",
   "moonrockz/diagrams-plantuml/envelope",
-  "moonrockz/diagrams-plantuml/data",
+  "moonrockz/diagrams-plantuml/internal/data-ids" @data_ids,
   "moonrockz/diagrams/data-tree" @data_tree,
   "moonrockz/diagrams",
 } for "test"
