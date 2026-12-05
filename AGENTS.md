@@ -82,15 +82,21 @@ change merges to `main`; never publish from a workstation. The PyPI project
 `diagrams.mbt` uses trusted publishing from the `pypi` job of that workflow, with
 the environment `pypi`; do not rename the workflow, the job environment or the
 project without updating the PyPI publisher.
-The npm package `@moonrockz/diagrams` (`apps/npm`) has its own version, the
-`version` of `apps/npm/package/package.json`, independent of the root `moon.mod`.
-Ask the owner before changing it or removing `"private"`; the merge of that change
+The npm packages `@moonrockz/diagrams` (`apps/npm/package`) and
+`@moonrockz/diagrams-wasm` (`apps/npm/package-wasm`) have one version, the `version`
+of `apps/npm/package/package.json`, independent of the root `moon.mod`;
+`mise run validate:npm-versions` fails when the two manifests differ. Ask the owner
+before changing it or removing `"private"` from a manifest; the merge of that change
 to `main` is the publication approval. The job `npm` of `release.yml`, with the
-environment `npm`, publishes only the tarball that `npm-package.yml` verified. It
-uses npm trusted publishing for `release.yml` and the environment `npm`, and reads
-no npm token. The trusted publisher allows `npm publish` and not `npm dist-tag`, and
-the package refuses tokens. Do not rename the workflow, the job environment or the
-package without updating the npm publisher.
+environment `npm`, publishes only the tarballs that `npm-package.yml` verified. It
+uses npm trusted publishing for `release.yml` and the environment `npm`. The trusted
+publisher allows `npm publish` and not `npm dist-tag`, and `@moonrockz/diagrams`
+refuses tokens. The step of `@moonrockz/diagrams-wasm` reads the organization secret
+`NPM_TOKEN` only for its first publication, because npm configures a trusted publisher
+only for a package that exists; after it, the owner adds its trusted publisher and a
+follow-up pull request removes the token (CONTRIBUTING.md, "npm packages"). Do not
+rename the workflow, the job environment or a package without updating its npm
+publisher.
 
 ## Shared OpenSpec configuration
 

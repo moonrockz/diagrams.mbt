@@ -45,9 +45,9 @@ Bead: diagrams-no5.5
 
 Depends on group 3.
 
-- [ ] 4.1 Make `release:npm-plan` give the packages to publish (design REL-2): each manifest that is not private, not 0.0.0 and whose version the registry does not have; verify script tests cover none, one and both packages, and a private package.
-- [ ] 4.2 Make `npm-package.yml` build, verify and upload both tarballs, and the job `npm` of `release.yml` publish each tarball of the plan with provenance, the JavaScript package first, without a change of the workflow name, the environment `npm` or the name `@moonrockz/diagrams`; give only the step of `@moonrockz/diagrams-wasm` the secret `NPM_TOKEN` for its first publication (design REL-3); verify `mise run lint` (actionlint) passes and the comments of `release.yml` describe both packages and the temporary token.
-- [ ] 4.3 Update the publishing rules of `AGENTS.md` and the landing and release steps of `CONTRIBUTING.md` for the second package and the steps of design REL-3 (token for the first publication, then the trusted publisher and the removal of the token); verify each named file, task, workflow and environment exists.
+- [x] 4.1 Make `release:npm-plan` give the packages to publish (design REL-2): each manifest that is not private, not 0.0.0 and whose version the registry does not have; verify script tests cover none, one and both packages, and a private package.
+- [x] 4.2 Make `npm-package.yml` build, verify and upload both tarballs, and the job `npm` of `release.yml` publish each tarball of the plan with provenance, the JavaScript package first, without a change of the workflow name, the environment `npm` or the name `@moonrockz/diagrams`; give only the step of `@moonrockz/diagrams-wasm` the secret `NPM_TOKEN` for its first publication (design REL-3); verify `mise run lint` (yamllint) and `actionlint` pass and the comments of `release.yml` describe both packages and the temporary token.
+- [x] 4.3 Update the publishing rules of `AGENTS.md` and the landing and release steps of `CONTRIBUTING.md` for the second package and the steps of design REL-3 (token for the first publication, then the trusted publisher and the removal of the token); verify each named file, task, workflow and environment exists.
 - [ ] 4.4 Verify the CI job `npm package` and the Release dry run pass on the pull request with both packages.
 
 ## 5. Document the packages and archive the change
