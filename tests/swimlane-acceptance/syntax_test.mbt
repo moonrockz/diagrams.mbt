@@ -311,10 +311,16 @@ test "dispatch supports both kinds and rejects unsupported inputs and renderer f
 ///|
 test "conversion has explicit expansion and node limits" {
   let ast = read_source_text("swimlane-beta\nA & B --> C & D").ast.unwrap()
-  let limited = @mermaid.to_swimlane(ast, limits=@syntax.Limits::new(edges=3))
+  let limited = @mermaid.to_swimlane(
+    ast,
+    limits=@limits.SwimlaneLimits::new(edges=3),
+  )
   assert_eq(limited.swimlane, None)
   assert_eq(limited.diagnostics[0].code, "swimlane/edge-limit")
-  let limited = @mermaid.to_swimlane(ast, limits=@syntax.Limits::new(nodes=2))
+  let limited = @mermaid.to_swimlane(
+    ast,
+    limits=@limits.SwimlaneLimits::new(nodes=2),
+  )
   assert_eq(limited.swimlane, None)
   assert_eq(limited.diagnostics[0].code, "swimlane/node-limit")
 }

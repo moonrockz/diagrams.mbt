@@ -37,7 +37,7 @@ fn quoted(value : String, kind : String, metadata~ : Bool = false) -> String {
 
 ///|
 priv struct PrintContext {
-  limits : @syntax.Limits
+  limits : @limits.SwimlaneLimits
   mut failed : Bool
 }
 
@@ -274,7 +274,7 @@ fn statement_text(kind : @ast.StatementKind, context : PrintContext) -> String {
 ///|
 pub fn print(
   diagram : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
   header~ : String = "swimlane-beta",
   diagnostic_prefix~ : String = "swimlane",
 ) -> Printed {
@@ -429,7 +429,7 @@ pub fn print(
       output,
       header~,
       diagnostic_prefix~,
-      limits=@syntax.Limits::new(
+      limits=@limits.SwimlaneLimits::new(
         source=limits.source,
         output=limits.output,
         nodes=limits.nodes,

@@ -11,6 +11,9 @@
   participant registry in lexical order.
 - `moonrockz/diagrams-mermaid`: the inventories `swimlane_print_diagnostic_codes`
   and `zenuml_print_diagnostic_codes`.
+- `moonrockz/diagrams-mermaid/limits`: the limit types of the Mermaid readers,
+  printers and converters.
+- `moonrockz/diagrams-mermaid`: one conversion result type for each `to_*` function.
 
 ### Changed
 
@@ -27,6 +30,15 @@
   | `moonrockz/diagrams-mermaid/flowchart-printer`, `state-printer`, `architecture-printer`, `swimlane-printer`, `zenuml-printer` (`print`) | `print_diagram` of `moonrockz/diagrams-mermaid` |
   | `moonrockz/diagrams-mermaid/swimlane-printer` (`diagnostic_codes`) | `swimlane_print_diagnostic_codes` of `moonrockz/diagrams-mermaid` |
   | `moonrockz/diagrams-mermaid/zenuml-printer` (`diagnostic_codes`) | `zenuml_print_diagnostic_codes` of `moonrockz/diagrams-mermaid` |
+  | `Limits` of `moonrockz/diagrams-mermaid/swimlane-syntax`, `state-syntax`, `zenuml-syntax`, `architecture-syntax` | `SwimlaneLimits`, `StateLimits`, `ZenumlLimits`, `ArchitectureLimits` of `moonrockz/diagrams-mermaid/limits`, with equal fields, parameters and defaults |
+  | `max_metadata_depth` of `moonrockz/diagrams-mermaid/swimlane-syntax` | `max_metadata_depth` of `moonrockz/diagrams-mermaid/limits` |
+  | `read` of `moonrockz/diagrams-mermaid/swimlane-syntax`, `state-syntax`, `zenuml-syntax`, `architecture-syntax` | `read_diagram` of `moonrockz/diagrams-mermaid` |
+  | `diagnostic_codes` of those four packages | `swimlane_diagnostic_codes`, `state_diagnostic_codes`, `zenuml_diagnostic_codes`, `architecture_diagnostic_codes` of `moonrockz/diagrams-mermaid` |
+  | `to_sequence`, `to_swimlane`, `to_flowchart`, `to_state`, `to_architecture` of `moonrockz/diagrams-mermaid/sequence`, `swimlane`, `flowchart`, `state`, `architecture` | The functions of the same names of `moonrockz/diagrams-mermaid` |
+  | `convert` of `moonrockz/diagrams-mermaid/zenuml` | `to_zenuml_sequence` of `moonrockz/diagrams-mermaid` |
+  | `Conversion` of the six converter packages | `SequenceConversion`, `SwimlaneConversion`, `FlowchartConversion`, `StateConversion`, `ArchitectureConversion`, `ZenumlConversion` of `moonrockz/diagrams-mermaid`, with equal fields |
+  | `diagnostic_codes` of the six converter packages | `conversion_diagnostic_codes` and the `*_conversion_diagnostic_codes` values of `moonrockz/diagrams-mermaid` |
+  | `trim`, `unquote`, `valid_id`, `decode_content`, `is_space`, `trim_space` and `front_matter_title` of the four parser packages | No replacement |
   | `moonrockz/diagrams-svg/icons` (`registry_keys`) | `registry_keys` of `moonrockz/diagrams/icons` |
   | `moonrockz/diagrams-svg/icons` (symbol catalog), `moonrockz/diagrams-svg/writer` | No replacement. `moonrockz/diagrams-svg` renders the symbols and writes the SVG |
 

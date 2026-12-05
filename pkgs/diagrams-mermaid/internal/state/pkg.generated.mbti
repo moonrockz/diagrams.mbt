@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/state"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/state-ast",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn to_state(@state-ast.Diagram, limits? : @limits.StateLimits, id? : String) -> Conversion
+
+// Errors
+
+// Types and methods
+pub struct Conversion {
+  state : @moonrockz/diagrams/state.StateDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+// Type aliases
+
+// Traits

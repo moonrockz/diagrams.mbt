@@ -1,0 +1,15 @@
+import {
+  "moonrockz/diagrams-mermaid/limits",
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/sequence" @model,
+  "moonrockz/diagrams/icons",
+  "moonrockz/diagrams-mermaid/zenuml-ast" @ast,
+}
+
+import {
+  "moonrockz/diagrams-mermaid/internal/zenuml-printer" @printer,
+  "moonrockz/diagrams-mermaid/internal/zenuml-syntax" @syntax,
+  "moonbitlang/core/json",
+  "moonbitlang/core/test",
+} for "wbtest"

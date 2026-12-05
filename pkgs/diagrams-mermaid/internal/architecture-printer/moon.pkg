@@ -1,5 +1,5 @@
 import {
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/architecture-ast" @ast,
-  "moonrockz/diagrams-mermaid/architecture-syntax" @syntax,
 }

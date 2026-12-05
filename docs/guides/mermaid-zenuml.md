@@ -25,10 +25,9 @@ Unsupported statements remain in the lossless syntax tree and get diagnostics.
 `read_diagram` selects `ParsedDiagram::Zenuml` and `DiagramTree::Zenuml` for the
 `zenuml` header. The sequence-specific `read`, `print` and `to_sequence` APIs keep
 their existing contracts. Use `to_zenuml_sequence` to convert a ZenUML AST, or
-`render_svg` for the source-to-SVG path. The separate `zenuml-syntax`,
-`zenuml-ast`, `zenuml-cst` and `zenuml` packages provide direct reader, typed
-syntax, reproduction and conversion APIs. The printer is internal; print with
-`print_diagram`.
+`render_svg` for the source-to-SVG path, and `print_diagram` to print a tree.
+The `zenuml-ast` and `zenuml-cst` packages hold the typed and the lossless tree.
+The parser, the printer and the converter are internal.
 
 The AST keeps typed statements and explicit scope boundaries. `Call` keeps its
 sender, receiver, operation text, assignment, creation flag and body flag.
@@ -72,7 +71,8 @@ finally section only when the caller selects it. Playback never infers an
 exception outcome or runs source expressions. The default illustration can show
 all authored structure without asserting execution.
 
-Direct readers, converters and printers accept `zenuml-syntax.Limits`. Defaults
+Reading, conversion and printing accept `ZenumlLimits` of
+`moonrockz/diagrams-mermaid/limits`. Defaults
 are 16,777,216 source/output units, 10,000 participants, 50,000 events, depth 256,
 256 diagnostics and 1,000,000 work units. Limits apply before a complete output
 is accepted. Invalid or exhausted limits and syntax/semantic errors suppress a

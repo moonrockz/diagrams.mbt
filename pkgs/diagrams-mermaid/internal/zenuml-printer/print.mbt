@@ -15,7 +15,7 @@ pub extend Printed with @debug.Debug::{to_repr}
 /// Print native syntax from typed fields; source spans never supply output.
 pub fn print(
   diagram : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.ZenumlLimits = @limits.ZenumlLimits::new(),
 ) -> Printed {
   let lines : Array[String] = []
   let mut total = 7

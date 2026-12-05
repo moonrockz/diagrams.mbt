@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/swimlane"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/swimlane-ast",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn to_swimlane(@swimlane-ast.Diagram, limits? : @limits.SwimlaneLimits, id? : String) -> Conversion
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Conversion {
+  swimlane : @moonrockz/diagrams/swimlane.Swimlane?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn Conversion::equal(Self, Self) -> Bool
+pub fn Conversion::not_equal(Self, Self) -> Bool
+pub fn Conversion::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

@@ -120,7 +120,7 @@ async fn main {
       }
       out.write_string("]\n")
       emit(
-        "pkgs/diagrams-mermaid/zenuml/oracle.generated_wbtest.mbt",
+        "pkgs/diagrams-mermaid/internal/zenuml/oracle.generated_wbtest.mbt",
         out.to_string(),
         generate,
       )

@@ -1,6 +1,6 @@
 ///|
 test "per-kind dispatch limits are independent of legacy swimlane limits" {
-  let empty_legacy = @swimlane_syntax.Limits::new(source=0)
+  let empty_legacy = @limits.SwimlaneLimits::new(source=0)
   for
     source in [
       "zenuml\nA->B: notify\n", "architecture-beta\nservice node(server)[Node]\n",
@@ -11,7 +11,7 @@ test "per-kind dispatch limits are independent of legacy swimlane limits" {
   }
   let result = @mermaid.read_diagram(
     "zenuml\nA->B: notify\n",
-    zenuml_limits=@zenuml_syntax.Limits::new(source=4),
+    zenuml_limits=@limits.ZenumlLimits::new(source=4),
   )
   assert_eq(result.ast, None)
   assert_true(
@@ -19,7 +19,7 @@ test "per-kind dispatch limits are independent of legacy swimlane limits" {
   )
   let result = @mermaid.read_diagram(
     "architecture-beta\nservice node(server)[Node]\n",
-    architecture_limits=@architecture_syntax.Limits::new(source=4),
+    architecture_limits=@limits.ArchitectureLimits::new(source=4),
   )
   assert_eq(result.ast, None)
   assert_true(

@@ -11,6 +11,7 @@ packages = [
   "moonrockz/diagrams-animated",
   "moonrockz/diagrams-bpmn",
   "moonrockz/diagrams-mermaid",
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams-plantuml",
   "moonrockz/diagrams-query",
   "moonrockz/diagrams-query/bpmn",
@@ -70,17 +71,7 @@ packages = [
   "moonrockz/diagrams-svg/data-tree-layout",
 ]
 
-# Public now. A later task group of encapsulate-public-api moves these under `internal/`.
+# No package is transitional now. The last task group of encapsulate-public-api removes this table.
 [transitional]
 packages = [
-  "moonrockz/diagrams-mermaid/architecture-syntax",
-  "moonrockz/diagrams-mermaid/state-syntax",
-  "moonrockz/diagrams-mermaid/swimlane-syntax",
-  "moonrockz/diagrams-mermaid/zenuml-syntax",
-  "moonrockz/diagrams-mermaid/architecture",
-  "moonrockz/diagrams-mermaid/flowchart",
-  "moonrockz/diagrams-mermaid/sequence",
-  "moonrockz/diagrams-mermaid/state",
-  "moonrockz/diagrams-mermaid/swimlane",
-  "moonrockz/diagrams-mermaid/zenuml",
 ]

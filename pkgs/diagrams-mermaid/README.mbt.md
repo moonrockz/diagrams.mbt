@@ -26,6 +26,27 @@ These rules of Mermaid apply:
   directive.
 - Keywords do not depend on letter case.
 
+## Packages
+
+A consumer can import these packages. `pkgs/public-api.toml` in the repository
+declares them with their tiers.
+
+| Package | Tier | Contents |
+| --- | --- | --- |
+| `moonrockz/diagrams-mermaid` | contract | Read, print, convert and render each diagram kind |
+| `moonrockz/diagrams-mermaid/limits` | contract | `SwimlaneLimits` (also for flowcharts), `StateLimits`, `ZenumlLimits` and `ArchitectureLimits` |
+| `moonrockz/diagrams-mermaid/ast`, `cst` | syntax | The typed and the lossless tree of sequence diagrams |
+| `moonrockz/diagrams-mermaid/swimlane-ast`, `swimlane-cst` | syntax | The trees of swimlane diagrams |
+| `moonrockz/diagrams-mermaid/flowchart-ast` | syntax | The typed tree of flowcharts. The lossless tree is in `swimlane-cst` |
+| `moonrockz/diagrams-mermaid/state-ast`, `state-cst` | syntax | The trees of state diagrams |
+| `moonrockz/diagrams-mermaid/zenuml-ast`, `zenuml-cst` | syntax | The trees of ZenUML diagrams |
+| `moonrockz/diagrams-mermaid/architecture-ast`, `architecture-cst` | syntax | The trees of architecture diagrams |
+
+The parsers, printers and converters are internal. `read_diagram`, `print_diagram`
+and the `to_*` functions of the root package are their entry points. Each `to_*`
+function returns a result type of the root package, for example `StateConversion`,
+with the optional model and the diagnostics.
+
 ## Read, print and convert
 
 The text of the syntax tree is always equal to the source, also when the source
@@ -357,7 +378,7 @@ test "documented native diagnostic inventories match exported code" {
 }
 ```
 
-`swimlane-syntax.Limits::new` supplies explicit limits to reading, printing and
+`SwimlaneLimits::new` of `moonrockz/diagrams-mermaid/limits` supplies explicit limits to reading, printing and
 conversion. Defaults are 16 Mi UTF-16 source/output units, 10,000 nodes, 50,000
 expanded connections, nesting 256, one million work units and 256 diagnostics.
 Metadata has separate `metadata_depth` and `metadata_work` settings. Metadata
@@ -486,10 +507,10 @@ but that phase returns no complete AST, model or output.
 ## Native state diagrams
 
 Both `stateDiagram` and `stateDiagram-v2` use native portable source processing.
-The dedicated `state-ast`, `state-cst`, `state-syntax` and `state`
-packages retain typed values, source spans, hierarchy, concurrent regions,
-pseudostates, descriptions and note attachments. They do not import a renderer.
-The printer is internal; print with `print_diagram`.
+The `state-ast` and `state-cst` packages retain typed values, source spans,
+hierarchy, concurrent regions, pseudostates, descriptions and note attachments.
+Read with `read_diagram`, print with `print_diagram` and convert with `to_state`.
+`StateLimits::new` of `moonrockz/diagrams-mermaid/limits` supplies explicit limits.
 
 ```mbt check
 ///|

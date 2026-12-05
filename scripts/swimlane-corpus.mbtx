@@ -161,7 +161,7 @@ async fn main {
     )
   }
   entity_output.write_string("}\n")
-  let entity_path = "pkgs/diagrams-mermaid/swimlane-syntax/entities.generated.mbt"
+  let entity_path = "pkgs/diagrams-mermaid/internal/swimlane-syntax/entities.generated.mbt"
   if generate {
     @fs.write_file(entity_path, entity_output.to_string())
   } else if !@fs.exists(entity_path) ||

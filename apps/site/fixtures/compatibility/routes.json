@@ -2,11 +2,18 @@
   "schema_version": 1,
   "source_ref": "31302b06c3a93cdc93a399884dd785d7337c54b3",
   "retired_pages": {
+    "api/moonrockz/diagrams-mermaid/architecture/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
     "api/moonrockz/diagrams-mermaid/architecture-printer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
+    "api/moonrockz/diagrams-mermaid/architecture-syntax/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid and moonrockz/diagrams-mermaid/limits",
     "api/moonrockz/diagrams-mermaid/printer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
+    "api/moonrockz/diagrams-mermaid/sequence/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
+    "api/moonrockz/diagrams-mermaid/swimlane/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
     "api/moonrockz/diagrams-mermaid/swimlane-printer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
+    "api/moonrockz/diagrams-mermaid/swimlane-syntax/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid and moonrockz/diagrams-mermaid/limits",
     "api/moonrockz/diagrams-mermaid/syntax/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
+    "api/moonrockz/diagrams-mermaid/zenuml/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
     "api/moonrockz/diagrams-mermaid/zenuml-printer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid",
+    "api/moonrockz/diagrams-mermaid/zenuml-syntax/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid and moonrockz/diagrams-mermaid/limits",
     "api/moonrockz/diagrams-svg/icons/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-svg",
     "api/moonrockz/diagrams-svg/writer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-svg"
   },

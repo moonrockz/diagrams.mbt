@@ -8,7 +8,7 @@ import {
   "moonrockz/diagrams/animation",
   "moonrockz/diagrams-svg" @svg,
   "moonrockz/diagrams-svg/architecture-layout" @layout,
-  "moonrockz/diagrams-mermaid/architecture-syntax" @syntax,
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams-animated" @animated,
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid" @mermaid,

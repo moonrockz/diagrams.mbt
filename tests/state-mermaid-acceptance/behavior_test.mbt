@@ -77,30 +77,33 @@ test "every explicit state processing budget distinguishes exhaustion" {
   let source = "stateDiagram-v2\nstate Outer {\nstate Inner {\nA --> B\n}\n--\nC --> D\n}\n"
   for
     (limits, code) in [
-      (@syntax.Limits::new(source=1), "state/source-limit"),
-      (@syntax.Limits::new(depth=1), "state/depth-limit"),
-      (@syntax.Limits::new(states=1), "state/state-limit"),
-      (@syntax.Limits::new(regions=1), "state/region-limit"),
-      (@syntax.Limits::new(transitions=1), "state/transition-limit"),
-      (@syntax.Limits::new(work=1), "state/work-limit"),
+      (@limits.StateLimits::new(source=1), "state/source-limit"),
+      (@limits.StateLimits::new(depth=1), "state/depth-limit"),
+      (@limits.StateLimits::new(states=1), "state/state-limit"),
+      (@limits.StateLimits::new(regions=1), "state/region-limit"),
+      (@limits.StateLimits::new(transitions=1), "state/transition-limit"),
+      (@limits.StateLimits::new(work=1), "state/work-limit"),
     ] {
     let read = read_source_text(source, limits~)
     assert_eq(read.ast, None)
     assert_true(read.diagnostics.iter().any(d => d.code == code))
   }
   let ast = read_source_text(source).ast.unwrap()
-  assert_eq(print_tree(ast, limits=@syntax.Limits::new(output=1)).output, None)
   assert_eq(
-    @mermaid.to_state(ast, limits=@syntax.Limits::new(states=1)).state,
+    print_tree(ast, limits=@limits.StateLimits::new(output=1)).output,
     None,
   )
   assert_eq(
-    @mermaid.to_state(ast, limits=@syntax.Limits::new(work=1)).state,
+    @mermaid.to_state(ast, limits=@limits.StateLimits::new(states=1)).state,
+    None,
+  )
+  assert_eq(
+    @mermaid.to_state(ast, limits=@limits.StateLimits::new(work=1)).state,
     None,
   )
   let errors = read_source_text(
     "stateDiagram-v2\nA -> B\nC -> D\nLater\n",
-    limits=@syntax.Limits::new(diagnostics=1),
+    limits=@limits.StateLimits::new(diagnostics=1),
   )
   assert_eq(errors.ast, None)
   assert_eq(errors.diagnostics.length(), 1)

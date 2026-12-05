@@ -296,18 +296,18 @@ test "architecture resource budgets refuse complete syntax models layout and out
   let text = source()
   for
     limits in [
-      @syntax.Limits::new(source=1),
-      @syntax.Limits::new(nodes=1),
-      @syntax.Limits::new(edges=0),
-      @syntax.Limits::new(alignments=0),
-      @syntax.Limits::new(work=1),
+      @limits.ArchitectureLimits::new(source=1),
+      @limits.ArchitectureLimits::new(nodes=1),
+      @limits.ArchitectureLimits::new(edges=0),
+      @limits.ArchitectureLimits::new(alignments=0),
+      @limits.ArchitectureLimits::new(work=1),
     ] {
     assert_eq(read_source_text(text, limits~).ast, None)
   }
   assert_eq(
     print_tree(
       read_source_text(text).ast.unwrap(),
-      limits=@syntax.Limits::new(output=1),
+      limits=@limits.ArchitectureLimits::new(output=1),
     ).output,
     None,
   )

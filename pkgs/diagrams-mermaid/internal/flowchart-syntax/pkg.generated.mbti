@@ -5,16 +5,16 @@ import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/flowchart-ast",
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams-mermaid/swimlane-cst",
-  "moonrockz/diagrams-mermaid/swimlane-syntax",
 }
 
 // Values
-pub fn check_ast(@flowchart-ast.Diagram, limits? : @swimlane-syntax.Limits) -> ReadOnlyArray[@diagrams.Diagnostic]
+pub fn check_ast(@flowchart-ast.Diagram, limits? : @limits.SwimlaneLimits) -> ReadOnlyArray[@diagrams.Diagnostic]
 
 pub let diagnostic_codes : ReadOnlyArray[String]
 
-pub fn read(String, header? : String, limits? : @swimlane-syntax.Limits) -> ReadResult
+pub fn read(String, header? : String, limits? : @limits.SwimlaneLimits) -> ReadResult
 
 // Errors
 

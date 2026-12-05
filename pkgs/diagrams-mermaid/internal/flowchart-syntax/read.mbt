@@ -11,7 +11,7 @@ pub struct ReadResult {
 pub fn read(
   source : String,
   header~ : String = "flowchart",
-  limits~ : @shared.Limits = @shared.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
 ) -> ReadResult {
   if !["flowchart", "graph", "flowchart-elk"].contains(header) {
     return {

@@ -8,7 +8,7 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/test",
   "moonrockz/diagrams-mermaid/state-ast" @ast,
-  "moonrockz/diagrams-mermaid/state-syntax" @syntax,
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams/state" @model,
   "moonrockz/diagrams-mermaid" @mermaid,
   "moonrockz/diagrams",

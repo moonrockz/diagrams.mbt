@@ -3,7 +3,7 @@
 /// caps normalized distinct elements and expanded connections.
 pub fn check_ast(
   diagram : @ast.Diagram,
-  limits~ : @shared.Limits = @shared.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
 ) -> ReadOnlyArray[@diagrams.Diagnostic] {
   let mut nodes = 0
   let mut edges = 0

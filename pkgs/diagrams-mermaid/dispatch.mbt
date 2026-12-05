@@ -53,10 +53,10 @@ pub struct DiagramPrintResult {
 ///|
 pub fn read_diagram(
   source : String,
-  limits~ : @swimlane_syntax.Limits = @swimlane_syntax.Limits::new(),
-  zenuml_limits~ : @zenuml_syntax.Limits = @zenuml_syntax.Limits::new(),
-  architecture_limits~ : @architecture_syntax.Limits = @architecture_syntax.Limits::new(),
-  state_limits~ : @state_syntax.Limits = @state_syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
+  zenuml_limits~ : @limits.ZenumlLimits = @limits.ZenumlLimits::new(),
+  architecture_limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
+  state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
 ) -> DiagramReadResult {
   if source.length() >
     limits.source
@@ -225,10 +225,10 @@ pub fn read_diagram(
 ///|
 pub fn print_diagram(
   diagram : ParsedDiagram,
-  limits~ : @swimlane_syntax.Limits = @swimlane_syntax.Limits::new(),
-  zenuml_limits~ : @zenuml_syntax.Limits = @zenuml_syntax.Limits::new(),
-  architecture_limits~ : @architecture_syntax.Limits = @architecture_syntax.Limits::new(),
-  state_limits~ : @state_syntax.Limits = @state_syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
+  zenuml_limits~ : @limits.ZenumlLimits = @limits.ZenumlLimits::new(),
+  architecture_limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
+  state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
 ) -> DiagramPrintResult {
   match diagram {
     State(ast) => {
@@ -272,10 +272,11 @@ pub fn print_diagram(
 ///|
 pub fn to_swimlane(
   diagram : @swimlane_ast.Diagram,
-  limits~ : @swimlane_syntax.Limits = @swimlane_syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
   id~ : String = "swimlane",
-) -> @swimlane_conversion.Conversion {
-  @swimlane_conversion.to_swimlane(diagram, limits~, id~)
+) -> SwimlaneConversion {
+  let converted = @swimlane_conversion.to_swimlane(diagram, limits~, id~)
+  { swimlane: converted.swimlane, diagnostics: converted.diagnostics, }
 }
 
 ///|
@@ -316,18 +317,24 @@ pub let swimlane_print_diagnostic_codes : ReadOnlyArray[String] = @swimlane_prin
 ///|
 pub fn to_zenuml_sequence(
   diagram : @zenuml_ast.Diagram,
-  limits~ : @zenuml_syntax.Limits = @zenuml_syntax.Limits::new(),
-) -> @zenuml_conversion.Conversion {
-  @zenuml_conversion.convert(diagram, limits~)
+  limits~ : @limits.ZenumlLimits = @limits.ZenumlLimits::new(),
+) -> ZenumlConversion {
+  let converted = @zenuml_conversion.convert(diagram, limits~)
+  { sequence: converted.sequence, diagnostics: converted.diagnostics, }
 }
 
 ///|
 pub fn to_architecture(
   diagram : @architecture_ast.Diagram,
-  limits~ : @architecture_syntax.Limits = @architecture_syntax.Limits::new(),
+  limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
   id~ : String = "architecture",
-) -> @architecture_conversion.Conversion {
-  @architecture_conversion.to_architecture(diagram, limits~, id~)
+) -> ArchitectureConversion {
+  let converted = @architecture_conversion.to_architecture(
+    diagram,
+    limits~,
+    id~,
+  )
+  { architecture: converted.architecture, diagnostics: converted.diagnostics, }
 }
 
 ///|
@@ -349,10 +356,11 @@ pub let architecture_conversion_diagnostic_codes : ReadOnlyArray[String] = @arch
 ///|
 pub fn to_flowchart(
   diagram : @flowchart_ast.Diagram,
-  limits~ : @swimlane_syntax.Limits = @swimlane_syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
   id~ : String = "flowchart",
-) -> @flowchart_conversion.Conversion {
-  @flowchart_conversion.to_flowchart(diagram, limits~, id~)
+) -> FlowchartConversion {
+  let converted = @flowchart_conversion.to_flowchart(diagram, limits~, id~)
+  { flowchart: converted.flowchart, diagnostics: converted.diagnostics, }
 }
 
 ///|
@@ -364,10 +372,11 @@ pub let flowchart_conversion_diagnostic_codes : ReadOnlyArray[String] = @flowcha
 ///|
 pub fn to_state(
   diagram : @state_ast.Diagram,
-  limits~ : @state_syntax.Limits = @state_syntax.Limits::new(),
+  limits~ : @limits.StateLimits = @limits.StateLimits::new(),
   id~ : String = "state",
-) -> @state_conversion.Conversion {
-  @state_conversion.to_state(diagram, limits~, id~)
+) -> StateConversion {
+  let converted = @state_conversion.to_state(diagram, limits~, id~)
+  { state: converted.state, diagnostics: converted.diagnostics, }
 }
 
 ///|

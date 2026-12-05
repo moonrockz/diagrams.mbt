@@ -8,7 +8,7 @@ import {
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/swimlane" @model,
   "moonrockz/diagrams-mermaid" @mermaid,
-  "moonrockz/diagrams-mermaid/swimlane-syntax" @syntax,
+  "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams",
   "moonrockz/diagrams-mermaid/swimlane-ast" @ast,
 } for "test"

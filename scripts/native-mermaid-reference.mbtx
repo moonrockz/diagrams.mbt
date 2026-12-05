@@ -66,7 +66,7 @@ async fn main {
       "tests/zenuml-corpus/reference/extract.ts",
       source,
       output,
-      "pkgs/diagrams-mermaid/zenuml/__snapshot__/canonical.json",
+      "pkgs/diagrams-mermaid/internal/zenuml/__snapshot__/canonical.json",
     ],
     extra_env={ "NODE_PATH": root + "/tests/zenuml-reference/node_modules" },
   )

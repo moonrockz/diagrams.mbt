@@ -32,31 +32,37 @@ test "headers aliases and source recovery retain exact UTF-16 locations" {
 ///|
 test "flowchart limits diagnose source expansion depth metadata work and output" {
   let source = "flowchart\nA & B --> C & D"
-  let limited = read_source_text(source, limits=@shared.Limits::new(source=4))
+  let limited = read_source_text(
+    source,
+    limits=@limits.SwimlaneLimits::new(source=4),
+  )
   assert_eq(limited.ast, None)
   assert_eq(limited.tree.text(), source)
   assert_eq(limited.diagnostics[0].code, "flowchart/source-limit")
   let ast = read_source_text(source).ast.unwrap()
   let converted = @mermaid.to_flowchart(
     ast,
-    limits=@shared.Limits::new(edges=3),
+    limits=@limits.SwimlaneLimits::new(edges=3),
   )
   assert_eq(converted.flowchart, None)
   assert_eq(converted.diagnostics[0].code, "flowchart/edge-limit")
   let converted = @mermaid.to_flowchart(
     ast,
-    limits=@shared.Limits::new(nodes=2),
+    limits=@limits.SwimlaneLimits::new(nodes=2),
   )
   assert_eq(converted.flowchart, None)
   assert_eq(converted.diagnostics[0].code, "flowchart/node-limit")
-  assert_eq(print_tree(ast, limits=@shared.Limits::new(output=5)).output, None)
   assert_eq(
-    read_source_text(source, limits=@shared.Limits::new(work=2)).ast,
+    print_tree(ast, limits=@limits.SwimlaneLimits::new(output=5)).output,
+    None,
+  )
+  assert_eq(
+    read_source_text(source, limits=@limits.SwimlaneLimits::new(work=2)).ast,
     None,
   )
   let nested = read_source_text(
     "flowchart\nsubgraph A\nsubgraph B\nC\nend\nend",
-    limits=@shared.Limits::new(depth=1),
+    limits=@limits.SwimlaneLimits::new(depth=1),
   )
   assert_eq(nested.ast, None)
   assert_true(
@@ -64,7 +70,7 @@ test "flowchart limits diagnose source expansion depth metadata work and output"
   )
   let metadata = read_source_text(
     "flowchart\nA@{ custom: [[[[1]]]] }",
-    limits=@shared.Limits::new(metadata_depth=2),
+    limits=@limits.SwimlaneLimits::new(metadata_depth=2),
   )
   assert_eq(metadata.ast, None)
   assert_true(
@@ -170,35 +176,41 @@ test "each pinned upstream refusal has an explicit syntax or conversion error" {
 ///|
 test "read and print AST budgets are separate from normalized expansion budgets" {
   let source = "flowchart\nA --> B --> C"
-  let parsed = read_source_text(source, limits=@shared.Limits::new(nodes=2))
+  let parsed = read_source_text(
+    source,
+    limits=@limits.SwimlaneLimits::new(nodes=2),
+  )
   assert_eq(parsed.tree.text(), source)
   assert_eq(parsed.ast, None)
   assert_eq(parsed.diagnostics[0].code, "flowchart/node-limit")
-  let parsed = read_source_text(source, limits=@shared.Limits::new(edges=1))
+  let parsed = read_source_text(
+    source,
+    limits=@limits.SwimlaneLimits::new(edges=1),
+  )
   assert_eq(parsed.ast, None)
   assert_eq(parsed.diagnostics[0].code, "flowchart/edge-limit")
   let ast = read_source_text(source).ast.unwrap()
-  let printed = print_tree(ast, limits=@shared.Limits::new(nodes=2))
+  let printed = print_tree(ast, limits=@limits.SwimlaneLimits::new(nodes=2))
   assert_eq(printed.output, None)
   assert_eq(printed.diagnostics[0].code, "flowchart/node-limit")
-  let printed = print_tree(ast, limits=@shared.Limits::new(edges=1))
+  let printed = print_tree(ast, limits=@limits.SwimlaneLimits::new(edges=1))
   assert_eq(printed.output, None)
   assert_eq(printed.diagnostics[0].code, "flowchart/edge-limit")
   let groups = "flowchart\nsubgraph A\nB\nend"
   assert_eq(
-    read_source_text(groups, limits=@shared.Limits::new(nodes=1)).ast,
+    read_source_text(groups, limits=@limits.SwimlaneLimits::new(nodes=1)).ast,
     None,
   )
   let grouped = read_source_text(
     "flowchart\nA & B --> C & D",
-    limits=@shared.Limits::new(edges=1),
+    limits=@limits.SwimlaneLimits::new(edges=1),
   ).ast.unwrap()
   assert_eq(
-    print_tree(grouped, limits=@shared.Limits::new(edges=1)).diagnostics,
+    print_tree(grouped, limits=@limits.SwimlaneLimits::new(edges=1)).diagnostics,
     [],
   )
   assert_eq(
-    @mermaid.to_flowchart(grouped, limits=@shared.Limits::new(edges=1)).flowchart,
+    @mermaid.to_flowchart(grouped, limits=@limits.SwimlaneLimits::new(edges=1)).flowchart,
     None,
   )
 }
@@ -207,18 +219,18 @@ test "read and print AST budgets are separate from normalized expansion budgets"
 test "structural nesting and metadata nesting have independent limits" {
   let ast = read_source_text(
     "flowchart\nsubgraph A\nsubgraph B\nC\nend\nend",
-    limits=@shared.Limits::new(depth=256, metadata_depth=1),
+    limits=@limits.SwimlaneLimits::new(depth=256, metadata_depth=1),
   ).ast.unwrap()
   let converted = @mermaid.to_flowchart(
     ast,
-    limits=@shared.Limits::new(depth=256, metadata_depth=1),
+    limits=@limits.SwimlaneLimits::new(depth=256, metadata_depth=1),
   )
   assert_true(converted.flowchart is Some(_))
   assert_eq(converted.diagnostics, [])
   assert_eq(
     @mermaid.to_flowchart(
       ast,
-      limits=@shared.Limits::new(depth=1, metadata_depth=256),
+      limits=@limits.SwimlaneLimits::new(depth=1, metadata_depth=256),
     ).flowchart,
     None,
   )

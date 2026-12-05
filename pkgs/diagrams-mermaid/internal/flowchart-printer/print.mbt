@@ -7,7 +7,7 @@ pub struct Printed {
 ///|
 pub fn print(
   diagram : @ast.Diagram,
-  limits~ : @syntax.Limits = @syntax.Limits::new(),
+  limits~ : @limits.SwimlaneLimits = @limits.SwimlaneLimits::new(),
 ) -> Printed {
   if !["flowchart", "graph", "flowchart-elk"].contains(diagram.header) {
     return {
