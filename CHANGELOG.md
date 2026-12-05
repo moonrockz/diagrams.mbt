@@ -1,9 +1,40 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 - 2026-12-05
+
+Observe, decide and project every shared diagram family. Three new public packages
+in the contract tier let a consumer walk a diagram as typed events, fold its own
+state with the Decider pattern (`State = State + Event`) and render a derived view
+with the current theme. Default rendering does not change: with no overrides the
+SVG bytes and diagnostics are identical. npm `@moonrockz/diagrams` 0.2.0 exposes
+the same functions. See [the guide](docs/guides/reactive-flowcharts.md).
 
 ### Added
 
+- `moonrockz/diagrams/observation`: `Tree::of` and one constructor per family index
+  a diagram with revision-owned handles. `walk`, `fold` and a resumable `Cursor`
+  deliver `Enter`/`Leave` observations with `Continue`, `SkipChildren` and `Stop`
+  controls, cumulative limits and iterative traversal.
+- `moonrockz/diagrams/decision`: `Decider` with `handle`, `fold`, `replay`,
+  `with_context`, `compose` and observation folds, and a bounded execution
+  `Session` with explicit activation, correlated completion and stop.
+- `moonrockz/diagrams/projection`: logical `View` values with visual keys, semantic
+  origins, ordered partial `Override`s (label, shape, status, paints, hidden,
+  collapsed, keyed decorations), `Policy` functions, `project`, `apply_overrides`
+  and an atomic update `Session`.
+- `moonrockz/diagrams-svg`: `resolve`, `RenderContext`, `StatusScheme`,
+  `RenderPolicy`, `SvgRenderer::render_view`, `SvgRenderer::render_scene` and
+  `ThemedSession` resolve a view against the theme in both variants, check
+  contrast and paint status colors and decorations in every family.
+- `moonrockz/diagrams-mermaid`: `to_diagram` converts any supported Mermaid source
+  to a shared `Diagram`.
+- `with_*` update methods on the flowchart, swimlane, state, sequence, BPMN and
+  architecture model values.
+- npm `@moonrockz/diagrams` 0.2.0: `walk`, `openTraversal`, `nextTraversal`,
+  `nextTraversalBatch`, `closeTraversal`, `renderProjection`, `projectView`,
+  `overrides`, `renderWith`, `projectWith`, `createDecider`, `createSession` and
+  `waitForInput` for every Mermaid family. See
+  [the npm guide](docs/npm/projections.md).
 - The npm package `@moonrockz/diagrams` (`apps/npm`), with its own version. The
   entry point `@moonrockz/diagrams/mermaid` reads, prints, converts and renders each
   Mermaid family with typed plain-data values. The Release workflow publishes it

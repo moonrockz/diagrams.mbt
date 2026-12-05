@@ -1,9 +1,9 @@
 name = "moonrockz/diagrams-raster-browser"
 
-version = "0.6.0"
+version = "0.7.0"
 
 import {
-  "moonrockz/diagrams-raster@0.6.0",
+  "moonrockz/diagrams-raster@0.7.0",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.10",
   "Milky2018/xml@0.6.1",
