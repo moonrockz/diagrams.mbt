@@ -259,6 +259,25 @@ cannot be uploaded again, so do not merge a version change before the
 `Python wheels` checks pass on the pull request. Build the wheels locally with
 `mise run python-native:wheels`. See [the Python docs](docs/python/how-it-works.md).
 
+### npm package
+
+The npm package `@moonrockz/diagrams` has its own version: `version` in
+`apps/npm/package/package.json`, which starts at 0.1.0. Ask the owner before you
+change it or remove `"private": true`; the merge of that pull request is the
+publication approval. Run `mise run npm:generate` after the change, because the
+root entry point holds the version. When the change merges to `main`, the same
+Release workflow builds the package, runs `test:npm` and `test:npm-consumer`
+(`npm-package.yml`), and publishes the verified tarball with provenance from the
+job `npm` in the environment `npm`. It publishes nothing for a private package, for
+version 0.0.0 or for a version that the registry has. An npm version cannot be
+published again, so do not merge a version change before the `npm package` checks
+pass on the pull request.
+
+The first publication reads the organization secret `NPM_TOKEN`. After it, the owner
+configures the npm trusted publisher of the package for the workflow `release.yml`
+and the environment `npm`, and a follow-up pull request removes the token from the
+job. See [the JavaScript docs](docs/npm/getting-started.md).
+
 ## Commits and pull requests
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/), for example

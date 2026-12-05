@@ -143,6 +143,29 @@ fn example_blocks(text : String) -> Array[(String, String)] raise {
 }
 
 ///|
+/// The numbers of the lines of a declaration file that use the type `any`. A line
+/// comment and a documentation comment do not count.
+fn any_lines(text : String) -> Array[Int32] {
+  let lines = []
+  for i, line in text.split("\n").to_array() {
+    let code = line.trim_start()
+    if code.has_prefix("//") || code.has_prefix("/*") || code.has_prefix("*") {
+      continue
+    }
+    for
+      pattern in [
+        ": any", "| any", "<any", "any[]", "any>", "any;", "any,", "any)",
+      ] {
+      if code.contains(pattern) {
+        lines.push(i + 1)
+        break
+      }
+    }
+  }
+  lines
+}
+
+///|
 /// Run a command and give its exit code, with its output on the standard streams.
 async fn exit_code(cmd : String, args : Array[String]) -> Int32 {
   @process.run(cmd, args, stdout=@stdio.stdout, stderr=@stdio.stderr)
@@ -161,6 +184,16 @@ async fn check_consumer() -> Unit {
   let link = "\{consumer_dir}/node_modules/@moonrockz/diagrams"
   @fs.remove(link, allow_missing=true)
   @fs.symlink(target="../../../../package", link)
+  for name in @fs.readdir("\{npm_dir}/package") {
+    guard name.has_suffix(".d.ts") else { continue }
+    let found = any_lines(@fs.read_file("\{npm_dir}/package/\{name}").text())
+    if !found.is_empty() {
+      eprintln(
+        "❌ \{npm_dir}/package/\{name} uses the type any on lines \{found.map(n => n.to_string()).join(", ")}",
+      )
+      @env.exit(1)
+    }
+  }
   println("🔎 Type-checking the TypeScript consumer")
   run("tsc", ["-p", "\{consumer_dir}/tsconfig.json"])
   // Each file of `errors` must fail on its own, so it gets its own configuration.
@@ -328,4 +361,15 @@ test "an example marker without a block fails" {
     #|<!-- example: render.ts -->
     #|text
   assert_true((Some(example_blocks(text)) catch { _ => None }) is None)
+}
+
+///|
+test "a declaration of the type any is found and a comment is not" {
+  let text =
+    #|/** A value of any family. */
+    #|export declare function f(x: any): string;
+    #|export type T = readonly any[];
+    #|// any; in a comment
+    #|export type U = string;
+  assert_eq(any_lines(text), [2, 3])
 }

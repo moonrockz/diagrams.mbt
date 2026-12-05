@@ -25,6 +25,19 @@
 #                 PyPI publisher of the project diagrams.mbt names this workflow
 #                 and the environment pypi, so the upload must stay in this file.
 #
+# The npm path is separate as well (openspec publish-npm-package, REL-1):
+#
+# plan            also decides, with release:npm-plan, if a push to main has a
+#                 version of apps/npm/package/package.json that is not private,
+#                 not 0.0.0 and not on the npm registry.
+# npm-package     builds the package, runs its parity, type and fresh consumer
+#                 tests and gives the verified tarball (npm-package.yml).
+# npm             publishes that tarball with provenance from the environment
+#                 npm. The first publication reads the organization secret
+#                 NPM_TOKEN; after it the npm trusted publisher of
+#                 @moonrockz/diagrams names this workflow and the environment
+#                 npm, so the publication must stay in this file.
+#
 # Pull requests that change release files, and manual runs with dry_run, only
 # plan, validate and build the site asset. Re-running failed jobs is safe:
 # publish and release are idempotent, and the release job attaches the asset
@@ -35,7 +48,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [moon.mod, apps/python-native/python/diagrams_mbt/__init__.py]
+    paths: [moon.mod, apps/python-native/python/diagrams_mbt/__init__.py, apps/npm/package/package.json]
     tags: ['v*']
   pull_request:
     paths:
@@ -50,6 +63,8 @@ on:
       - .github/workflows/python-wheels.yml
       - scripts/python-wheels.mbtx
       - apps/python-native/python/**
+      - .github/workflows/npm-package.yml
+      - apps/npm/package/package.json
   workflow_dispatch:
     inputs:
       dry_run:
@@ -80,6 +95,9 @@ jobs:
       python_release: ${{ steps.pyplan.outputs.python_release }}
       python_dry_run: ${{ steps.pyplan.outputs.python_dry_run }}
       python_version: ${{ steps.pyplan.outputs.python_version }}
+      npm_release: ${{ steps.npmplan.outputs.npm_release }}
+      npm_dry_run: ${{ steps.npmplan.outputs.npm_dry_run }}
+      npm_version: ${{ steps.npmplan.outputs.npm_version }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -100,6 +118,11 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
         run: mise run release:pypi-plan
+      - name: Decide what this run does for npm
+        id: npmplan
+        env:
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: mise run release:npm-plan
 
   validate:
     name: Validate
@@ -220,3 +243,48 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: ${{ runner.temp }}/python-dist/dist/
+
+  npm-package:
+    name: npm package
+    needs: [plan]
+    if: needs.plan.outputs.npm_release == 'true' || needs.plan.outputs.npm_dry_run == 'true'
+    uses: ./.github/workflows/npm-package.yml
+
+  npm:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    needs: [plan, npm-package]
+    if: needs.plan.outputs.npm_release == 'true'
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@moonrockz/diagrams/v/${{ needs.plan.outputs.npm_version }}
+    # id-token: write lets npm sign the provenance statement of the package.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Install pinned tools
+        uses: ./.github/actions/setup
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download the verified tarball
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package
+      # The first publication uses the organization secret NPM_TOKEN. After it, the owner configures
+      # the trusted publisher of @moonrockz/diagrams for this workflow and the environment npm, and a
+      # follow-up pull request removes NODE_AUTH_TOKEN and the .npmrc line.
+      - name: Publish the tarball with provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ needs.plan.outputs.npm_version }}
+        run: |
+          set -euo pipefail
+          tarball="$RUNNER_TEMP/npm-package/moonrockz-diagrams-$VERSION.tgz"
+          test -f "$tarball" || { echo "::error::The verified tarball $tarball is missing"; exit 1; }
+          printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$RUNNER_TEMP/.npmrc"
+          NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc" npm publish "$tarball" --access public --provenance

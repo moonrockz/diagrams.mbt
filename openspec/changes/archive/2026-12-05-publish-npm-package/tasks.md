@@ -43,10 +43,10 @@ Bead: diagrams-5f2.4
 
 Depends on group 3.
 
-- [ ] 4.1 Add `release:npm-plan` to `scripts/release.mbtx` with tests: no release for a private package, for version 0.0.0 and for a version that the registry has; verify `mise run test:scripts` passes.
-- [ ] 4.2 Add the plan step and the job `npm` with the environment `npm` to `.github/workflows/release.yml` as design REL-1 gives; verify a dry run of the workflow on the pull request builds and verifies the tarball and publishes nothing.
-- [ ] 4.3 Add the publishing rules of the package to `AGENTS.md` and `CONTRIBUTING.md`, and the package to `CHANGELOG.md`; verify the text names the version source, the owner approval, the token and the planned change to trusted publishing.
-- [ ] 4.4 Verify the result against the specification: `mise run check`, `mise run test:npm`, `mise run test:npm-consumer` and `mise exec -- openspec validate --all --strict` pass, and each scenario of `specs/npm-package/spec.md` has a test.
+- [x] 4.1 Add `release:npm-plan` to `scripts/release.mbtx` with tests: no release for a private package, for version 0.0.0 and for a version that the registry has; verify `mise run test:scripts` passes.
+- [x] 4.2 Add the plan step and the job `npm` with the environment `npm` to `.github/workflows/release.yml` as design REL-1 gives; verify a dry run of the workflow on the pull request builds and verifies the tarball and publishes nothing.
+- [x] 4.3 Add the publishing rules of the package to `AGENTS.md` and `CONTRIBUTING.md`, and the package to `CHANGELOG.md`; verify the text names the version source, the owner approval, the token and the planned change to trusted publishing.
+- [x] 4.4 Verify the result against the specification: `mise run check`, `mise run test:npm`, `mise run test:npm-consumer` and `mise exec -- openspec validate --all --strict` pass, and each scenario of `specs/npm-package/spec.md` has a test.
 
 ## Workflow follow-up
 
