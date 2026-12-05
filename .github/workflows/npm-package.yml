@@ -1,8 +1,9 @@
 name: npm package
 
-# Builds the npm package @moonrockz/diagrams, runs its parity, type and fresh consumer tests, and
-# gives the verified tarball to the caller as the artifact `npm-package` (openspec
-# publish-npm-package, designs TEST-1 and REL-1). CI and Release call this workflow. It publishes
+# Builds the npm packages @moonrockz/diagrams and @moonrockz/diagrams-wasm, runs their parity, type
+# and fresh consumer tests, and gives the two verified tarballs to the caller as the artifact
+# `npm-package` (openspec publish-npm-package, designs TEST-1 and REL-1, and add-npm-wasm-entry,
+# designs TEST-2 and REL-2). CI and Release call this workflow. It publishes
 # nothing: the npm upload runs in release.yml, the workflow of the trusted publisher.
 on:
   workflow_call:
@@ -39,7 +40,7 @@ jobs:
       # scenarios on Node.js 20, the pinned Node.js and Chromium.
       - name: Test a fresh consumer
         run: mise run test:npm-consumer
-      - name: Upload the verified tarball
+      - name: Upload the verified tarballs
         uses: actions/upload-artifact@v7
         with:
           name: npm-package

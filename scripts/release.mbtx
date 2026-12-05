@@ -13,9 +13,12 @@ import {
 ///
 /// - `plan` decides whether this run releases and writes `release`, `dry_run`,
 ///   `version` and `tag` to `$GITHUB_OUTPUT`.
-/// - `npm-plan` decides whether this run publishes the npm package
-///   `@moonrockz/diagrams` and writes `npm_release`, `npm_dry_run` and
-///   `npm_version` to `$GITHUB_OUTPUT` (openspec publish-npm-package, REL-1).
+/// - `npm-plan` decides which npm packages this run publishes,
+///   `@moonrockz/diagrams` and `@moonrockz/diagrams-wasm`, and writes `npm_release`,
+///   `npm_dry_run`, `npm_version`, `npm_publish_diagrams` and
+///   `npm_publish_diagrams_wasm` to `$GITHUB_OUTPUT` (openspec publish-npm-package,
+///   REL-1, and add-npm-wasm-entry, REL-2). Both packages have one version (design
+///   VER-1 of add-npm-wasm-entry); the plan fails when the manifests differ.
 /// - `notes X.Y.Z` prints the CHANGELOG.md section of that version.
 /// - `github X.Y.Z NOTES [ASSET...]` creates the GitHub release `vX.Y.Z` at the
 ///   checked out commit with the files `ASSET...`, such as the site asset
@@ -107,11 +110,31 @@ fn module_version(manifest : String) -> String? {
 }
 
 ///|
-/// The manifest of the npm package and its registry address.
-let npm_manifest : String = "apps/npm/package/package.json"
+/// An npm package of the release: its name, its manifest, its registry address and
+/// the key of its `npm_publish_<key>` output.
+priv struct NpmPackage {
+  name : String
+  manifest : String
+  registry_url : String
+  key : String
+}
 
 ///|
-let npm_registry_url : String = "https://registry.npmjs.org/@moonrockz%2Fdiagrams"
+/// The npm packages, in the order of publication (design REL-2 of add-npm-wasm-entry).
+let npm_packages : Array[NpmPackage] = [
+  {
+    name: "@moonrockz/diagrams",
+    manifest: "apps/npm/package/package.json",
+    registry_url: "https://registry.npmjs.org/@moonrockz%2Fdiagrams",
+    key: "diagrams",
+  },
+  {
+    name: "@moonrockz/diagrams-wasm",
+    manifest: "apps/npm/package-wasm/package.json",
+    registry_url: "https://registry.npmjs.org/@moonrockz%2Fdiagrams-wasm",
+    key: "diagrams_wasm",
+  },
+]
 
 ///|
 #derive(Eq, Debug)
@@ -122,13 +145,17 @@ priv enum NpmPlan {
 }
 
 ///|
-/// The version and the `private` flag of the npm package manifest.
-fn npm_package(manifest : String) -> Result[(String, Bool), String] {
+/// The version and the `private` flag of an npm package manifest, the text of the file
+/// `path`.
+fn npm_package(
+  manifest : String,
+  path~ : String = "package.json",
+) -> Result[(String, Bool), String] {
   guard (Some(@json.parse(manifest)) catch { _ => None }) is Some(Object(root)) else {
-    return Err("\{npm_manifest} is not a JSON object")
+    return Err("\{path} is not a JSON object")
   }
   guard root.get("version") is Some(String(version)) else {
-    return Err("\{npm_manifest} has no version")
+    return Err("\{path} has no version")
   }
   let is_private = root.get("private") is Some(True)
   Ok((version, is_private))
@@ -138,8 +165,9 @@ fn npm_package(manifest : String) -> Result[(String, Bool), String] {
 /// A pull request run and a `dry_run` only build and verify the package. A tag
 /// run skips, because tags release the MoonBit modules. Any other run must be on
 /// main; it publishes when the package is not private, its version is not 0.0.0
-/// and the registry does not have the version.
+/// and the registry does not have the version. `name` is the npm name of the package.
 fn npm_plan(
+  name~ : String = "@moonrockz/diagrams",
   event~ : String,
   ref_type~ : String,
   ref_name~ : String,
@@ -159,24 +187,65 @@ fn npm_plan(
     return Err("\{ref_name} is not on main")
   }
   if is_private {
-    return Ok(NpmSkip("the npm package is private"))
+    return Ok(NpmSkip("\{name} is private"))
   }
   if version == "0.0.0" {
-    return Ok(NpmSkip("the npm package has version 0.0.0"))
+    return Ok(NpmSkip("\{name} has version 0.0.0"))
   }
   if published {
-    return Ok(NpmSkip("npm already has @moonrockz/diagrams \{version}"))
+    return Ok(NpmSkip("npm already has \{name} \{version}"))
   }
   Ok(Publish(version))
 }
 
 ///|
-fn npm_plan_outputs(p : NpmPlan) -> String {
-  match p {
-    Publish(v) => "npm_release=true\nnpm_dry_run=false\nnpm_version=\{v}\n"
-    NpmDryRun(v) => "npm_release=false\nnpm_dry_run=true\nnpm_version=\{v}\n"
-    NpmSkip(_) => "npm_release=false\nnpm_dry_run=false\n"
+/// The outputs of the plans of the packages, as (output key, plan). `npm_release` is
+/// true when a package is published, and `npm_publish_<key>` names each one. The
+/// packages have one version, so `npm_version` is the version of each plan that has
+/// one.
+fn npm_plan_outputs(plans : Array[(String, NpmPlan)]) -> String {
+  let out = StringBuilder()
+  let mut release = false
+  let mut dry_run = false
+  let mut version = None
+  for item in plans {
+    let (_, p) = item
+    match p {
+      Publish(v) => {
+        release = true
+        version = Some(v)
+      }
+      NpmDryRun(v) => {
+        dry_run = true
+        version = Some(v)
+      }
+      NpmSkip(_) => ()
+    }
   }
+  out.write_string("npm_release=\{release}\nnpm_dry_run=\{dry_run}\n")
+  if version is Some(v) {
+    out.write_string("npm_version=\{v}\n")
+  }
+  for item in plans {
+    let (key, p) = item
+    out.write_string("npm_publish_\{key}=\{p is Publish(_)}\n")
+  }
+  out.to_string()
+}
+
+///|
+/// The problem of the versions of the npm manifests, as (manifest, version): each must
+/// be the version of the first (design VER-1 of add-npm-wasm-entry).
+fn npm_version_problem(versions : Array[(String, String)]) -> String? {
+  let (first, expected) = versions[0]
+  if versions.iter().all(item => item.1 == expected) {
+    return None
+  }
+  let named = versions.map(item => "\{item.0} has \{item.1}")
+  Some(
+    "the npm packages must have one version (\{first} is the source): " +
+    named.join(", "),
+  )
 }
 
 ///|
@@ -281,21 +350,30 @@ async fn write_outputs(outputs : String) -> Unit {
 
 ///|
 async fn run_npm_plan() -> Unit {
-  let (version, is_private) = match
-    npm_package(@fs.read_file(npm_manifest).text()) {
-    Ok(found) => found
-    Err(message) => {
-      fail_with(message)
-      return
+  let manifests = []
+  for pkg in npm_packages {
+    match npm_package(@fs.read_file(pkg.manifest).text(), path=pkg.manifest) {
+      Ok(found) => manifests.push(found)
+      Err(message) => {
+        fail_with(message)
+        return
+      }
     }
+  }
+  if npm_version_problem(
+      npm_packages.mapi((i, pkg) => (pkg.manifest, manifests[i].0)),
+    )
+    is Some(problem) {
+    fail_with(problem)
+    return
   }
   let event = @env.get_env_var("GITHUB_EVENT_NAME").unwrap_or("")
   let ref_type = @env.get_env_var("GITHUB_REF_TYPE").unwrap_or("")
   let ref_name = @env.get_env_var("GITHUB_REF_NAME").unwrap_or("")
   let dry_run = @env.get_env_var("DRY_RUN").unwrap_or("") == "true"
   let mut on_main = false
-  let mut published = false
-  if event != "pull_request" && !dry_run && ref_type != "tag" {
+  let asks = event != "pull_request" && !dry_run && ref_type != "tag"
+  if asks {
     let (fetched, out) = output_of("git", ["fetch", "--quiet", "origin", "main"])
     if fetched != 0 {
       fail_with("git fetch origin main failed: \{out}")
@@ -304,51 +382,59 @@ async fn run_npm_plan() -> Unit {
       "merge-base", "--is-ancestor", "HEAD", "origin/main",
     ])
     on_main = code == 0
+  }
+  let plans = []
+  for i, pkg in npm_packages {
+    let (version, is_private) = manifests[i]
+    let mut published = false
     // The registry answers 404 for a version, or a package, that it does not have.
-    if !is_private && version != "0.0.0" {
+    if asks && !is_private && version != "0.0.0" {
       let (status, answer) = output_of("curl", [
         "-s",
         "-o",
         "/dev/null",
         "-w",
         "%{http_code}",
-        "\{npm_registry_url}/\{version}",
+        "\{pkg.registry_url}/\{version}",
       ])
       published = match (status, answer.trim()) {
         (0, "200") => true
         (0, "404") => false
         _ => {
-          fail_with(
-            "cannot ask npm for @moonrockz/diagrams \{version}: \{answer}",
-          )
+          fail_with("cannot ask npm for \{pkg.name} \{version}: \{answer}")
           false
         }
       }
     }
-  }
-  match
-    npm_plan(
-      event~,
-      ref_type~,
-      ref_name~,
-      on_main~,
-      dry_run~,
-      version~,
-      is_private~,
-      published~,
-    ) {
-    Err(message) => fail_with(message)
-    Ok(p) => {
-      println(
-        match p {
-          Publish(v) => "Publish @moonrockz/diagrams \{v} to npm"
-          NpmDryRun(v) => "Dry run for @moonrockz/diagrams \{v}"
-          NpmSkip(reason) => "Skip: \{reason}"
-        },
-      )
-      write_outputs(npm_plan_outputs(p))
+    match
+      npm_plan(
+        name=pkg.name,
+        event~,
+        ref_type~,
+        ref_name~,
+        on_main~,
+        dry_run~,
+        version~,
+        is_private~,
+        published~,
+      ) {
+      Err(message) => {
+        fail_with(message)
+        return
+      }
+      Ok(p) => {
+        println(
+          match p {
+            Publish(v) => "Publish \{pkg.name} \{v} to npm"
+            NpmDryRun(v) => "Dry run for \{pkg.name} \{v}"
+            NpmSkip(reason) => "Skip \{pkg.name}: \{reason}"
+          },
+        )
+        plans.push((pkg.key, p))
+      }
     }
   }
+  write_outputs(npm_plan_outputs(plans))
 }
 
 ///|
@@ -542,24 +628,89 @@ test "the npm plan publishes a new public version from main only" {
 test "the npm plan does not publish a private package, version 0.0.0 or a published version" {
   assert_eq(
     npm_case("push", "branch", "main", true, is_private=true),
-    Ok(NpmSkip("the npm package is private")),
+    Ok(NpmSkip("@moonrockz/diagrams is private")),
   )
   assert_eq(
     npm_case("push", "branch", "main", true, version="0.0.0"),
-    Ok(NpmSkip("the npm package has version 0.0.0")),
+    Ok(NpmSkip("@moonrockz/diagrams has version 0.0.0")),
   )
   assert_eq(
     npm_case("push", "branch", "main", true, published=true),
     Ok(NpmSkip("npm already has @moonrockz/diagrams 0.1.0")),
   )
+}
+
+///|
+test "the npm plan outputs name each package to publish" {
   assert_eq(
-    npm_plan_outputs(Publish("0.1.0")),
-    "npm_release=true\nnpm_dry_run=false\nnpm_version=0.1.0\n",
+    npm_plan_outputs([
+      ("diagrams", NpmSkip("x")),
+      ("diagrams_wasm", NpmSkip("y")),
+    ]),
+    "npm_release=false\nnpm_dry_run=false\nnpm_publish_diagrams=false\nnpm_publish_diagrams_wasm=false\n",
   )
   assert_eq(
-    npm_plan_outputs(NpmSkip("x")),
-    "npm_release=false\nnpm_dry_run=false\n",
+    npm_plan_outputs([
+      ("diagrams", NpmSkip("npm already has @moonrockz/diagrams 0.2.0")),
+      ("diagrams_wasm", Publish("0.2.0")),
+    ]),
+    "npm_release=true\nnpm_dry_run=false\nnpm_version=0.2.0\nnpm_publish_diagrams=false\nnpm_publish_diagrams_wasm=true\n",
   )
+  assert_eq(
+    npm_plan_outputs([
+      ("diagrams", Publish("0.2.0")),
+      ("diagrams_wasm", Publish("0.2.0")),
+    ]),
+    "npm_release=true\nnpm_dry_run=false\nnpm_version=0.2.0\nnpm_publish_diagrams=true\nnpm_publish_diagrams_wasm=true\n",
+  )
+  assert_eq(
+    npm_plan_outputs([
+      ("diagrams", NpmDryRun("0.1.1")),
+      ("diagrams_wasm", NpmDryRun("0.1.1")),
+    ]),
+    "npm_release=false\nnpm_dry_run=true\nnpm_version=0.1.1\nnpm_publish_diagrams=false\nnpm_publish_diagrams_wasm=false\n",
+  )
+}
+
+///|
+test "the npm plan of the WebAssembly package names it" {
+  assert_eq(
+    npm_plan(
+      name="@moonrockz/diagrams-wasm",
+      event="push",
+      ref_type="branch",
+      ref_name="main",
+      on_main=true,
+      dry_run=false,
+      version="0.1.1",
+      is_private=true,
+      published=false,
+    ),
+    Ok(NpmSkip("@moonrockz/diagrams-wasm is private")),
+  )
+}
+
+///|
+test "the npm packages must have one version" {
+  assert_eq(
+    npm_version_problem([
+      ("a/package.json", "0.2.0"),
+      ("b/package.json", "0.2.0"),
+    ]),
+    None,
+  )
+  assert_eq(
+    npm_version_problem([
+      ("a/package.json", "0.2.0"),
+      ("b/package.json", "0.1.1"),
+    ]),
+    Some(
+      "the npm packages must have one version (a/package.json is the source): a/package.json has 0.2.0, b/package.json has 0.1.1",
+    ),
+  )
+  assert_eq(npm_packages.map(pkg => pkg.name), [
+    "@moonrockz/diagrams", "@moonrockz/diagrams-wasm",
+  ])
 }
 
 ///|
