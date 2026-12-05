@@ -260,7 +260,15 @@ async fn run_tests() -> Unit {
     [oracle] + fixture_dirs,
   )
   println("🧪 Running the Node.js tests")
-  run("node", ["--test", "\{npm_dir}/tests/"], extra_env={
+  // Node.js 24 does not accept a directory after `--test`, so the files are named.
+  let tests = @fs.readdir("\{npm_dir}/tests")
+    .filter(name => name.has_suffix(".test.mjs"))
+    .map(name => "\{npm_dir}/tests/\{name}")
+  if tests.is_empty() {
+    eprintln("❌ \{npm_dir}/tests has no test file")
+    @env.exit(1)
+  }
+  run("node", ["--test"] + tests, extra_env={
     "DIAGRAMS_NPM_ORACLE": @fs.realpath(oracle),
   })
 }
