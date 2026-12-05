@@ -107,7 +107,7 @@ fn BpmnPaint::connection(
       if flow.is_default {
         line_attrs.push(("marker-start", "url(#default-tail)"))
       } else if flow.condition != None &&
-        source_kind.map(@bpmn_layout.activity).unwrap_or(false) {
+        source_kind.map(@support.bpmn_activity).unwrap_or(false) {
         line_attrs.push(("marker-start", "url(#condition-tail)"))
       }
     }

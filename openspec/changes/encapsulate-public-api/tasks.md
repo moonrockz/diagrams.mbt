@@ -48,11 +48,11 @@ Bead: diagrams-832.4
 
 Depends on group 2.
 
-- [ ] 4.1 Apply the rule of design HELP-1 to each candidate of `diagrams-svg/theme` and the eight layout packages; verify the `pkg.generated.mbti` diff shows only the reviewed removals, the `layout` and `check` examples of the `diagrams-svg` README pass as doc tests, and `mise run gallery` reports unchanged snapshots.
-- [ ] 4.2 Apply the rule to each candidate of `diagrams-query`, `diagrams-query/bpmn` and the model packages of `diagrams`; verify the `pkg.generated.mbti` diff shows only the reviewed removals, and `mise run test:query-consumer`, `mise run test:state-consumer`, `mise run test:flowchart-consumer` and `mise run test:python-native` pass.
-- [ ] 4.3 Add the anchors of the removed helpers to the retirement list; verify `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
-- [ ] 4.4 Extend `test:surface-consumer` with the geometry scenario of the specification: compute the geometry of a state model and check it against a palette; verify it passes on all four targets with declared packages only.
-- [ ] 4.5 List the declared packages and tiers in the READMEs of `diagrams-svg`, `diagrams-query` and `diagrams`, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
+- [x] 4.1 Apply the rule of design HELP-1 to each candidate of `diagrams-svg/theme` and the eight layout packages; verify the `pkg.generated.mbti` diff shows only the reviewed removals, the `layout` and `check` examples of the `diagrams-svg` README pass as doc tests, and `mise run gallery` reports unchanged snapshots.
+- [x] 4.2 Apply the rule to each candidate of `diagrams-query`, `diagrams-query/bpmn` and the model packages of `diagrams`; verify the `pkg.generated.mbti` diff shows only the reviewed removals, and `mise run test:query-consumer`, `mise run test:state-consumer`, `mise run test:flowchart-consumer` and `mise run test:python-native` pass.
+- [x] 4.3 Add the anchors of the removed helpers to the retirement list; verify `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
+- [x] 4.4 Extend `test:surface-consumer` with the geometry scenario of the specification: compute the geometry of a state model and check it against a palette; verify it passes on all four targets with declared packages only.
+- [x] 4.5 List the declared packages and tiers in the READMEs of `diagrams-svg`, `diagrams-query` and `diagrams`, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
 
 ## 5. Close the transition and check the full workspace
 

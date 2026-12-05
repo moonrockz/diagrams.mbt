@@ -181,7 +181,7 @@ pub fn validate_trace(
 ///|
 /// Validate a provider result. A matched result needs a matched attempt;
 /// a non-match result has none.
-pub fn validate_result(
+fn validate_result(
   result : TraceResult,
   subject : Subject,
   view_id? : String,

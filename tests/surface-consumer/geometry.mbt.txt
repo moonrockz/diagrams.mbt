@@ -1,0 +1,38 @@
+///|
+test "a consumer computes the geometry of a state model and checks it against a palette" {
+  let view = @state.StateDiagram::new(
+    "consumer",
+    [@state.State::new("Idle"), @state.State::new("Running")],
+    [@state.Transition::new("begin", "Idle", "Running")],
+  )
+  let geometry : @layout.Geometry = @layout.layout(view).geometry.unwrap()
+  let palette : @theme.Palette = @theme.Theme::classic().light
+  assert_eq(@layout.check(geometry, palette), [])
+  // The vector checker reads the palette as it is. A palette with one colour hides the text.
+  let white = @theme.parse_color("#ffffff").unwrap()
+  let flat : @theme.FamilyColors = { fill: white, stroke: white, ink: white }
+  let hidden : @theme.Palette = {
+    bg: white,
+    text: white,
+    muted: white,
+    mask: white,
+    arrow: white,
+    frontend: flat,
+    backend: flat,
+    database: flat,
+    cloud: flat,
+    security: flat,
+    messagebus: flat,
+    external: flat,
+  }
+  assert_true(@theme.contrast(hidden.text, hidden.bg) < 4.5)
+  let drawing : @geometry.Geometry = geometry.drawing_result().geometry.unwrap()
+  let findings : ReadOnlyArray[@geometry.Finding] = @geometry.check(
+    drawing, hidden,
+  )
+  assert_true(findings.length() > 0)
+  assert_true(findings.all(finding => finding.message != ""))
+  // `palette` makes the ink of each family readable. The state checker applies it.
+  assert_eq(@geometry.check(drawing, @geometry.palette(hidden)), [])
+  assert_eq(@layout.check(geometry, hidden), [])
+}

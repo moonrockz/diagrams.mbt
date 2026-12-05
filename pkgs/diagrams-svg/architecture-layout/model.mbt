@@ -108,7 +108,7 @@ pub struct Finding {
 }
 
 ///|
-pub fn measure(text : String, size~ : Int32 = 13) -> Int32 {
+fn measure(text : String, size~ : Int32 = 13) -> Int32 {
   let mut width = 0
   let mut maximum = 0
   for ch in text {

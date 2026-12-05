@@ -52,6 +52,22 @@
   | `trim`, `java_trim`, `has_preprocessor_call`, `kind_of_word` of `moonrockz/diagrams-plantuml/envelope` | No replacement |
   | `member_id`, `value_id`, `read_selectors`, `is_highlight_line` of `moonrockz/diagrams-plantuml/data` | No replacement. The nodes of a `DataTree` hold their identities, and `read` of `json` and `yaml` gives the selectors |
   | `print_value` of `moonrockz/diagrams-plantuml/json`, `java_trim` of `moonrockz/diagrams-plantuml/yaml` | No replacement. `print_body` writes a document |
+- **Breaking:** helper functions of the renderer, query and model packages are no
+  longer public. They had no purpose for a consumer.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `luminance`, `family_of`, `all_families` of `moonrockz/diagrams-svg/theme` | `contrast` for a contrast ratio. `Palette::family` for the colours of a family |
+  | `svg_number` of `moonrockz/diagrams-svg/bpmn-layout`, `swimlane-layout`, `railroad-layout`, `data-tree-layout` | No replacement. `moonrockz/diagrams-svg` writes the SVG |
+  | `activity`, `family` of `moonrockz/diagrams-svg/bpmn-layout` | No replacement |
+  | `family`, `label_text`, `project_label`, `attachment_cost` of `moonrockz/diagrams-svg/swimlane-layout` | No replacement. The labels of a `Geometry` hold the projected text |
+  | `diagnostics` of `moonrockz/diagrams-svg/flowchart-layout`, `state-layout` | No replacement. The `Result` of `layout` holds the diagnostics |
+  | `channel_color`, `term_colors` of `moonrockz/diagrams-svg/railroad-layout` | No replacement |
+  | `display_text`, `kind_of`, `ink_of`, `palette`, `highlight_background`, `label_clearance` of `moonrockz/diagrams-svg/data-tree-layout` | No replacement. The labels of a `Geometry` hold their text and ink |
+  | `measure` of `moonrockz/diagrams-svg/architecture-layout` | No replacement |
+  | `is_identifier`, `is_capture_name`, `max_projection_fields` of `moonrockz/diagrams-query` | No replacement. `parse` and `compile` report an incorrect name or projection |
+  | `tree_namespace` of `moonrockz/diagrams-query/bpmn` | No replacement |
+  | `validate_result` of `moonrockz/diagrams/railroad-trace` | `run` calls a provider and validates its result. `validate_trace` validates one trace |
 
 ## 0.5.0 - 2026-12-04
 

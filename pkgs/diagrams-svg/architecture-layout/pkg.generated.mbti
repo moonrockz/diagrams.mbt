@@ -13,8 +13,6 @@ pub fn check(Geometry, palette? : @theme.Palette, work_limit? : Int32) -> ReadOn
 
 pub fn layout(@architecture.Architecture, limits? : Limits) -> LayoutResult
 
-pub fn measure(String, size? : Int32) -> Int32
-
 // Errors
 
 // Types and methods

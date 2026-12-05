@@ -40,7 +40,7 @@ pub extend Finding with @debug.Debug::{to_repr}
 
 ///|
 /// The smallest space between a label and the edge of its row.
-pub let label_clearance : Double = 2.0
+let label_clearance : Double = 2.0
 
 ///|
 fn segment_crosses(a : Point, b : Point, box : Rect) -> Bool {
@@ -143,7 +143,7 @@ pub fn check(
     width: geometry.width.to_double(),
     height: geometry.height.to_double(),
   }
-  let highlight = highlight_background(palette)
+  let highlight = @support.highlight_background(palette)
   let fonts : Map[String, @metrics.FontMetrics] = Map([])
   fn label(
     owner : String,

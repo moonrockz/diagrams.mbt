@@ -32,18 +32,6 @@ pub fn Family::name(self : Family) -> String {
 }
 
 ///|
-/// The families, in the order of the CSS that the renderer writes.
-pub let all_families : ReadOnlyArray[Family] = [
-  Frontend,
-  Backend,
-  Database,
-  Cloud,
-  Security,
-  MessageBus,
-  External,
-]
-
-///|
 /// The colours of one family. `fill` and `stroke` are archify's values. `ink`
 /// is the colour of text in this family, with at least 4.5:1 contrast.
 #derive(Eq, Debug)
@@ -163,27 +151,5 @@ pub fn Theme::classic() -> Theme {
       messagebus: fam(rgba(251, 146, 60, 15), 0xea580c, 0xf4f5f7, 0xffffff),
       external: fam(rgba(148, 163, 184, 18), 0x64748b, 0xf4f5f7, 0xffffff),
     },
-  }
-}
-
-///|
-/// The families that participants with no specific kind get, in order.
-let cycle : Array[Family] = [Frontend, Backend, Database, Cloud, MessageBus]
-
-///|
-/// The colour family of a participant kind. A participant with no specific
-/// kind gets the family at `cycle_index` of a fixed cycle.
-pub fn family_of(
-  kind : @sequence.ParticipantKind,
-  cycle_index : Int32,
-) -> Family {
-  match kind {
-    Actor | Client => Frontend
-    Service | Control => Backend
-    Database | Collections | Entity => Database
-    Queue => MessageBus
-    Boundary => Security
-    Resource => Cloud
-    Participant => cycle[cycle_index % cycle.length()]
   }
 }

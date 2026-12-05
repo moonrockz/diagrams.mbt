@@ -1,0 +1,6 @@
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/sequence",
+  "moonrockz/diagrams-svg/theme",
+}

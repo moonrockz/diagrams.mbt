@@ -13,8 +13,6 @@ import {
 // Values
 pub fn check(Geometry, @theme.Palette, work_limit? : Int32) -> ReadOnlyArray[@swimlane-layout.Finding]
 
-pub fn diagnostics(ArrayView[@diagrams.Diagnostic]) -> ReadOnlyArray[@diagrams.Diagnostic]
-
 pub fn layout(@state.StateDiagram, limits? : Limits) -> Result
 
 // Errors

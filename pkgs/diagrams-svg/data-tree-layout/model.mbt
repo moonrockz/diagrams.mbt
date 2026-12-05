@@ -118,7 +118,7 @@ pub fn Kind::name(self : Kind) -> String {
 }
 
 ///|
-pub fn kind_of(value : @model.Value) -> Kind {
+fn kind_of(value : @model.Value) -> Kind {
   match value {
     Object(_) => Object
     Array(_) => Array
@@ -175,7 +175,7 @@ pub fn Ink::color(self : Ink, palette : @theme.Palette) -> @theme.Color {
 
 ///|
 /// The ink of a scalar or container value.
-pub fn ink_of(kind : Kind) -> Ink {
+fn ink_of(kind : Kind) -> Ink {
   match kind {
     Object | Array => Container
     String => Text
@@ -190,7 +190,7 @@ pub fn ink_of(kind : Kind) -> Ink {
 /// and null have a mark, so they do not look like text with the same letters.
 /// A row of a nested container shows `{…}` or `[…]`, or `{}` or `[]` when the
 /// container is empty.
-pub fn display_text(value : @model.Value) -> String {
+fn display_text(value : @model.Value) -> String {
   match value {
     Object(members) => if members.is_empty() { "{}" } else { "{…}" }
     Array(members) => if members.is_empty() { "[]" } else { "[…]" }
@@ -199,34 +199,6 @@ pub fn display_text(value : @model.Value) -> String {
     Boolean(true) => "☑ true"
     Boolean(false) => "☐ false"
     Null => "␀ null"
-  }
-}
-
-///|
-/// The background of a highlighted row: the cloud family fill over the
-/// box fill.
-pub fn highlight_background(palette : @theme.Palette) -> @theme.Color {
-  @theme.over(palette.cloud.fill, palette.mask)
-}
-
-///|
-/// The palette for data views. Each ink that a data label uses gets a shade
-/// with 4.5:1 contrast on the box fill and on the highlight background.
-pub fn palette(p : @theme.Palette) -> @theme.Palette {
-  let backgrounds = [p.mask, highlight_background(p), p.bg]
-  fn shade(c : @theme.Color) -> @theme.Color {
-    @theme.text_shade(c, backgrounds)
-  }
-  fn family(f : @theme.FamilyColors) -> @theme.FamilyColors {
-    { ..f, ink: shade(f.ink), }
-  }
-  {
-    ..p,
-    text: shade(p.text),
-    muted: shade(p.muted),
-    frontend: family(p.frontend),
-    backend: family(p.backend),
-    database: family(p.database),
   }
 }
 
@@ -317,7 +289,7 @@ pub extend Connector with @debug.Debug::{to_repr}
 ///|
 /// The SVG path data of the connector.
 pub fn Connector::path(self : Connector) -> String {
-  let n = svg_number
+  let n = @support.svg_number
   let p = self.points
   guard p.length() == 5 else {
     let out = StringBuilder()
@@ -380,26 +352,6 @@ pub extend Geometry with @debug.Debug::{to_repr}
 pub struct Result {
   geometry : Geometry?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
-}
-
-///|
-/// Canonical coordinates have at most three fractional digits and never use
-/// exponent notation.
-pub fn svg_number(value : Double) -> String {
-  let scaled = (value * 1000.0).round().to_int64()
-  if scaled == 0L {
-    return "0"
-  }
-  let negative = scaled < 0L
-  let magnitude = if negative { -scaled } else { scaled }
-  let whole = magnitude / 1000L
-  let fraction = (magnitude % 1000L).to_int()
-  let prefix = if negative { "-" } else { "" }
-  if fraction == 0 {
-    return "\{prefix}\{whole}"
-  }
-  let digits = "\{if fraction < 100 { "0" } else { "" }}\{if fraction < 10 { "0" } else { "" }}\{fraction}"
-  "\{prefix}\{whole}." + digits.trim_end(chars="0").to_owned()
 }
 
 ///|

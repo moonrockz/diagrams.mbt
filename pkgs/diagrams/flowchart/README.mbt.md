@@ -77,6 +77,20 @@ bindings use the shared half-open UTF-16 span contract when a source position
 exists. Construction, validation and transformations are deterministic on wasm,
 wasm-gc, js and native.
 
+`fresh_id(stem, used)` gives an identity for a node that a transformation adds. The
+identity is not in `used`, and equal inputs give an equal identity. It has a work
+limit and returns `flowchart/id-limit` when the limit is too small.
+
+```mbt check
+///|
+test "a transformation allocates an identity that no authored node has" {
+  assert_eq(
+    @flowchart.fresh_id("generated", ["generated", "generated:1"]).unwrap(),
+    "generated:2",
+  )
+}
+```
+
 Pass `Diagram::Flowchart(view)` to the shared SVG or animated renderer. Geometry,
 scene bindings, finite plans, structural routes and reachability are separate
 packages. See [flowcharts and animation](../../../docs/guides/flowcharts-and-animation.md)

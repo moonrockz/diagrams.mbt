@@ -100,21 +100,6 @@ fn vector_style(value : @model.LineStyle) -> @vector.LineStyle {
 }
 
 ///|
-pub fn diagnostics(
-  values : ArrayView[@diagrams.Diagnostic],
-) -> ReadOnlyArray[@diagrams.Diagnostic] {
-  ReadOnlyArray::from_array(
-    values.map(d => {
-      ..d,
-      code: d.code.replace_all(old="swimlane/", new="flowchart/"),
-      message: d.message
-      .replace_all(old="Swimlane", new="Flowchart")
-      .replace_all(old="swimlane", new="flowchart"),
-    }),
-  )
-}
-
-///|
 pub fn layout(
   view : @model.Flowchart,
   limits~ : Limits = Limits::new(),
@@ -626,7 +611,7 @@ pub fn layout(
       None => framed
     }
   }
-  let accumulated = diagnostics(
+  let accumulated = @support.flowchart_diagnostics(
     prior.iter().concat(result.diagnostics.iter()).to_array()[:],
   )
   guard result.geometry is Some(drawing) else {

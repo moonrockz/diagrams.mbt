@@ -95,7 +95,7 @@ pub extend Projection with @debug.Debug::{to_repr}
 
 ///|
 /// The most fields that one projection can request.
-pub let max_projection_fields : Int32 = 256
+let max_projection_fields : Int32 = 256
 
 ///|
 /// Checks `fields` against `schema`. An unknown extra field, an unbound

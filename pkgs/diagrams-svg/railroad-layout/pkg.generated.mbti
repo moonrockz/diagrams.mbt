@@ -11,15 +11,9 @@ import {
 }
 
 // Values
-pub fn channel_color(@theme.Palette, Channel) -> @theme.Color
-
 pub fn check(Geometry, @theme.Palette, work_limit? : Int32, highlight_colors? : ArrayView[@theme.Color]) -> Array[Finding]
 
 pub fn layout(Model, limits? : Limits) -> Result
-
-pub fn svg_number(Double) -> String
-
-pub fn term_colors(@theme.Palette, Shape) -> (@theme.Color, @theme.Color, @theme.Color)
 
 // Errors
 

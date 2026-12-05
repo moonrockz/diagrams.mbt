@@ -1,7 +1,7 @@
 ///|
 /// The namespace of the structural fields that are not XML names: text,
 /// comment, processing-instruction, root, prolog and epilog.
-pub let tree_namespace : String = "urn:moonrockz:bpmn:tree"
+let tree_namespace : String = "urn:moonrockz:bpmn:tree"
 
 ///|
 /// The OMG namespaces whose kinds and fields must be in the schema inventory.

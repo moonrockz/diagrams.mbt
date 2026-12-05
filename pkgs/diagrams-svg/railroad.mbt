@@ -110,7 +110,7 @@ fn RailPaint::text(self : RailPaint, value : String) -> @writer.Node {
 
 ///|
 fn rail_number(value : Double) -> String {
-  @railroad_layout.svg_number(value)
+  @support.svg_number(value)
 }
 
 ///|

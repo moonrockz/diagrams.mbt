@@ -13,8 +13,8 @@ import {
 ///
 /// - One temporary module imports each package that `pkgs/public-api.toml` declares and
 ///   builds its test on wasm, wasm-gc, js and native.
-/// - One temporary module runs the Mermaid scenarios of `tests/surface-consumer/` with
-///   declared packages only, on the same targets.
+/// - One temporary module for each fixture of `tests/surface-consumer/` runs the
+///   Mermaid and the geometry scenarios with declared packages only, on the same targets.
 /// - For each library module that has an internal package, one temporary module imports
 ///   that package. The build must fail with the visibility error of the compiler.
 ///
@@ -155,17 +155,38 @@ async fn write_consumer(
 let import_only : String = "test \"a fresh consumer builds with these imports\" {\n  assert_true(true)\n}\n"
 
 ///|
-/// The packages that the Mermaid scenarios import, with their aliases.
-let mermaid_imports : Array[(String, String)] = [
-  ("moonrockz/diagrams-mermaid", "mermaid"),
-  ("moonrockz/diagrams-mermaid/limits", "limits"),
-  ("moonrockz/diagrams-mermaid/state-ast", "ast"),
-  ("moonrockz/diagrams/state", "state"),
-]
+/// A scenario of the specification: its name, the packages that it imports with
+/// their aliases, and its fixture.
+struct Scenario {
+  name : String
+  imports : Array[(String, String)]
+  fixture : String
+}
 
 ///|
-/// The fixture of the Mermaid scenarios.
-let mermaid_fixture : String = "tests/surface-consumer/mermaid.mbt.txt"
+/// The scenarios that a fresh consumer runs with declared packages only.
+let scenarios : Array[Scenario] = [
+  {
+    name: "mermaid",
+    imports: [
+      ("moonrockz/diagrams-mermaid", "mermaid"),
+      ("moonrockz/diagrams-mermaid/limits", "limits"),
+      ("moonrockz/diagrams-mermaid/state-ast", "ast"),
+      ("moonrockz/diagrams/state", "state"),
+    ],
+    fixture: "tests/surface-consumer/mermaid.mbt.txt",
+  },
+  {
+    name: "geometry",
+    imports: [
+      ("moonrockz/diagrams/state", "state"),
+      ("moonrockz/diagrams-svg/state-layout", "layout"),
+      ("moonrockz/diagrams-svg/swimlane-layout", "geometry"),
+      ("moonrockz/diagrams-svg/theme", "theme"),
+    ],
+    fixture: "tests/surface-consumer/geometry.mbt.txt",
+  },
+]
 
 ///|
 /// The entries of `imports` that `packages` does not declare.
@@ -255,38 +276,50 @@ async fn main {
     )
   }
 
-  // A consumer reads, converts, edits and prints Mermaid with declared packages only.
-  let leaked = undeclared(mermaid_imports, packages)
-  guard leaked.is_empty() else {
-    eprintln(
-      "The Mermaid scenarios import packages that are not declared: \{leaked.join(", ")}",
-    )
-    @env.exit(1)
-  }
-  let dir = @fs.tmpdir(prefix="surface-mermaid")
-  defer @fs.rmdir(dir, recursive=true)
-  write_consumer(
-    dir,
-    "surface-mermaid",
-    modules,
-    aliased_imports(mermaid_imports),
-    @fs.read_file(mermaid_fixture).text(),
-  )
-  for target in ["wasm", "wasm-gc", "js", "native"] {
-    let code = @process.run(
-      moon,
-      [
-        "test", "--target", target, "--deny-warn", "-p", "qualification/surface-mermaid",
-      ],
-      cwd=dir,
-      stdout=@stdio.stdout,
-      stderr=@stdio.stderr,
-    )
-    if code != 0 {
-      eprintln("The Mermaid scenarios of a fresh consumer failed: \{target}")
-      @env.exit(if code > 0 { code } else { 1 })
+  // A consumer runs each scenario of the specification with declared packages only.
+  for scenario in scenarios {
+    let leaked = undeclared(scenario.imports, packages)
+    guard leaked.is_empty() else {
+      eprintln(
+        "The \{scenario.name} scenarios import packages that are not declared: \{leaked.join(", ")}",
+      )
+      @env.exit(1)
     }
-    println("Fresh consumer of the Mermaid facade passed: \{target}")
+    let name = "surface-\{scenario.name}"
+    let dir = @fs.tmpdir(prefix=name)
+    defer @fs.rmdir(dir, recursive=true)
+    write_consumer(
+      dir,
+      name,
+      modules,
+      aliased_imports(scenario.imports),
+      @fs.read_file(scenario.fixture).text(),
+    )
+    for target in ["wasm", "wasm-gc", "js", "native"] {
+      let code = @process.run(
+        moon,
+        [
+          "test",
+          "--target",
+          target,
+          "--deny-warn",
+          "-p",
+          "qualification/\{name}",
+        ],
+        cwd=dir,
+        stdout=@stdio.stdout,
+        stderr=@stdio.stderr,
+      )
+      if code != 0 {
+        eprintln(
+          "The \{scenario.name} scenarios of a fresh consumer failed: \{target}",
+        )
+        @env.exit(if code > 0 { code } else { 1 })
+      }
+      println(
+        "Fresh consumer of the \{scenario.name} scenarios passed: \{target}",
+      )
+    }
   }
 
   // An internal package is not importable.

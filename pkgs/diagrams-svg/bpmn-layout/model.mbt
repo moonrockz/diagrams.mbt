@@ -146,32 +146,8 @@ fn Budget::charge(self : Budget, amount : Int32) -> Bool {
 }
 
 ///|
-/// Canonical derived SVG numbers have at most three fractional digits. Authored
-/// supplied coordinates bypass this formatter and keep their exact tokens.
-pub fn svg_number(value : Double) -> String? {
-  if value != value || value.abs() > 1000000000000.0 {
-    return None
-  }
-  let magnitude = (value.abs() * 1000.0 + 0.5).floor().to_int64()
-  let scaled = if value < 0.0 { -magnitude } else { magnitude }
-  if scaled == 0L {
-    return Some("0")
-  }
-  let negative = scaled < 0L
-  let magnitude = if negative { -scaled } else { scaled }
-  let whole = magnitude / 1000L
-  let fraction = (magnitude % 1000L).to_int()
-  let prefix = if negative { "-" } else { "" }
-  if fraction == 0 {
-    return Some("\{prefix}\{whole}")
-  }
-  let digits = "\{if fraction < 100 { "0" } else { "" }}\{if fraction < 10 { "0" } else { "" }}\{fraction}"
-  Some("\{prefix}\{whole}." + digits.trim_end(chars="0").to_owned())
-}
-
-///|
 fn number(value : Double) -> @model.Number {
-  @model.Number::parse(svg_number(value).unwrap()).unwrap()
+  @model.Number::parse(@support.bounded_svg_number(value).unwrap()).unwrap()
 }
 
 ///|
@@ -217,32 +193,6 @@ fn point(p : @model.ExactPoint) -> Point? {
   match (coordinate(p.x), coordinate(p.y)) {
     (Some(x), Some(y)) => Some({ x, y, })
     _ => None
-  }
-}
-
-///|
-pub fn family(kind : @model.NodeKind) -> @theme.Family {
-  match kind {
-    UserTask | ManualTask => Frontend
-    DataObject
-    | DataObjectReference
-    | DataInput
-    | DataOutput
-    | DataStore
-    | DataStoreReference => Database
-    ExclusiveGateway
-    | InclusiveGateway
-    | ParallelGateway
-    | ComplexGateway
-    | EventBasedGateway => Cloud
-    StartEvent
-    | EndEvent
-    | IntermediateCatchEvent
-    | IntermediateThrowEvent
-    | BoundaryEvent => MessageBus
-    SendTask | ReceiveTask | Message => MessageBus
-    Participant | Lane | Group | TextAnnotation => External
-    _ => Backend
   }
 }
 

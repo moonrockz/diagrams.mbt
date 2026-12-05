@@ -10,13 +10,7 @@ pub fn compile(String, Schema, namespaces? : ArrayView[(String, String)], limits
 
 pub fn compile_form(QueryForm, Schema, namespaces? : ArrayView[(String, String)], limits? : CompileLimits) -> Result[QueryPlan, ReadOnlyArray[QueryDiagnostic]]
 
-pub fn is_capture_name(String) -> Bool
-
-pub fn is_identifier(String) -> Bool
-
 pub let language_version : Int32
-
-pub let max_projection_fields : Int32
 
 pub fn parse(String, limits? : CompileLimits) -> Result[QueryForm, ReadOnlyArray[QueryDiagnostic]]
 
