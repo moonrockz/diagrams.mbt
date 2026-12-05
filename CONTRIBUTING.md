@@ -273,10 +273,12 @@ version 0.0.0 or for a version that the registry has. An npm version cannot be
 published again, so do not merge a version change before the `npm package` checks
 pass on the pull request.
 
-The first publication reads the organization secret `NPM_TOKEN`. After it, the owner
-configures the npm trusted publisher of the package for the workflow `release.yml`
-and the environment `npm`, and a follow-up pull request removes the token from the
-job. See [the JavaScript docs](docs/npm/getting-started.md).
+The job publishes with npm trusted publishing: the trusted publisher of the package
+names the workflow `release.yml` and the environment `npm`, and the job reads no npm
+token. The trusted publisher allows `npm publish` and not `npm dist-tag`; `npm
+publish` gives the new version the tag `latest`. The package requires two-factor
+authentication and refuses tokens, so a publication from outside the workflow needs
+the owner's login. See [the JavaScript docs](docs/npm/getting-started.md).
 
 ## Commits and pull requests
 

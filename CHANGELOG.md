@@ -11,6 +11,11 @@
 - The first npm release of `@moonrockz/diagrams` is 0.1.0, compiled from diagrams.mbt
   0.6.0.
 
+### Changed
+
+- The Release workflow publishes the npm package with npm trusted publishing and
+  no longer reads the organization secret `NPM_TOKEN`.
+
 ## 0.6.0 - 2026-12-05
 
 A smaller public interface. Each module declares the packages that a consumer can
