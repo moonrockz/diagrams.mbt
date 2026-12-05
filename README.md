@@ -85,6 +85,7 @@ Tasks are MoonBit scripts under `scripts/`, run through `moonx` by mise.
 | `mise run test:bpmn-consumer` | Verify a fresh reader-only BPMN consumer on all four targets |
 | `mise run test:plantuml-consumer` | Verify fresh model-only, PlantUML-reader and external trace-provider consumers on all four targets |
 | `mise run test:animation` | Qualify offline players, viewport controls and real PNG/JPEG/GIF downloads |
+| `mise run test:surface-consumer` | Verify a fresh consumer imports each package of `pkgs/public-api.toml` on all four targets, and no `internal/` package |
 | `mise run test:raster-consumer` | Verify a fresh portable raster consumer on all four targets |
 | `mise run test:site-consumer` | Qualify the published Telescope consumer at root and next, preserving routes and artifact bytes |
 | `mise run swimlane-corpus:reference` | Verify native syntax and semantics against locked test-only Mermaid 12.2.0 |
@@ -97,6 +98,7 @@ Tasks are MoonBit scripts under `scripts/`, run through `moonx` by mise.
 | `mise run format` | Format the workspace |
 | `mise run lint` | Check YAML, MoonBit formatting, compiler warnings, and checked-in `pkg.generated.mbti` interfaces |
 | `mise run validate` | Check workspace membership and shared versions |
+| `mise run validate:surface` | Check the library packages against the declared public packages in `pkgs/public-api.toml` |
 | `mise run test:scripts` | Test the build tooling |
 | `mise run build:site` | Build the docs site into `_site/` |
 | `mise run dev:site` | Build the docs site, serve it at `http://127.0.0.1:4173/diagrams.mbt/` and build it again after a change |
@@ -127,6 +129,8 @@ Pass `--jobs=N` after the task separator to limit parallel work in `test` or
 - `pkgs/diagrams-mermaid/` reads, prints and converts Mermaid sequence, swimlane, flowchart, ZenUML and architecture diagrams.
 - `pkgs/diagrams-plantuml/` reads, prints and converts PlantUML regex, EBNF, JSON, YAML and modern/legacy activity blocks.
 - `pkgs/diagrams-svg/` lays out sequence/BPMN/swimlane/flowchart/railroad/data-tree models and writes standalone SVG and scene bindings.
+- `pkgs/public-api.toml` declares each library package that a consumer can import. All other
+  library packages are under an `internal/` directory. See [the contributing guide](CONTRIBUTING.md#public-packages).
 - `tests/` contains the unpublished acceptance suites and frozen Mermaid/BPMN corpora.
 - `apps/python-native/` builds the Python package `diagrams.mbt` (import `diagrams_mbt`): a native MoonBit
   library, a CPython adapter and the wheel builder. Its MoonBit module is not published.
@@ -173,7 +177,7 @@ groups, services, junctions, explicit ports, labelled connections and ordered
 alignments. Both render to standalone SVG and offline playback without upstream
 JavaScript. See [ZenUML](docs/guides/mermaid-zenuml.md),
 [architecture](docs/guides/mermaid-architecture.md), and
-[symbol attribution](pkgs/diagrams-svg/icons/NOTICE.md). Run
+[symbol attribution](pkgs/diagrams-svg/internal/icons/NOTICE.md). Run
 `mise run native-mermaid-corpus:reference -- --check` for independent upstream
 qualification and `mise run validate:icons` for the complete asset catalog.
 
