@@ -278,9 +278,10 @@ both packages run the same library build, so one version names one behavior.</p>
 <h3 id="bld-2">BLD-2. A size budget for each package <span class="meta">Call, changed with the two packages</span></h3>
 <p>The JavaScript package keeps its budget of 2,000,000 bytes (design BLD-1 of
 <code>publish-npm-package</code>). The WebAssembly package gets its own budget: its packed
-size, which group 3 measures (about 0.95 MB is expected from the 0.90 MB core), plus 20%,
-rounded up to the next 0.5 MB. Group 3 records the number and the reason in
-<code>scripts/test-npm-consumer.mbtx</code> and in this design.</p>
+size plus 20%, rounded up to the next 0.5 MB. <strong>Measured by group 3:</strong> the
+packed WebAssembly package of 0.1.1 is 922,356 bytes with 16 files, so its budget is
+1,500,000 bytes (922,356 × 1.2 = 1,106,827, rounded up). The JavaScript package is 1,169,959
+bytes. <code>scripts/test-npm-consumer.mbtx</code> records both budgets.</p>
 
 <h3 id="test-2">TEST-2. The same tests for both packages <span class="meta">Call</span></h3>
 <ul>

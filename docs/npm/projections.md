@@ -165,12 +165,10 @@ const view = projectWith(source, [highlight(replayed)], { mode: { kind: "Fixed",
 console.log(actions.length, replayed, rendered.output?.startsWith("<svg"), view.visuals.length > 0);
 ```
 
-The installed package exports `@moonrockz/diagrams/mermaid`. The local Wasm
-build of the same facade, `mermaid-wasm.js`, returns equal observations, views
-and SVG; `mise run test:npm` runs the tests against both builds. Packaging the
-Wasm build as an installed entry point is the separate change
-`add-npm-wasm-entry`. `mise run test:npm-consumer` compiles and runs these
-strict TypeScript examples from the packed package.
+The WebAssembly package `@moonrockz/diagrams-wasm/mermaid` has the same functions
+and returns equal observations, views and SVG; `mise run test:npm` runs the tests
+against both packages. `mise run test:npm-consumer` compiles and runs these strict
+TypeScript examples from the packed package.
 
 Run `mise run measure:projection` for the reproducible
 [crossing, serialization, rendering and disposal measurements](../../apps/npm/PROJECTION-MEASUREMENTS.md).

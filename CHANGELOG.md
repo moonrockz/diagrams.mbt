@@ -35,6 +35,8 @@ the same functions. See [the guide](docs/guides/reactive-flowcharts.md).
   `overrides`, `renderWith`, `projectWith`, `createDecider`, `createSession` and
   `waitForInput` for every Mermaid family. See
   [the npm guide](docs/npm/projections.md).
+- The private package `@moonrockz/diagrams-wasm` (`apps/npm/package-wasm`) has the
+  same functions and the shared npm version 0.2.0. It is not published yet.
 - The npm package `@moonrockz/diagrams` (`apps/npm`), with its own version. The
   entry point `@moonrockz/diagrams/mermaid` reads, prints, converts and renders each
   Mermaid family with typed plain-data values. The Release workflow publishes it

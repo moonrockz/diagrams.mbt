@@ -1,16 +1,16 @@
 // The error of design RT-1 (openspec change add-npm-wasm-entry): on a runtime without
 // WebAssembly garbage collection, the JS String Builtins or the imported string constants,
-// the import of the WebAssembly entry point fails with an error that names the missing
-// feature and the JavaScript entry point. Each case runs in a new Node.js process that
-// removes the feature before the import. The tests run when DIAGRAMS_NPM_ENTRY is
-// `mermaid-wasm`.
+// the import of `@moonrockz/diagrams-wasm/mermaid` fails with an error that names the
+// missing feature and the JavaScript package. Each case runs in a new Node.js process
+// that removes the feature before the import. The tests run when DIAGRAMS_NPM_PACKAGE is
+// `package-wasm`.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { describe, test } from "node:test";
 
-const entry = process.env.DIAGRAMS_NPM_ENTRY ?? "mermaid";
-const wrapper = new URL("../package/mermaid-wasm.js", import.meta.url).href;
+const packageDir = process.env.DIAGRAMS_NPM_PACKAGE ?? "package";
+const wrapper = new URL("../package-wasm/mermaid.js", import.meta.url).href;
 const javascript = new URL("../package/mermaid.js", import.meta.url).href;
 
 // Run `setup`, then import the entry point in a new process; give its exit status and its
@@ -32,12 +32,12 @@ WebAssembly.compile = (bytes, options = {}) => {
 
 function message(feature) {
   return (
-    `@moonrockz/diagrams/mermaid/wasm needs ${feature}, which this runtime does not have. ` +
+    `@moonrockz/diagrams-wasm/mermaid needs ${feature}, which this runtime does not have. ` +
     "Use @moonrockz/diagrams/mermaid on this runtime."
   );
 }
 
-describe("the runtime error of the WebAssembly entry point", { skip: entry !== "mermaid-wasm" && "not the WebAssembly entry point" }, () => {
+describe("the runtime error of the WebAssembly package", { skip: packageDir !== "package-wasm" && "not the WebAssembly package" }, () => {
   test("the import succeeds when the runtime has each feature", () => {
     const result = importAfter("");
     assert.equal(result.status, 0, result.stderr);
@@ -61,7 +61,7 @@ describe("the runtime error of the WebAssembly entry point", { skip: entry !== "
     assert.ok(result.stderr.includes(message("the imported string constants of WebAssembly")), result.stderr);
   });
 
-  test("the JavaScript entry point works where the WebAssembly entry point fails", () => {
+  test("the JavaScript package works where the WebAssembly package fails", () => {
     const code = `WebAssembly.validate = () => false;
 const m = await import(${JSON.stringify(javascript)});
 if (!m.renderSvg("stateDiagram-v2\\n  [*] --> A\\n").output?.startsWith("<svg")) process.exit(3);`;

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-const entry = process.env.DIAGRAMS_NPM_ENTRY ?? "mermaid";
-const api = await import(`../package/${entry}.js`);
-const other = await import(`../package/${entry === "mermaid" ? "mermaid-wasm" : "mermaid"}.js`);
+// DIAGRAMS_NPM_PACKAGE names the package directory: `package` (JavaScript, the
+// default) or `package-wasm`. The other package is the parity reference.
+const packageDir = process.env.DIAGRAMS_NPM_PACKAGE ?? "package";
+const api = await import(`../${packageDir}/mermaid.js`);
+const other = await import(`../${packageDir === "package" ? "package-wasm" : "package"}/mermaid.js`);
 const source = "flowchart TD\n subgraph G\n A[First] --> B[Second]\n end\n C[Outside]\n";
 
 // One source per Mermaid family that the facade converts to a shared model.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-const api = await import(`../package/${process.env.DIAGRAMS_NPM_ENTRY ?? "mermaid"}.js`);
+const api = await import(`../${process.env.DIAGRAMS_NPM_PACKAGE ?? "package"}/mermaid.js`);
 const { createDecider, createSession, waitForInput } = api;
 
 // Consumer-defined vocabulary: tasks are activated, jobs are requested.

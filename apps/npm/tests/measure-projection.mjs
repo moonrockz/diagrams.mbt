@@ -22,8 +22,8 @@ console.log(`Node ${process.version}; ${platform()} ${arch()}; ${cpus()[0].model
 console.log("Medians of 9 runs after 3 warmups; milliseconds. Independent nodes; no edges.");
 console.log("| Build | Nodes | Open/close ms | Per-event ms | Batch-256 ms | Host JSON ms | Projection/SVG ms | Events | JSON bytes | SVG bytes | Heap delta bytes |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
 const expected = new Map();
-for (const entry of ["mermaid", "mermaid-wasm"]) {
-  const api = await import(`../package/${entry}.js`);
+for (const entry of ["package", "package-wasm"]) {
+  const api = await import(`../${entry}/mermaid.js`);
   for (const n of [10, 500]) {
     const source = fixture(n);
     function open() {
@@ -64,7 +64,7 @@ for (const entry of ["mermaid", "mermaid-wasm"]) {
     });
     const svg = api.renderProjection(source, { overrides: [{ ordinal: 1, status: "Failed" }] }).output;
     const svgBytes = Buffer.byteLength(svg);
-    if (entry === "mermaid") expected.set(n, { observations, svg });
+    if (entry === "package") expected.set(n, { observations, svg });
     else assert.deepEqual({ observations, svg }, expected.get(n));
     // Warm both paths before measuring retained heap after explicit disposal.
     function disposeCycle() {

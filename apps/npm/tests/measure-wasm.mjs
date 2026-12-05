@@ -48,7 +48,7 @@ console.log("| File | Bytes | After gzip -9 |\n| --- | --- | --- |");
 for (const [label, url] of [
   ["mermaid.core.js", new URL("mermaid.core.js", packageDir)],
   ["mermaid.wasm", wasmFile],
-  ["mermaid-wasm.core.js (gzip as base64)", new URL("mermaid-wasm.core.js", packageDir)],
+  ["package-wasm/mermaid.core.js (gzip as base64)", new URL("../package-wasm/mermaid.core.js", packageDir)],
 ]) {
   const bytes = readFileSync(url);
   console.log(`| ${label} | ${bytes.length} | ${gzipSync(bytes, { level: 9 }).length} |`);
@@ -64,7 +64,7 @@ const children = {
     console.log(performance.now() - start);`,
   "WebAssembly entry point (embedded gzip as base64)": `
     const start = performance.now();
-    const m = await import(${JSON.stringify(new URL("mermaid-wasm.js", packageDir).href)});
+    const m = await import(${JSON.stringify(new URL("../package-wasm/mermaid.js", packageDir).href)});
     m.renderSvg(${JSON.stringify(source)});
     console.log(performance.now() - start);`,
   "WebAssembly module from a separate file (fs)": `
@@ -90,7 +90,7 @@ for (const [label, code] of Object.entries(children)) {
 
 // The median time of each operation.
 const js = await import(new URL("mermaid.js", packageDir).href);
-const wasm = await import(new URL("mermaid-wasm.js", packageDir).href);
+const wasm = await import(new URL("../package-wasm/mermaid.js", packageDir).href);
 const sources = {
   "corpus docs/020.mmd (largest state fixture)": readFileSync(
     new URL("../../../tests/corpus/mermaid-states/docs/020.mmd", import.meta.url),

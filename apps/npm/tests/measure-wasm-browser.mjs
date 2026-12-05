@@ -10,6 +10,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const packageDir = resolve("apps/npm/package");
+const wasmPackageDir = resolve("apps/npm/package-wasm");
 const wasmFile = resolve("_build/npm/mermaid.wasm");
 const playwright = resolve("apps/site/node_modules/playwright/index.mjs");
 const { chromium } = await import(pathToFileURL(playwright).href);
@@ -28,7 +29,7 @@ const variants = {
   },
   "WebAssembly entry point (embedded gzip as base64)": async () => {
     const start = performance.now();
-    const m = await import("/pkg/mermaid-wasm.js");
+    const m = await import("/wasm-pkg/mermaid.js");
     m.renderSvg("stateDiagram-v2\n  [*] --> A\n  A --> B : go\n");
     const first = performance.now() - start;
     return { first, render: m.renderSvg };
@@ -64,7 +65,10 @@ try {
         if (url.origin !== origin) return route.abort();
         if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>measure</title>" });
         if (url.pathname === "/wasm/mermaid.wasm") return route.fulfill({ contentType: "application/wasm", body: await readFile(wasmFile) });
-        return route.fulfill({ contentType: "text/javascript", body: await readFile(join(packageDir, url.pathname.replace("/pkg/", ""))) });
+        const file = url.pathname.startsWith("/wasm-pkg/")
+          ? join(wasmPackageDir, url.pathname.replace("/wasm-pkg/", ""))
+          : join(packageDir, url.pathname.replace("/pkg/", ""));
+        return route.fulfill({ contentType: "text/javascript", body: await readFile(file) });
       });
       await page.goto(`${origin}/`);
       const result = await page.evaluate(
