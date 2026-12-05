@@ -82,6 +82,7 @@ let license_files : Array[(String, String)] = [
 /// The documents whose example blocks must be equal to the example files.
 let example_documents : Array[String] = [
   "apps/npm/package/README.md", "apps/npm/package-wasm/README.md", "docs/npm/getting-started.md",
+  "docs/npm/webassembly.md",
 ]
 
 ///|

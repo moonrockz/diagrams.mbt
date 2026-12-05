@@ -56,8 +56,8 @@ Bead: diagrams-no5.4
 
 Depends on group 4.
 
-- [ ] 5.1 Document `@moonrockz/diagrams-wasm` in `apps/npm/package-wasm/README.md`, in `apps/npm/package/README.md` and in `docs/npm`: when to use it, the install and the import, the lowest Node.js and browser versions of design RT-1, the error on an older runtime, and that a caller uses one of the two packages (design API-1); verify the example blocks agree with the example files (`mise run test:npm`).
-- [ ] 5.2 Add the package to `CHANGELOG.md` under Unreleased; verify the text names the package, the import path and the runtime requirement.
+- [x] 5.1 Document `@moonrockz/diagrams-wasm` in `apps/npm/package-wasm/README.md`, in `apps/npm/package/README.md` and in `docs/npm`: when to use it, the install and the import, the lowest Node.js and browser versions of design RT-1, the error on an older runtime, and that a caller uses one of the two packages (design API-1); verify the example blocks agree with the example files (`mise run test:npm`).
+- [x] 5.2 Add the package to `CHANGELOG.md` under Unreleased; verify the text names the package, the import path and the runtime requirement.
 - [ ] 5.3 Archive the change with `mise exec -- openspec archive add-npm-wasm-entry`, and update the Purpose of the main spec, which names one package; verify `mise exec -- openspec validate --all --strict` passes and the main spec `openspec/specs/npm-package/spec.md` has the new requirements.
 
 ## Workflow follow-up
