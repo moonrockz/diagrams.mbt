@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>publish-npm-package: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.meta { color: var(--muted); }
+.toc, pre, details { background: var(--panel); border: 1px solid var(--line);
+  border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { overflow-x: auto; } pre code { overflow-wrap: normal; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left;
+  overflow-wrap: anywhere; }
+svg { max-width: 100%; height: auto; }
+.label { display: inline-block; border: 1px solid var(--line); border-radius: .3rem;
+  padding: 0 .4rem; font-size: .75rem; font-weight: 600; color: var(--muted); vertical-align: middle; }
+.box { fill: var(--panel); stroke: var(--line); }
+.txt { fill: var(--fg); font: .8rem system-ui, sans-serif; }
+.sub { fill: var(--muted); font: .7rem system-ui, sans-serif; }
+.edge { stroke: var(--muted); fill: none; }
+@media print { main { max-width: none; padding: 0; } pre, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>publish-npm-package: design</h1>
+<p class="meta">OpenSpec change | 2026-12-05 | proposed</p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+<li><a href="#migration">Migration plan</a></li>
+<li><a href="#open-questions">Open questions</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a> for the motivation. The requirements are in <a href="specs/npm-package/spec.md">specs/npm-package/spec.md</a>. The tasks are in <a href="tasks.md">tasks.md</a>.</p>
+<p>Release 0.6.0 declares 53 public packages in three tiers in <code>pkgs/public-api.toml</code>. A module outside <code>pkgs/</code> can import only those packages. The Mermaid surface of the <code>contract</code> and <code>syntax</code> tiers is 23 packages with about 130 public types: the facade, the limits package, 11 tree packages, the five model packages that the converters return, and the shared diagnostic, render and theme types. The facade has 11 functions.</p>
+<p>A scratch build on 2026-12-05 with the pinned toolchain (<code>moon 0.1.20261126</code>) gave these facts about the <code>js</code> target:</p>
+<table>
+<thead><tr><th>Question</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>How does a package export functions?</td><td>A package with <code>pkgtype(kind: "foreign_library")</code> and <code>link.js.format = "esm"</code> exports each function that has an <code>#export_name</code> attribute. <code>link.js.exports</code> is deprecated.</td></tr>
+<tr><td>What does the build write?</td><td>One self-contained ES module for the package, a <code>.d.ts</code> file for it, and <code>moonbit.d.ts</code> with the primitive types.</td></tr>
+<tr><td>Which values have a JavaScript form?</td><td><code>String</code> is a JavaScript string. <code>Int</code> and <code>Double</code> are numbers. <code>Bool</code> is a boolean. <code>FixedArray[T]</code> is an array.</td></tr>
+<tr><td>What does a struct or an enum look like?</td><td>A struct is a class instance with its field names. An enum value is an object with positional fields <code>_0</code>, <code>_1</code>. The names of labelled payloads are lost, an absent optional field has no property, and the generated type is <code>any</code>.</td></tr>
+<tr><td>How large is the Mermaid facade with rendering?</td><td>8.8 MB as a release build without minification, and 1.13 MB after gzip. The first render of a small state diagram took 55 ms in Node.js 26.</td></tr>
+</tbody>
+</table>
+<p>The compiled form of a struct or an enum is thus not a contract: it has no types, it loses names, and the compiler can change it. The binding must define its own value form.</p>
+<p>The Python package is the precedent for an unpublished binding module (<code>apps/python-native</code>), a reusable build-and-test workflow, a version that is independent of the library, and a publish job in <code>release.yml</code> that does nothing when the registry has the version.</p>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong></p>
+<ul>
+<li>One value contract for all entry points, which a later entry point for PlantUML, BPMN or queries uses without a new rule.</li>
+<li>One source of truth for the types: the checked-in <code>pkg.generated.mbti</code> files. No person writes a TypeScript type by hand.</li>
+<li>Parity that a test proves, not parity by review.</li>
+<li>A publication path with the same controls as the PyPI path.</li>
+</ul>
+<p><strong>Non-goals:</strong></p>
+<ul>
+<li>The fastest possible boundary. The design records the cost and keeps a way to make it faster behind the same contract.</li>
+<li>Classes with methods in JavaScript. Values are data, and operations are functions.</li>
+<li>Streaming or incremental reading.</li>
+</ul>
+
+<h2 id="decisions">Decisions</h2>
+
+<h3 id="pkg-1">PKG-1. One package, <code>@moonrockz/diagrams</code>, with its own version <span class="label">Owner</span></h3>
+<p>The package name is <code>@moonrockz/diagrams</code>. Its version starts at 0.1.0 and is independent of the library version, as the version of the Python package is. The binding can then change while it settles, and a binding correction does not need a release of all MoonBit modules. The field <code>version</code> of <code>apps/npm/package/package.json</code> is the source of truth. The root entry point exports <code>version</code> and <code>libraryVersion</code>, so a caller can read both.</p>
+
+<h3 id="pkg-2">PKG-2. Subpath entry points, one compiled module for each <span class="label">Call</span></h3>
+<p>The package has one entry point for each format or function area. Version 0.1.0 has two:</p>
+<table>
+<thead><tr><th>Import</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>@moonrockz/diagrams</code></td><td><code>version</code>, <code>libraryVersion</code> and the shared types <code>Diagnostic</code>, <code>Severity</code>, <code>Span</code> and <code>Position</code>. It has no compiled MoonBit code.</td></tr>
+<tr><td><code>@moonrockz/diagrams/mermaid</code></td><td>The Mermaid operations of <a href="#surf-1">SURF-1</a> and their types.</td></tr>
+</tbody>
+</table>
+<p>MoonBit compiles one foreign-library package to one self-contained module, so each entry point is one package of <code>apps/npm</code> and one file. A caller loads only the entry points that it imports. Two entry points do not share compiled code, and that is correct because values are plain data (<a href="#data-1">DATA-1</a>): a value from one entry point is valid input for another.</p>
+<p>Alternatives: one entry point for everything, which makes each caller load each format and each renderer; one npm package for each format, which gives several versions and several publications to keep equal. Task group 1 measures the size of the Mermaid entry point and the cost of a second entry point, and records them.</p>
+
+<h3 id="pkg-3">PKG-3. Package format <span class="label">Call</span></h3>
+<pre><code class="language-json">{
+  "name": "@moonrockz/diagrams",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "engines": { "node": "&gt;=20" },
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./mermaid": { "types": "./mermaid.d.ts", "default": "./mermaid.js" }
+  },
+  "files": ["*.js", "*.d.ts", "README.md", "LICENSE", "NOTICE"]
+}</code></pre>
+<p>The package has ES modules only, no dependency and no script. The <code>files</code> list is an allow-list, so a new file is not published by accident. The checked-in version is <code>0.0.0</code> with <code>"private": true</code> until the release pull request (<a href="#rel-1">REL-1</a>); npm refuses to publish a private package. A CommonJS caller on Node.js 22 or later can load an ES module with <code>require</code>; the design adds no second build for older callers.</p>
+
+<h3 id="surf-1">SURF-1. The Mermaid entry point maps the facade one to one <span class="label">Owner</span></h3>
+<table>
+<thead><tr><th>TypeScript function</th><th>MoonBit facade</th><th>Input</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>read(source)</code></td><td><code>read</code></td><td>Source text</td><td>Sequence tree, typed tree, diagnostics</td></tr>
+<tr><td><code>readDiagram(source, limits?)</code></td><td><code>read_diagram</code></td><td>Source text, limits</td><td><code>DiagramTree</code>, <code>ParsedDiagram</code>, diagnostics</td></tr>
+<tr><td><code>print(ast)</code></td><td><code>print</code></td><td>Sequence typed tree</td><td>Text</td></tr>
+<tr><td><code>printDiagram(parsed, limits?)</code></td><td><code>print_diagram</code></td><td><code>ParsedDiagram</code>, limits</td><td>Text or diagnostics</td></tr>
+<tr><td><code>toSequence</code>, <code>toZenumlSequence</code>, <code>toFlowchart</code>, <code>toSwimlane</code>, <code>toState</code>, <code>toArchitecture</code></td><td>The functions of the same names</td><td>Typed tree, limits, <code>id</code></td><td>Model and diagnostics</td></tr>
+<tr><td><code>renderSvg(source, options?)</code></td><td><code>render_svg</code></td><td>Source text, <code>mode</code>, <code>idPrefix</code></td><td>SVG text, media type, diagnostics</td></tr>
+<tr><td><code>diagnosticCodes</code> and the other code lists</td><td>The <code>*_diagnostic_codes</code> values</td><td>None</td><td>Arrays of strings</td></tr>
+</tbody>
+</table>
+<p>The optional parameters of a MoonBit function are one options object, for example <code>readDiagram(source, { stateLimits: { states: 100 } })</code>. Each limits object is partial: a limit that the caller does not give has the library default (<a href="#gen-1">GEN-1</a>).</p>
+
+<h3 id="surf-2">SURF-2. Trees are input and output; models are output only <span class="label">Call</span></h3>
+<p>In version 0.1.0 a caller can give these values to an operation: source text, a typed syntax tree, limits and render options. Lossless trees and diagram models are results only. A tool author needs the path read, change the typed tree, print or convert; that path is complete.</p>
+<p>The model types are read-only structs with constructors that copy and that have defaults. A decoder for them is possible, but it is useful only together with operations that accept a model: the SVG renderer and the validators of <code>moonrockz/diagrams</code>. Those belong to a later entry point, and the decoders come with it. Alternative: decode models now and add <code>renderDiagram(model)</code> to the Mermaid entry point, which puts a renderer function in a format entry point and makes the first release larger.</p>
+
+<h3 id="surf-3">SURF-3. Render options of the first release <span class="label">Call</span></h3>
+<p><code>renderSvg</code> accepts <code>mode</code> (<code>"Adaptive"</code>, or a fixed light or dark variant) and <code>idPrefix</code>. The theme is the classic theme. The layout limits of <code>SvgRenderer</code> are types of the <code>geometry</code> tier, which the binding does not map; the renderer uses their defaults. A caller-supplied theme comes with the later renderer entry point.</p>
+
+<h3 id="data-1">DATA-1. Values are plain data with a <code>kind</code> discriminant <span class="label">Owner</span></h3>
+<p>Each value is a string, a number, a boolean, an array or a plain object. The generator applies these rules to each MoonBit type:</p>
+<table>
+<thead><tr><th>MoonBit</th><th>TypeScript</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>String</code>, <code>Char</code></td><td><code>string</code></td><td></td></tr>
+<tr><td><code>Int</code>, <code>Int32</code>, <code>Double</code></td><td><code>number</code></td><td>The decoder refuses a number that is not an integer for an integer field.</td></tr>
+<tr><td><code>Bool</code></td><td><code>boolean</code></td><td></td></tr>
+<tr><td><code>Array</code>, <code>ReadOnlyArray</code>, <code>ArrayView</code></td><td><code>readonly T[]</code></td><td></td></tr>
+<tr><td><code>T?</code> as a field or a payload</td><td>An optional property</td><td><code>label?: string</code>. The encoder writes no property for <code>None</code>. The decoder reads a missing property, <code>null</code> and <code>undefined</code> as <code>None</code>.</td></tr>
+<tr><td>Tuple</td><td>A tuple type</td><td><code>readonly [string, number]</code></td></tr>
+<tr><td>Struct</td><td>An interface with the fields</td><td><code>{ kind: StatementKind, span: Span }</code></td></tr>
+<tr><td>Enum in which no constructor has a payload</td><td>A union of string literals</td><td><code>"Error" | "Warning"</code></td></tr>
+<tr><td>Enum constructor with labelled payloads</td><td>An object with <code>kind</code> and one property for each label</td><td><code>{ kind: "Transition", source: "A", target: "B" }</code></td></tr>
+<tr><td>Enum constructor with one positional payload</td><td>An object with <code>kind</code> and <code>value</code></td><td><code>{ kind: "Direction", value: "LR" }</code></td></tr>
+<tr><td>Enum constructor with several positional payloads</td><td>An object with <code>kind</code> and <code>values</code>, a tuple</td><td></td></tr>
+<tr><td>Enum constructor without payload, in an enum that has payloads</td><td>An object with only <code>kind</code></td><td><code>{ kind: "Concurrent" }</code></td></tr>
+<tr><td><code>Int64</code>, <code>UInt64</code>, <code>Bytes</code>, <code>Map</code>, a function, a trait object, <code>T??</code></td><td>Not supported</td><td>The generator fails and names the type and the field.</td></tr>
+</tbody>
+</table>
+<p>All alternatives of one enum are objects, or all are strings. A caller can then test <code>value.kind</code> without a <code>typeof</code> test first. The generator fails for an unsupported type, because a silent conversion of a 64-bit integer to a number loses data. The Mermaid surface has no such type today.</p>
+
+<h3 id="data-2">DATA-2. Names <span class="label">Call</span></h3>
+<ul>
+<li>Function names and property names are camel case: <code>read_diagram</code> is <code>readDiagram</code>, and <code>source_classes</code> is <code>sourceClasses</code>. This is the convention of TypeScript code, and the conversion is mechanical in both directions. The generator fails when two fields of one type get the same name.</li>
+<li>A <code>kind</code> value is the name of the MoonBit constructor without change, for example <code>"EndComposite"</code>. A caller that reads the MoonBit documentation finds the same word.</li>
+<li>A type keeps its MoonBit name in a TypeScript namespace for its package: <code>StateAst.Diagram</code>, <code>StateCst.Node</code>, <code>State.StateDiagram</code>, <code>Limits.StateLimits</code>. Seven packages have a type with the name <code>Diagram</code>, so a flat list of names is not possible without prefixes.</li>
+<li>Diagnostic codes, shape names and all other string values of the library do not change.</li>
+</ul>
+<p>Alternative: keep snake case for properties. It needs no conversion, but each TypeScript consumer then has names that its linter rejects.</p>
+
+<h3 id="data-3">DATA-3. JSON text is the transport inside the package <span class="label">Call</span></h3>
+<svg viewBox="0 0 760 150" role="img" aria-label="A call goes from the caller through the wrapper and the entry package to the library facade">
+<rect class="box" x="4" y="40" width="150" height="60" rx="6"/><text class="txt" x="79" y="66" text-anchor="middle">Caller</text><text class="sub" x="79" y="84" text-anchor="middle">plain data, typed</text>
+<rect class="box" x="204" y="40" width="150" height="60" rx="6"/><text class="txt" x="279" y="66" text-anchor="middle">mermaid.js wrapper</text><text class="sub" x="279" y="84" text-anchor="middle">generated, small</text>
+<rect class="box" x="404" y="40" width="150" height="60" rx="6"/><text class="txt" x="479" y="66" text-anchor="middle">Entry package</text><text class="sub" x="479" y="84" text-anchor="middle">MoonBit, codec</text>
+<rect class="box" x="604" y="40" width="150" height="60" rx="6"/><text class="txt" x="679" y="66" text-anchor="middle">Library facade</text><text class="sub" x="679" y="84" text-anchor="middle">declared packages</text>
+<path class="edge" d="M154 70 H204 M354 70 H404 M554 70 H604"/>
+<text class="sub" x="179" y="30" text-anchor="middle">objects</text>
+<text class="sub" x="379" y="30" text-anchor="middle">JSON text, plain strings</text>
+<text class="sub" x="579" y="30" text-anchor="middle">MoonBit values</text>
+<text class="sub" x="379" y="130" text-anchor="middle">Source text, SVG text and printed text cross as their own strings, not in JSON.</text>
+</svg>
+<p>The exported functions of an entry package accept and return only strings and arrays of strings, which have a defined JavaScript form. A structured value crosses as JSON text. In MoonBit, a generated codec converts between the library types and the <code>Json</code> type of the core library. In JavaScript, a small generated wrapper calls <code>JSON.parse</code> and <code>JSON.stringify</code> and has the typed signatures. Source text, SVG text and printed text cross as separate strings, so a large text is not escaped and parsed again.</p>
+<p>Reasons:</p>
+<ul>
+<li>The codec is pure MoonBit over <code>Json</code>. It builds and its tests run on the four targets, as the project requires for library code. Only the entry package with its export attributes is specific to the <code>js</code> target.</li>
+<li>The package does not depend on the compiled form of MoonBit structs and enums, which is not documented as stable.</li>
+<li>The same codec can serve a later binding that has a text boundary.</li>
+</ul>
+<p>Alternative: construct JavaScript objects directly through <code>extern "js"</code> functions. It removes one serialization, but that code runs only on the <code>js</code> target and needs its own tests. The contract of <a href="#data-1">DATA-1</a> permits this change later without a change for a caller. Task group 1 measures the time of the JSON step for the largest corpus source and records it; the step is acceptable when it is less than the time of the read operation itself.</p>
+
+<h3 id="gen-1">GEN-1. A generator writes the codec, the wrapper and the types <span class="label">Call</span></h3>
+<p>A task script <code>scripts/npm-binding.mbtx</code> reads a binding manifest and the <code>pkg.generated.mbti</code> file of each package that the manifest names. The interface files have the field names, the labelled payloads of each enum constructor and the constructor signatures, so they are sufficient.</p>
+<pre><code class="language-toml"># apps/npm/binding.toml
+[entry.mermaid]
+facade = "moonrockz/diagrams-mermaid"
+functions = ["read", "read_diagram", "print", "print_diagram", "to_state", "render_svg"]
+input = ["moonrockz/diagrams-mermaid/state-ast", "moonrockz/diagrams-mermaid/limits"]
+budget_bytes = 2000000</code></pre>
+<p>The script writes three files for each entry point and has a check mode that compares them byte for byte, as the other generators of the repository do:</p>
+<table>
+<thead><tr><th>File</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>apps/npm/codec/&lt;entry&gt;.generated.mbt</code></td><td>One encoder for each type that a result can hold, and one decoder for each type that an input can hold.</td></tr>
+<tr><td><code>apps/npm/package/&lt;entry&gt;.d.ts</code></td><td>The namespaces, the types and the function signatures.</td></tr>
+<tr><td><code>apps/npm/package/&lt;entry&gt;.js</code></td><td>The wrapper functions.</td></tr>
+</tbody>
+</table>
+<p>The script finds the types from the signatures of the listed functions and follows each field type. It fails when it finds a type of a package that <code>pkgs/public-api.toml</code> does not declare in the <code>contract</code> or <code>syntax</code> tier, a type that <a href="#data-1">DATA-1</a> does not support, or a public type of a mapped package that no function reaches and that the manifest does not list as excluded with a reason.</p>
+<p>A decoder constructs a value in one of two ways. For a <code>pub(all)</code> type it writes a record or a constructor expression. For a read-only struct it calls <code>new</code>; the parameter names of <code>new</code> must be field names, and an optional parameter that the input does not have is not passed, so the library default applies. This gives partial limits objects without a copy of the default values. The generator fails for an input type that has neither form.</p>
+<p>The entry functions with their <code>#export_name</code> attributes are generated too. A function that needs a special form, such as <code>renderSvg</code> with its options, is written by hand in the entry package and listed in the manifest as hand-written; the generator then writes only its types.</p>
+<p>Alternative: write the codecs and the types by hand and check only that each type has one. About 130 types now, and more for each later entry point, make that slow and make the two sides disagree.</p>
+
+<h3 id="err-1">ERR-1. Incorrect input throws; incorrect source is a diagnostic <span class="label">Call</span></h3>
+<p>A decoder returns the path and the expected type of the first value that does not agree, for example <code>statements[3].kind</code> and the list of permitted alternatives. The entry function returns that as an error record, and the wrapper throws <code>DiagramsInputError</code>, a subclass of <code>TypeError</code> with the properties <code>path</code> and <code>expected</code>. The check is complete before the facade function runs, so no partial result exists. The entry packages keep no state between calls.</p>
+<p>A source error is never an exception. It is a diagnostic in the result, as in the library.</p>
+
+<h3 id="mod-1">MOD-1. The module <code>apps/npm</code> <span class="label">Call</span></h3>
+<table>
+<thead><tr><th>Path</th><th>Contents</th><th>Targets</th></tr></thead>
+<tbody>
+<tr><td><code>apps/npm/codec</code></td><td>The generated codecs and the hand-written JSON helpers</td><td>All four</td></tr>
+<tr><td><code>apps/npm/mermaid</code></td><td>The foreign-library entry package</td><td><code>js</code></td></tr>
+<tr><td><code>apps/npm/oracle</code></td><td>An executable that writes the expected results for the parity fixtures (<a href="#test-1">TEST-1</a>)</td><td><code>native</code></td></tr>
+<tr><td><code>apps/npm/package</code></td><td><code>package.json</code>, the generated wrapper and types, <code>index.js</code>, <code>README.md</code></td><td>Not MoonBit</td></tr>
+<tr><td><code>apps/npm/tests</code></td><td>The Node.js tests and the TypeScript consumer</td><td>Not MoonBit</td></tr>
+</tbody>
+</table>
+<p>The module is unpublished and is a member of <code>moon.work</code> with the shared library version, as <code>apps/python-native</code> is. It imports declared packages only; MoonBit refuses an import of an <code>internal</code> package from another module.</p>
+
+<h3 id="bld-1">BLD-1. Build without a bundler; minify only if the budget needs it <span class="label">Call</span></h3>
+<p><code>scripts/npm-package.mbtx</code> builds each entry package with <code>moon build --target js --release</code>, copies the module to <code>apps/npm/package</code> under an internal file name, and runs <code>npm pack</code>. The MoonBit output is one self-contained ES module, so no bundler is necessary. The budget of the packed tarball is in the manifest. Its first value is 2 MB: the scratch build gave 1.13 MB after gzip for the Mermaid entry point. If task group 1 measures a result above the budget, the build adds a pinned minifier as a mise tool; no other change is necessary.</p>
+
+<h3 id="test-1">TEST-1. Four levels of verification <span class="label">Call</span></h3>
+<table>
+<thead><tr><th>Level</th><th>What it proves</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Codec</td><td>For each corpus source, decode of encode gives an equal typed tree. A set of reviewed golden files fixes the JSON form of each mapping rule. A decoder refuses each kind of incorrect value with the correct path.</td><td>MoonBit tests of <code>apps/npm/codec</code> on the four targets, in <code>mise run check</code></td></tr>
+<tr><td>Parity</td><td>The packed JavaScript gives the results of the native MoonBit facade. A native oracle writes the result of each operation for each fixture; the Node.js tests compare the package results with those files.</td><td><code>mise run test:npm</code></td></tr>
+<tr><td>Types</td><td>A TypeScript consumer in strict mode compiles. It narrows a statement from <code>kind</code>, changes a tree and has a test that an incorrect call is a compile error.</td><td><code>mise run test:npm</code>, with a pinned <code>typescript</code></td></tr>
+<tr><td>Fresh consumer</td><td>The tarball installs in an empty project outside the workspace, without the network. The scenarios run on Node.js 20 and on the pinned version. A browser loads the entry point and renders one diagram. The tarball is within its budget and holds only the files of the allow-list.</td><td><code>mise run test:npm-consumer</code>, with the pinned Playwright</td></tr>
+</tbody>
+</table>
+<p>The Node.js tests use the test runner of Node.js, so they add no dependency.</p>
+
+<h3 id="rel-1">REL-1. Publication in the Release workflow, with a token first <span class="label">Owner</span></h3>
+<ul>
+<li>A reusable workflow <code>.github/workflows/npm-package.yml</code> builds the package, runs <code>test:npm</code> and <code>test:npm-consumer</code>, and uploads the tarball as an artifact. The CI workflow calls it for each pull request, and <code>ci-ok</code> needs it.</li>
+<li>The plan job of <code>release.yml</code> gets a step <code>release:npm-plan</code>. On a push to <code>main</code> that changes <code>apps/npm/package/package.json</code>, it reads the version and asks the registry if that version exists. A version <code>0.0.0</code> or a private package gives no release.</li>
+<li>A job <code>npm</code> with the environment <code>npm</code> downloads the tarball that the reusable workflow verified and runs <code>npm publish --access public --provenance</code>. It has <code>id-token: write</code> for the provenance statement.</li>
+<li>The first publication reads the organization secret <code>NPM_TOKEN</code>. After it, the owner configures the trusted publisher of the package for the workflow <code>release.yml</code> and the environment <code>npm</code>, and a follow-up pull request removes the token from the job. The workflow name, the job environment and the package name must then stay as they are, as for PyPI.</li>
+<li>The release itself is a separate pull request that sets the version to 0.1.0 and removes <code>"private"</code>. The owner approves it, and its merge is the publication approval.</li>
+</ul>
+<p>Alternative: publish from a workstation for the first version. The project rule forbids it, and it gives no provenance.</p>
+
+<h3 id="doc-1">DOC-1. Documentation <span class="label">Call</span></h3>
+<p><code>apps/npm/package/README.md</code> is the page on npm: install, one example for each operation, the value rules and the limits of the first release. <code>docs/npm/</code> has a getting-started guide and a page for the value contract, in the form of <code>docs/python/</code>. The examples of both are files of the TypeScript consumer test, so each example compiles and runs. <code>AGENTS.md</code> and <code>CONTRIBUTING.md</code> get the publishing rules of the package. The root <code>README.md</code> gets the tasks and one paragraph.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>The interface files change their text format in a later toolchain, and the generator reads them incorrectly.</td><td>The generator fails for a line that it does not understand; it does not skip it. The check mode runs in <code>mise run check</code>, so a toolchain change shows the failure in the same pull request.</td></tr>
+<tr><td>The JSON step makes large trees slow.</td><td>Task group 1 measures it against the read operation. <a href="#data-3">DATA-3</a> keeps the direct-object alternative open behind the same contract.</td></tr>
+<tr><td>The entry point is large for a browser.</td><td>The budget is checked. Entry points are separate files. The README gives the size. A minifier is the planned next step (<a href="#bld-1">BLD-1</a>).</td></tr>
+<tr><td>A caller reads the camel-case names and looks for them in the MoonBit documentation.</td><td>The conversion is mechanical, the type names and the <code>kind</code> values do not change, and the guide states the rule.</td></tr>
+<tr><td>A change of a MoonBit type breaks TypeScript callers without notice.</td><td>The generated <code>.d.ts</code> files are checked in, so each change of the TypeScript surface is in a diff. The package has its own version for such a change.</td></tr>
+<tr><td>A published version cannot be replaced, and it can be removed only in the first 72 hours.</td><td>The package is private until the release pull request. The publish job uses only the tarball that the verification passed. A bad version gets a correction release and <code>npm deprecate</code>.</td></tr>
+<tr><td>The token <code>NPM_TOKEN</code> stays in use after the first publication.</td><td>The follow-up of <a href="#rel-1">REL-1</a> is a listed task, and the job reads the token only in the environment <code>npm</code>.</td></tr>
+</tbody>
+</table>
+
+<h2 id="migration">Migration plan</h2>
+<p>The change is additive. No published MoonBit module and no existing task changes its behavior. Task groups 1 to 3 merge with a private package at version 0.0.0, so no merge can publish. Task group 4 adds the release jobs; they are inactive for a private package. The release pull request is separate and needs the owner. To undo the change before the first publication, remove <code>apps/npm</code>, its tasks and the workflow jobs.</p>
+
+<h2 id="open-questions">Open questions</h2>
+<ul>
+<li>The exact budget value after task group 1 measures the tarball. The first value is 2 MB.</li>
+<li>The lowest supported Node.js version at the time of the release. The design uses 20; the release pull request can raise it if that version is past its support date.</li>
+</ul>
+
+</main>
+</body>
+</html>
