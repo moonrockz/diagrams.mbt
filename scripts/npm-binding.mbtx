@@ -1784,7 +1784,9 @@ fn declarations_source(model : Model, entry : String) -> String {
     )
   }
   if model.ops.any(op => op.entry == entry && op.name == "open_traversal") {
-    out.write_string("\nexport * from \"./decision.js\";\n")
+    out.write_string(
+      "\nexport { createDecider, createSession, waitForInput } from \"./decision.js\";\nexport type * as Decision from \"./decision.js\";\n",
+    )
     out.write_string(
       "\n/** Push structural observations; callback control takes effect before advancing. */\nexport declare function walk(source: string, consume: (observation: Observation.Observation) => Observation.Control | void, options?: OpenTraversalOptions): Observation.Outcome;\n" +
       "\n/** A host policy: partial override data for an entered element, or nothing. The adapter supplies the ordinal. */\nexport type Policy = (observation: Observation.Observation) => Omit<Facade.OverrideData, \"ordinal\"> | readonly Omit<Facade.OverrideData, \"ordinal\">[] | undefined | void;\n" +
@@ -1844,7 +1846,9 @@ fn wrapper_source(model : Model, entry : String, core~ : String) -> String {
     )
   }
   if model.ops.any(op => op.entry == entry && op.name == "open_traversal") {
-    out.write_string("\nexport * from \"./decision.js\";\n")
+    out.write_string(
+      "\nexport { createDecider, createSession, waitForInput } from \"./decision.js\";\n",
+    )
     out.write_string(
       "\nimport { walkWith, overridesWith, renderWith as renderWithApi, projectWith as projectWithApi } from \"./traversal.js\";\nconst api = { openTraversal, nextTraversal, closeTraversal, renderProjection, projectView };\nexport function walk(source, consume, options) {\n  return walkWith(api, source, consume, options);\n}\nexport function overrides(source, policies) {\n  return overridesWith(api, source, policies);\n}\nexport function renderWith(source, policies, options) {\n  return renderWithApi(api, source, policies, options);\n}\nexport function projectWith(source, policies, options) {\n  return projectWithApi(api, source, policies, options);\n}\n",
     )

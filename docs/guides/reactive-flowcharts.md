@@ -82,10 +82,12 @@ state without invoking a handler or deciding again. Observing or rendering a
 node does not activate it. Consumers must keep their supplied decide/evolve
 functions pure and treat their own state and event values as immutable.
 
-The first slice has no built-in asynchronous execution session or delivery
-guarantee. A caller that dispatches requests owns deduplication, completion and
-failure handling. The later OpenSpec groups add bounded execution sessions,
-all-family adapters, reactive publication and composed decorations.
+A caller that dispatches requests itself owns deduplication, completion and
+failure handling. For a bounded execution session with explicit activation,
+correlated completion, a default wait policy and documented effect-delivery
+limits, see [Decisions and execution sessions](decisions-and-execution.md).
+Later OpenSpec groups add all-family adapters, reactive publication and
+composed decorations.
 
 ## Verify the examples
 
@@ -93,6 +95,7 @@ all-family adapters, reactive publication and composed decorations.
 | --- | --- |
 | Push/pull parity, pruning, stop, identity, nested walks | `pkgs/diagrams/observation/flowchart_test.mbt` |
 | Explicit activation and effect-free replay | `pkgs/diagrams/decision/decision_test.mbt` |
+| Execution sessions, dispatch, limits and stop | `pkgs/diagrams/decision/session_test.mbt` |
 | Ordered overrides and unchanged source | `pkgs/diagrams/projection/flowchart_test.mbt` |
 | Theme recovery, adaptive variables, layout and contrast | `pkgs/diagrams-svg/projection_test.mbt` |
 | Public custom renderer and recording handler on four targets | `tests/surface-consumer/projection.mbt.txt` |

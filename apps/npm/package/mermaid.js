@@ -107,7 +107,7 @@ export const architectureConversionDiagnosticCodes = Object.freeze(call(core.arc
 
 export const maxMetadataDepth = Object.freeze(call(core.maxMetadataDepth()));
 
-export * from "./decision.js";
+export { createDecider, createSession, waitForInput } from "./decision.js";
 
 import { walkWith, overridesWith, renderWith as renderWithApi, projectWith as projectWithApi } from "./traversal.js";
 const api = { openTraversal, nextTraversal, closeTraversal, renderProjection, projectView };
