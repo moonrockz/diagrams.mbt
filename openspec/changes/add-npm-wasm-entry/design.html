@@ -125,6 +125,11 @@ a <code>wasm-gc</code> link entry that exports the 26 functions. <code>npm:build
 generator writes the export list from the manifest, as it writes
 <code>exports.generated.mbt</code> today. The check of design GEN-1 of
 <code>publish-npm-package</code> compares the list.</p>
+<p><strong>Changed by group 2:</strong> the <code>#export_name</code> lines of
+<code>exports.generated.mbt</code> name the exports of the <code>wasm-gc</code> build as they do
+for the <code>js</code> build, so the link entry needs no list of its own. The export list is
+that file, which the generator already writes and checks. The build reads the names from it
+for <code>mermaid-wasm.core.js</code>.</p>
 <p>Alternatives: a second entry package <code>apps/npm/mermaid-wasm</code> with a copy of the
 exports. Use it only if group 1 finds that one package cannot have both link
 configurations. The <code>wasm</code> target with linear memory: rejected, because the

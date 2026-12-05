@@ -43,10 +43,9 @@ const module = await WebAssembly.compile(new Uint8Array(await new Response(packe
   builtins: ["js-string"],
   importedStringConstants: "_",
 });
-for (const item of WebAssembly.Module.imports(module)) {
-  if (item.module === "wasm:js-string") throw unsupported("the JS String Builtins of WebAssembly");
-  if (item.module === "_") throw unsupported("the imported string constants of WebAssembly");
-}
+const left = new Set(WebAssembly.Module.imports(module).map((item) => item.module));
+if (left.has("wasm:js-string")) throw unsupported("the JS String Builtins of WebAssembly");
+if (left.has("_")) throw unsupported("the imported string constants of WebAssembly");
 const instance = await WebAssembly.instantiate(module, {
   console: { log: (text) => console.log(text) },
 });

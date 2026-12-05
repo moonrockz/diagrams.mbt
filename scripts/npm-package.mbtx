@@ -21,12 +21,12 @@ import {
 ///
 /// - `build` builds each entry package of `apps/npm/binding.json` with
 ///   `moon build --target js --release`, copies its module to
-///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports, and
-///   builds it with `--target wasm-gc`, optimizes the module with `wasm-opt` and
-///   writes `<entry>-wasm.core.js`, `<entry>-wasm.js` and `<entry>-wasm.d.ts` (openspec
-///   change add-npm-wasm-entry). It copies the license files of design PKG-3 into the
-///   package directory, and writes
-///   the root entry point `apps/npm/package/index.js` with the version of
+///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports. It builds
+///   each entry package with `moon build --target wasm-gc --release`, optimizes the
+///   module with `wasm-opt` and writes `apps/npm/package/<entry>-wasm.core.js`, which
+///   the generated WebAssembly wrapper `<entry>-wasm.js` imports (openspec change
+///   add-npm-wasm-entry). It copies the license files of design PKG-3 into the package
+///   directory, and writes the root entry point `apps/npm/package/index.js` with the version of
 ///   `package.json` and the library version of `moon.mod`.
 /// - `test` runs `build` and type-checks the TypeScript consumer of
 ///   `apps/npm/tests/consumer` with the pinned `tsc`: the examples must compile and
@@ -203,20 +203,6 @@ fn wasm_core_source(
   .replace(old="\"__MODULE__\"", new="\"\{encoded}\"")
   .replace(old="\"__ENTRY__\"", new="\"\{entry}\"")
   .replace(old="__EXPORTS__", new=names.join(", "))
-}
-
-///|
-/// The WebAssembly wrapper of an entry point: the JavaScript wrapper with the import of
-/// the WebAssembly core (design API-1 of add-npm-wasm-entry).
-fn wasm_wrapper_source(wrapper : String, entry : String) -> String raise {
-  let import_line = "import * as core from \"./\{entry}.core.js\";"
-  guard wrapper.contains(import_line) else {
-    fail("the wrapper of \{entry} has no line `\{import_line}`")
-  }
-  wrapper.replace(
-    old=import_line,
-    new="import * as core from \"./\{entry}-wasm.core.js\";",
-  )
 }
 
 ///|
@@ -403,17 +389,6 @@ async fn build() -> Unit {
         exports,
       ),
     )
-    @fs.write_file(
-      "\{npm_dir}/package/\{name}-wasm.js",
-      wasm_wrapper_source(
-        @fs.read_file("\{npm_dir}/package/\{name}.js").text(),
-        name,
-      ),
-    )
-    @fs.write_file(
-      "\{npm_dir}/package/\{name}-wasm.d.ts",
-      "// Written by mise run npm:build. Do not edit.\n\nexport * from \"./\{name}.js\";\n",
-    )
     println("📦 \{core}: \{exports.length()} functions")
   }
   for file in license_files {
@@ -575,7 +550,7 @@ test "the export names come from the generated exports" {
 }
 
 ///|
-test "the WebAssembly core and wrapper replace their markers" {
+test "the WebAssembly core replaces its markers" {
   let template =
     #|const MODULE = "__MODULE__";
     #|const ENTRY = "__ENTRY__";
@@ -587,15 +562,6 @@ test "the WebAssembly core and wrapper replace their markers" {
       #|const ENTRY = "mermaid";
       #|export const { read, renderSvg } = instance.exports;
     ),
-  )
-  let wrapper = "import * as core from \"./mermaid.core.js\";\nexport function read() {}\n"
-  assert_eq(
-    wasm_wrapper_source(wrapper, "mermaid"),
-    "import * as core from \"./mermaid-wasm.core.js\";\nexport function read() {}\n",
-  )
-  assert_true(
-    (Some(wasm_wrapper_source("export {}", "mermaid")) catch { _ => None })
-    is None,
   )
 }
 
