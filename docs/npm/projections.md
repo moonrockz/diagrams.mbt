@@ -171,4 +171,4 @@ against both packages. `mise run test:npm-consumer` compiles and runs these stri
 TypeScript examples from the packed package.
 
 Run `mise run measure:projection` for the reproducible
-[crossing, serialization, rendering and disposal measurements](../../apps/npm/PROJECTION-MEASUREMENTS.md).
+[crossing, serialization, rendering and disposal measurements](https://github.com/moonrockz/diagrams.mbt/blob/main/apps/npm/PROJECTION-MEASUREMENTS.md).

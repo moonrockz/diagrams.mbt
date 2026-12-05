@@ -12,8 +12,8 @@ Three public packages work on every shared diagram model:
 (`resolve`, `SvgRenderer::render_view`, `ThemedSession`). The model,
 observation, decision and projection packages have no renderer, theme or UI
 dependency. The runnable consumers
-[`tests/surface-consumer/observation.mbt.txt`](../../tests/surface-consumer/observation.mbt.txt)
-and [`tests/surface-consumer/projection.mbt.txt`](../../tests/surface-consumer/projection.mbt.txt)
+[`tests/surface-consumer/observation.mbt.txt`](https://github.com/moonrockz/diagrams.mbt/blob/main/tests/surface-consumer/observation.mbt.txt)
+and [`tests/surface-consumer/projection.mbt.txt`](https://github.com/moonrockz/diagrams.mbt/blob/main/tests/surface-consumer/projection.mbt.txt)
 import only declared packages. `mise run test:surface-consumer` compiles them
 in a fresh module and runs them on wasm, wasm-gc, JavaScript and native.
 
@@ -197,4 +197,4 @@ scheme repaints without running projection policies.
 | Host sessions and asynchronous completion | `apps/npm/tests/decision.test.mjs` |
 
 See the [npm guide](../npm/projections.md) and the
-[boundary measurements](../../apps/npm/PROJECTION-MEASUREMENTS.md).
+[boundary measurements](https://github.com/moonrockz/diagrams.mbt/blob/main/apps/npm/PROJECTION-MEASUREMENTS.md).
