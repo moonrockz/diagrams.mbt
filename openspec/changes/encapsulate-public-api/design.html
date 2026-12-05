@@ -69,7 +69,7 @@ svg { max-width: 100%; height: auto; }
 
 <p>Two constraints shape the design:</p>
 <ul>
-<li><strong>MoonBit internal packages.</strong> A package in <code>a/b/internal/x</code> is importable only by <code>a/b</code> and the packages below it. A spike with the pinned toolchain (moon 0.1.20261117) gave three results. A facade can call an internal package. A consumer that imports the internal package gets the error "Cannot import internal package ... due to internal visibility rules". A type that an internal package defines and a facade returns or re-exports is not usable: the consumer cannot read its fields or call its methods.</li>
+<li><strong>MoonBit internal packages.</strong> A package in <code>a/b/internal/x</code> is importable only by <code>a/b</code> and the packages below it. A spike with the pinned toolchain (MoonBit 1.0.0-rc1) gave three results. A facade can call an internal package. A consumer that imports the internal package gets the error "Cannot import internal package ... due to internal visibility rules". A type that an internal package defines and a facade returns or re-exports is not usable: the consumer cannot read its fields or call its methods.</li>
 <li><strong>Accepted requirements.</strong> The specifications for railroad, state, structured-data, flowchart, swimlane, architecture, BPMN and connector rendering require public geometry and legibility checks. The Mermaid specifications require that a caller can change a typed tree and print it.</li>
 </ul>
 
@@ -202,10 +202,22 @@ packages = [
 <p>Check 3 uses the interface files that <code>mise run lint</code> already keeps current. During the change, a fourth table <code>[transitional]</code> lists packages that are public now and become internal in a later task group. The last task group removes that table from the manifest and from the script. Alternative: derive the list from the directory layout only. Rejected: a new public package would then need no decision and no review.</p>
 
 <h3 id="test-1">TEST-1. Acceptance suites use the facades <span class="label">Call</span></h3>
-<p>The <code>tests/</code> module is a different module, so it cannot import an internal package. The six affected suites change their calls to the facade: <code>@mermaid.read_diagram</code>, <code>@mermaid.print_diagram</code>, the <code>@mermaid.to_*</code> functions and the <code>@limits</code> constructors. This makes the suites test what a consumer gets. The assertions of <code>zenuml-integration</code> on the icon catalog and the SVG writer move to tests in <code>pkgs/diagrams-svg</code>, because they test an internal part. Tests in the directory of a package continue to test that package directly.</p>
+<p>The <code>tests/</code> module is a different module, so it cannot import an internal package. The six affected suites change their calls to the facade: <code>@mermaid.read_diagram</code>, <code>@mermaid.print_diagram</code>, the <code>@mermaid.to_*</code> functions and the <code>@limits</code> constructors. This makes the suites test what a consumer gets. The assertions of <code>zenuml-integration</code> on the icon catalog and the SVG writer move to tests in <code>pkgs/diagrams-svg</code>, because they test an internal part. The suite continues to check each key of the participant registry. For that, the public package <code>moonrockz/diagrams/icons</code> gets one function, <code>registry_keys()</code>, which gives the keys in lexical order. A test in the internal icon package makes sure that this function agrees with the catalog. The swimlane and ZenUML printers each have an inventory of diagnostic codes. The facade gets <code>swimlane_print_diagnostic_codes</code> and <code>zenuml_print_diagnostic_codes</code>, so that a consumer can continue to read them. Tests in the directory of a package continue to test that package directly.</p>
 
 <h3 id="test-2">TEST-2. A fresh-consumer check proves the boundary <span class="label">Call</span></h3>
 <p>A new script <code>scripts/test-surface-consumer.mbtx</code>, in the pattern of <code>scripts/test-state-consumer.mbtx</code>, makes a temporary module outside the workspace. The module imports each declared package from the manifest and builds on the four targets. A second temporary module imports one internal package of each module that has one, and the script requires the visibility error. The mise task is <code>test:surface-consumer</code>.</p>
+
+<h3 id="site-1">SITE-1. Retire API routes and anchors through a reviewed list <span class="label">Owner</span></h3>
+<p>The site builds one API page for each package, and <code>apps/site/fixtures/compatibility/routes.json</code> holds the routes and anchors that the <code>next</code> tree must keep. A package that moves under <code>internal/</code> loses its old route, and a removed declaration loses its anchor. The owner chose to permit this through a list, not through a new capture of the baseline. The fixture gets two keys:</p>
+<pre><code class="language-json">{
+  "retired_pages": {
+    "api/moonrockz/diagrams-mermaid/printer/index.html": "internal since encapsulate-public-api; use moonrockz/diagrams-mermaid"
+  },
+  "retired_anchors": {
+    "api/moonrockz/diagrams-plantuml/envelope/index.html": ["java_trim"]
+  }
+}</code></pre>
+<p><code>scripts/site-compatibility.mbtx</code> accepts a missing baseline page only when <code>retired_pages</code> names it, and a missing anchor only when <code>retired_anchors</code> names it for that page. A retired entry that is still present is not an error, because released trees keep their pages. The <code>pages</code> baseline does not change. Each task group adds the entries for the routes and anchors that it retires. Alternative: stub pages at the retired routes. Not chosen: it depends on what the site toolkit permits for pages outside its content model.</p>
 
 <h2 id="risks">Risks and trade-offs</h2>
 <table>

@@ -15,6 +15,7 @@ A consumer can import all 72 library packages, because no module uses internal p
 - Keep the eight `diagrams-svg` layout packages public, as the `geometry` tier. Accepted specifications require public geometry and legibility checks, and this change does not remove them.
 - **BREAKING** Remove helper functions from public packages when only the package itself or sibling packages use them. Helpers that sibling packages share move to an internal package.
 - **BREAKING** Make the facade the only way to read, print and convert Mermaid. A consumer that only reads Mermaid then also compiles the renderer packages that the facade imports for `render_svg`. The qualifications `test:state-consumer` and `test:flowchart-consumer` change their Mermaid reader consumers to the facade.
+- Retire the API pages and anchors of the moved packages and removed declarations on the docs site. The compatibility baseline gets a retirement list, and the check continues to fail for each removal that the list does not name.
 - Add a validation task. It fails when a library package is importable but not declared, when a declared package is absent, or when the interface of a declared package names an internal package.
 - Add a fresh-consumer check on all four targets. It uses declared packages only, and it shows that the import of an internal package fails.
 - Update the guides, READMEs, acceptance suites and task scripts that name the moved packages.
@@ -27,7 +28,9 @@ A consumer can import all 72 library packages, because no module uses internal p
 
 ### Modified Capabilities
 
-None. The accepted reading, printing, conversion, rendering, geometry and query requirements stay as they are. Only the packages through which a consumer gets these operations change.
+- `project-site`: The documentation compatibility requirement permits the retirement of an API route or anchor when its package becomes internal or its declaration leaves the public interface. A reviewed retirement list must name each one.
+
+The accepted reading, printing, conversion, rendering, geometry and query requirements stay as they are. Only the packages through which a consumer gets these operations change.
 
 ## Scope and Non-goals
 
@@ -55,6 +58,7 @@ Epic `diagrams-832` tracks the change, with one story for each numbered task gro
 - Acceptance suites in `tests/` that import the moved packages: `architecture-acceptance`, `flowchart-mermaid-acceptance`, `state-mermaid-acceptance`, `swimlane-acceptance`, `zenuml-acceptance` and `zenuml-integration`.
 - Consumer qualifications that import the moved packages: `scripts/test-state-consumer.mbtx` and `scripts/test-flowchart-consumer.mbtx`.
 - Task scripts with paths into moved packages: `scripts/swimlane-corpus.mbtx`, `scripts/native-mermaid-corpus.mbtx`, `scripts/native-mermaid-reference.mbtx`, `scripts/icon-catalog.mbtx` and `scripts/python-wheels.mbtx`.
+- Docs site: `scripts/site-compatibility.mbtx`, `apps/site/fixtures/compatibility/routes.json` and `apps/site/README.md`.
 - Documentation: `docs/guides/mermaid-states.md`, the module READMEs and `CHANGELOG.md`.
 - Consumers on mooncakes.io who import a moved package or a removed helper must change their imports at the next release. The apps in this repository (`apps/site`, `apps/python-native`, `apps/raster-browser`) import facades only and need no source change.
 - No dependency change.

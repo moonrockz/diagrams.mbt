@@ -12,8 +12,9 @@ Bead: diagrams-832.1
 - [ ] 1.4 Change the calls of `architecture-acceptance`, `flowchart-mermaid-acceptance`, `state-mermaid-acceptance` and `swimlane-acceptance` to the moved parsers and printers to `@mermaid.read_diagram` and `@mermaid.print_diagram`, and move the icon catalog and writer assertions of `zenuml-integration` to tests in `pkgs/diagrams-svg`; verify these suites pass on all four targets with no change to stored snapshots.
 - [ ] 1.5 Change the Mermaid reader consumers of `scripts/test-state-consumer.mbtx` and `scripts/test-flowchart-consumer.mbtx` to read, print and convert through `moonrockz/diagrams-mermaid` as in design MMD-3; verify `mise run test:state-consumer` and `mise run test:flowchart-consumer` pass on all four targets.
 - [ ] 1.6 Update the paths in `scripts/icon-catalog.mbtx` and `scripts/python-wheels.mbtx`; verify `mise run validate:icons` passes and `mise run python-native:wheels` packs the icon notices from the new path.
-- [ ] 1.7 Add `scripts/test-surface-consumer.mbtx` and the mise task `test:surface-consumer` as in design TEST-2; verify a fresh consumer builds with every declared package on wasm, wasm-gc, js and native, and that an import of `moonrockz/diagrams-svg/internal/writer` fails with the visibility error.
-- [ ] 1.8 Add the task rows to `README.md`, add a section on declared packages and tiers to `CONTRIBUTING.md`, and add the first rows of the import migration table to `CHANGELOG.md`; verify `mise run check` passes.
+- [ ] 1.7 Add the `retired_pages` and `retired_anchors` keys of design SITE-1 to `scripts/site-compatibility.mbtx`, list the routes of the ten moved packages that the baseline holds in `apps/site/fixtures/compatibility/routes.json`, and replace the no-recapture note in `apps/site/README.md` with the retirement rule; verify with script tests that a listed removal passes and an unlisted removal fails, and that `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
+- [ ] 1.8 Add `scripts/test-surface-consumer.mbtx` and the mise task `test:surface-consumer` as in design TEST-2; verify a fresh consumer builds with every declared package on wasm, wasm-gc, js and native, and that an import of `moonrockz/diagrams-svg/internal/writer` fails with the visibility error.
+- [ ] 1.9 Add the task rows to `README.md`, add a section on declared packages and tiers to `CONTRIBUTING.md`, and add the first rows of the import migration table to `CHANGELOG.md`; verify `mise run check` passes.
 
 ## 2. Hide the Mermaid parsers and converters behind the facade
 
@@ -27,7 +28,8 @@ Depends on group 1.
 - [ ] 2.4 Change the remaining calls of the six affected acceptance suites to `@mermaid.read_diagram`, `@mermaid.to_*` and the `@limits` constructors; verify the suites pass on all four targets and each stored corpus result, diagnostic and SVG snapshot is unchanged.
 - [ ] 2.5 Update the paths in `scripts/swimlane-corpus.mbtx`, `scripts/native-mermaid-corpus.mbtx` and `scripts/native-mermaid-reference.mbtx`; verify `mise run validate:swimlane-corpus` and `mise run validate:native-mermaid-corpus` pass with no change to a generated file.
 - [ ] 2.6 Extend `test:surface-consumer` with the two Mermaid scenarios of the specification: convert a state tree with caller limits and read the result, and change a state label and print the tree; verify both pass on all four targets with declared packages only.
-- [ ] 2.7 Change `docs/guides/mermaid-states.md` and the `diagrams-mermaid` README to the facade calls, list the declared packages and tiers in the README, and complete the Mermaid rows of the migration table in `CHANGELOG.md`; verify `mise run validate:examples`, `mise run test:state-consumer`, `mise run test:flowchart-consumer` and `mise run test:python-native` pass.
+- [ ] 2.7 Add the routes of the ten packages that this group moves, and the anchors that leave the facade page, to the retirement list; verify `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
+- [ ] 2.8 Change `docs/guides/mermaid-states.md` and the `diagrams-mermaid` README to the facade calls, list the declared packages and tiers in the README, and complete the Mermaid rows of the migration table in `CHANGELOG.md`; verify `mise run validate:examples`, `mise run test:state-consumer`, `mise run test:flowchart-consumer` and `mise run test:python-native` pass.
 
 ## 3. Remove the helpers of the syntax packages
 
@@ -37,7 +39,8 @@ Depends on group 2.
 
 - [ ] 3.1 Apply the rule of design HELP-1 to each candidate of the Mermaid `syntax` tier packages: make package-only helpers private and move sibling-only helpers to an internal support package; verify the `pkg.generated.mbti` diff shows only the reviewed removals and `mise run test -- native` passes.
 - [ ] 3.2 Apply the rule to each candidate of the nine PlantUML packages and the PlantUML facade; verify the `pkg.generated.mbti` diff shows only the reviewed removals, and `mise run test:plantuml-consumer` and `mise run validate:plantuml-corpus` pass.
-- [ ] 3.3 List the declared packages and tiers in the `diagrams-plantuml` README, change `docs/guides/plantuml-states.md` if it names a removed helper, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
+- [ ] 3.3 Add the anchors of the removed helpers to the retirement list; verify `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
+- [ ] 3.4 List the declared packages and tiers in the `diagrams-plantuml` README, change `docs/guides/plantuml-states.md` if it names a removed helper, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
 
 ## 4. Remove the helpers of the renderer, query and model packages
 
@@ -47,8 +50,9 @@ Depends on group 2.
 
 - [ ] 4.1 Apply the rule of design HELP-1 to each candidate of `diagrams-svg/theme` and the eight layout packages; verify the `pkg.generated.mbti` diff shows only the reviewed removals, the `layout` and `check` examples of the `diagrams-svg` README pass as doc tests, and `mise run gallery` reports unchanged snapshots.
 - [ ] 4.2 Apply the rule to each candidate of `diagrams-query`, `diagrams-query/bpmn` and the model packages of `diagrams`; verify the `pkg.generated.mbti` diff shows only the reviewed removals, and `mise run test:query-consumer`, `mise run test:state-consumer`, `mise run test:flowchart-consumer` and `mise run test:python-native` pass.
-- [ ] 4.3 Extend `test:surface-consumer` with the geometry scenario of the specification: compute the geometry of a state model and check it against a palette; verify it passes on all four targets with declared packages only.
-- [ ] 4.4 List the declared packages and tiers in the READMEs of `diagrams-svg`, `diagrams-query` and `diagrams`, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
+- [ ] 4.3 Add the anchors of the removed helpers to the retirement list; verify `mise run check:site-compatibility -- --out _site/next` passes on a fresh `next` build.
+- [ ] 4.4 Extend `test:surface-consumer` with the geometry scenario of the specification: compute the geometry of a state model and check it against a palette; verify it passes on all four targets with declared packages only.
+- [ ] 4.5 List the declared packages and tiers in the READMEs of `diagrams-svg`, `diagrams-query` and `diagrams`, and add the removed helpers to `CHANGELOG.md`; verify `mise run validate:examples` passes.
 
 ## 5. Close the transition and check the full workspace
 
