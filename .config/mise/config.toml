@@ -19,6 +19,10 @@ bun = "1.4.3"
 # Type-checks the TypeScript consumer of the npm package @moonrockz/diagrams (apps/npm/tests/consumer)
 "npm:typescript" = "5.9.3"
 
+# wasm-opt (Binaryen) optimizes the wasm-gc module of the WebAssembly entry points of the npm package
+# (openspec change add-npm-wasm-entry)
+"github:WebAssembly/binaryen" = "126"
+
 # YAML linting, pinned so lint results do not change between machines
 yamllint = "1.38.0"
 

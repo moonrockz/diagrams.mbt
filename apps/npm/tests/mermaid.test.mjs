@@ -1,16 +1,21 @@
-// The Node.js tests of the entry point `@moonrockz/diagrams/mermaid`. Run them with
-// `mise run test:npm`, which builds the package and writes the oracle results first.
+// The Node.js tests of the entry points `@moonrockz/diagrams/mermaid` and
+// `@moonrockz/diagrams/mermaid/wasm`. Run them with `mise run test:npm`, which builds the
+// package, writes the oracle results first and runs the tests once for each entry point.
+// DIAGRAMS_NPM_ENTRY names the module of the entry point: `mermaid` (the default) or
+// `mermaid-wasm`.
 
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 
-import {
+const entry = process.env.DIAGRAMS_NPM_ENTRY ?? "mermaid";
+const mermaid = await import(`../package/${entry}.js`);
+const {
   DiagramsInputError,
   print,
   printDiagram,
-  read as readSequence,
+  read: readSequence,
   readDiagram,
   renderSvg,
   toArchitecture,
@@ -19,8 +24,7 @@ import {
   toState,
   toSwimlane,
   toZenumlSequence,
-} from "../package/mermaid.js";
-import * as mermaid from "../package/mermaid.js";
+} = mermaid;
 
 const oracle = process.env.DIAGRAMS_NPM_ORACLE;
 

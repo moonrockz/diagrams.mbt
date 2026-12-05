@@ -45,16 +45,22 @@ for the entry point itself.
 
 ### Requirement: WebAssembly entry point runtime support
 
-The package documentation SHALL state the lowest Node.js version and the lowest
-browser versions that the WebAssembly entry point supports. On a runtime without
-WebAssembly garbage collection, the import of the entry point SHALL fail with an
-error that names the missing feature and the JavaScript entry point. The
-JavaScript entry point SHALL keep its own lowest supported versions.
+The package documentation SHALL state the lowest Node.js version and the browsers
+that the WebAssembly entry point supports. On a runtime without WebAssembly garbage
+collection, the JS String Builtins or the imported string constants, the import of
+the entry point SHALL fail with an error that names the missing feature and the
+JavaScript entry point. The JavaScript entry point SHALL keep its own lowest
+supported versions.
 
 #### Scenario: Runtime without WebAssembly garbage collection
 
 - **WHEN** Node.js 20 imports `@moonrockz/diagrams/mermaid/wasm`
 - **THEN** the import fails with an error that names WebAssembly garbage collection and the entry point `@moonrockz/diagrams/mermaid`
+
+#### Scenario: Runtime without imported string constants
+
+- **WHEN** Node.js 22 imports `@moonrockz/diagrams/mermaid/wasm`
+- **THEN** the import fails with an error that names the imported string constants and the entry point `@moonrockz/diagrams/mermaid`
 
 #### Scenario: JavaScript entry point on the same runtime
 
@@ -86,4 +92,4 @@ larger than its declared budget.
 #### Scenario: WebAssembly entry point in the fresh consumer
 
 - **WHEN** the fresh-consumer task runs
-- **THEN** it runs the scenarios of `@moonrockz/diagrams/mermaid/wasm` on the lowest Node.js version that the entry point supports and on the pinned version, loads the entry point in the pinned browser, and checks that Node.js 20 gets the runtime error of the entry point
+- **THEN** it runs the scenarios of `@moonrockz/diagrams/mermaid/wasm` on the lowest Node.js version that the entry point supports and on the pinned version, loads the entry point in the pinned browser, and checks that Node.js 20 and Node.js 22 get the runtime error of the entry point

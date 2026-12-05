@@ -4,12 +4,18 @@ import {
   "moonrockz/diagrams-npm/codec",
 }
 
-supported_targets = "js"
+supported_targets = "js+wasm-gc"
 
 pkgtype(kind: "foreign_library")
 
 options(
-  link: { "js": { "format": "esm" } },
+  link: {
+    "js": { "format": "esm" },
+    "wasm-gc": {
+      "use-js-builtin-string": true,
+      "flags": [ "-no-block-params" ],
+    },
+  },
 )
 
 // The generator writes this file and its check compares it byte for byte, so the formatter

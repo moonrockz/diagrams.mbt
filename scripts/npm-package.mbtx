@@ -4,6 +4,9 @@ import {
   "moonbitlang/async@0.22.11/fs",
   "moonbitlang/async@0.22.11/process",
   "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/compress/flate",
+  "moonbitlang/core/compress/gzip",
+  "moonbitlang/core/encoding/base64",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
@@ -18,8 +21,11 @@ import {
 ///
 /// - `build` builds each entry package of `apps/npm/binding.json` with
 ///   `moon build --target js --release`, copies its module to
-///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports,
-///   copies the license files of design PKG-3 into the package directory, and writes
+///   `apps/npm/package/<entry>.core.js`, which the generated wrapper imports, and
+///   builds it with `--target wasm-gc`, optimizes the module with `wasm-opt` and
+///   writes `<entry>-wasm.core.js`, `<entry>-wasm.js` and `<entry>-wasm.d.ts` (openspec
+///   change add-npm-wasm-entry). It copies the license files of design PKG-3 into the
+///   package directory, and writes
 ///   the root entry point `apps/npm/package/index.js` with the version of
 ///   `package.json` and the library version of `moon.mod`.
 /// - `test` runs `build` and type-checks the TypeScript consumer of
@@ -76,6 +82,19 @@ let example_documents : Array[String] = [
 
 ///|
 let consumer_dir : String = "apps/npm/tests/consumer"
+
+///|
+/// The wasm-opt passes for the wasm-gc module of an entry point (openspec change
+/// add-npm-wasm-entry, measurements in apps/npm/MEASUREMENTS.md). `--closed-world` is
+/// safe because each export takes and gives strings only, so no type of the module
+/// reaches JavaScript code. The features are the ones that the MoonBit module uses:
+/// `-all` would let wasm-opt use proposals that no runtime ships yet, such as exact
+/// heap types.
+let wasm_opt_flags : Array[String] = [
+  "--mvp-features", "--enable-gc", "--enable-reference-types", "--enable-bulk-memory",
+  "--enable-sign-ext", "--enable-nontrapping-float-to-int", "--enable-mutable-globals",
+  "--enable-multivalue", "--closed-world", "-O3", "--converge",
+]
 
 ///|
 async fn run(
@@ -146,6 +165,57 @@ fn index_source(version : String, library : String) -> String {
     $|
     $|export const libraryVersion = "\{library}";
     $|
+  )
+}
+
+///|
+/// The gzip of a WebAssembly module, as the WebAssembly core embeds it (design LOAD-1 of
+/// add-npm-wasm-entry, option B of the owner decision in design MEAS-1).
+fn packed_module(data : Bytes) -> Bytes {
+  @gzip.compress(data[:], strategy=@flate.Strategy::Standard(level=9))
+}
+
+///|
+/// The export names of a generated `exports.generated.mbt`: the argument of each
+/// `#export_name("...")` line, in order.
+fn export_names(text : String) -> Array[String] {
+  let prefix = "#export_name(\""
+  let names = []
+  for line in text.split("\n") {
+    let line = line.trim().to_owned()
+    if line.has_prefix(prefix) && line.has_suffix("\")") {
+      names.push(line[prefix.length():line.length() - 2].to_owned())
+    }
+  }
+  names
+}
+
+///|
+/// The WebAssembly core of an entry point from the template
+/// `apps/npm/wasm/core.template.js` (design LOAD-1 of add-npm-wasm-entry).
+fn wasm_core_source(
+  template : String,
+  entry : String,
+  encoded : String,
+  names : Array[String],
+) -> String {
+  template
+  .replace(old="\"__MODULE__\"", new="\"\{encoded}\"")
+  .replace(old="\"__ENTRY__\"", new="\"\{entry}\"")
+  .replace(old="__EXPORTS__", new=names.join(", "))
+}
+
+///|
+/// The WebAssembly wrapper of an entry point: the JavaScript wrapper with the import of
+/// the WebAssembly core (design API-1 of add-npm-wasm-entry).
+fn wasm_wrapper_source(wrapper : String, entry : String) -> String raise {
+  let import_line = "import * as core from \"./\{entry}.core.js\";"
+  guard wrapper.contains(import_line) else {
+    fail("the wrapper of \{entry} has no line `\{import_line}`")
+  }
+  wrapper.replace(
+    old=import_line,
+    new="import * as core from \"./\{entry}-wasm.core.js\";",
   )
 }
 
@@ -305,6 +375,47 @@ async fn build() -> Unit {
     @fs.write_file(target, @fs.read_file(compiled).binary())
     println("📦 \{target}")
   }
+  // The WebAssembly entry points (openspec change add-npm-wasm-entry).
+  println(
+    "🔨 Building the entry packages (wasm-gc, release): \{names.join(", ")}",
+  )
+  run(
+    "moon",
+    ["build", "--target", "wasm-gc", "--release"] +
+    names.map(name => "\{npm_dir}/\{name}"),
+  )
+  let template = @fs.read_file("\{npm_dir}/wasm/core.template.js").text()
+  for name in names {
+    let built = "_build/wasm-gc/release/build/moonrockz/diagrams-npm/\{name}/\{name}.wasm"
+    let compiled = "\{out_dir}/\{name}.wasm"
+    @fs.mkdir(out_dir, recursive=true, allow_exist=true)
+    run("wasm-opt", wasm_opt_flags + [built, "-o", compiled])
+    let exports = export_names(
+      @fs.read_file("\{npm_dir}/\{name}/exports.generated.mbt").text(),
+    )
+    let core = "\{npm_dir}/package/\{name}-wasm.core.js"
+    @fs.write_file(
+      core,
+      wasm_core_source(
+        template,
+        name,
+        @base64.encode(packed_module(@fs.read_file(compiled).binary())),
+        exports,
+      ),
+    )
+    @fs.write_file(
+      "\{npm_dir}/package/\{name}-wasm.js",
+      wasm_wrapper_source(
+        @fs.read_file("\{npm_dir}/package/\{name}.js").text(),
+        name,
+      ),
+    )
+    @fs.write_file(
+      "\{npm_dir}/package/\{name}-wasm.d.ts",
+      "// Written by mise run npm:build. Do not edit.\n\nexport * from \"./\{name}.js\";\n",
+    )
+    println("📦 \{core}: \{exports.length()} functions")
+  }
   for file in license_files {
     let (source, target) = file
     let path = "\{npm_dir}/package/\{target}"
@@ -348,9 +459,14 @@ async fn run_tests() -> Unit {
     eprintln("❌ \{npm_dir}/tests has no test file")
     @env.exit(1)
   }
-  run("node", ["--test"] + tests, extra_env={
-    "DIAGRAMS_NPM_ORACLE": @fs.realpath(oracle),
-  })
+  // Each entry point runs the same tests (design TEST-2 of add-npm-wasm-entry).
+  for entry in ["mermaid", "mermaid-wasm"] {
+    println("🧪 Entry point \{entry}")
+    run("node", ["--test"] + tests, extra_env={
+      "DIAGRAMS_NPM_ORACLE": @fs.realpath(oracle),
+      "DIAGRAMS_NPM_ENTRY": entry,
+    })
+  }
 }
 
 ///|
@@ -444,6 +560,46 @@ test "the root entry point has the package and library versions" {
 }
 
 ///|
+test "the export names come from the generated exports" {
+  let text =
+    #|///|
+    #|#export_name("read")
+    #|pub fn read(source : String) -> String {
+    #|  @codec.mermaid__read(source)
+    #|}
+    #|
+    #|///|
+    #|#export_name("renderSvg")
+    #|pub fn render_svg(source : String, options : String) -> String {
+  assert_eq(export_names(text), ["read", "renderSvg"])
+}
+
+///|
+test "the WebAssembly core and wrapper replace their markers" {
+  let template =
+    #|const MODULE = "__MODULE__";
+    #|const ENTRY = "__ENTRY__";
+    #|export const { __EXPORTS__ } = instance.exports;
+  assert_eq(
+    wasm_core_source(template, "mermaid", "AGFzbQ==", ["read", "renderSvg"]),
+    (
+      #|const MODULE = "AGFzbQ==";
+      #|const ENTRY = "mermaid";
+      #|export const { read, renderSvg } = instance.exports;
+    ),
+  )
+  let wrapper = "import * as core from \"./mermaid.core.js\";\nexport function read() {}\n"
+  assert_eq(
+    wasm_wrapper_source(wrapper, "mermaid"),
+    "import * as core from \"./mermaid-wasm.core.js\";\nexport function read() {}\n",
+  )
+  assert_true(
+    (Some(wasm_wrapper_source("export {}", "mermaid")) catch { _ => None })
+    is None,
+  )
+}
+
+///|
 test "a manifest without a version fails" {
   let message = try {
     ignore(version_of("{}", "package.json"))
@@ -453,4 +609,14 @@ test "a manifest without a version fails" {
     _ => "another error"
   }
   assert_true(message.contains("package.json has no version"))
+}
+
+///|
+test "the packed module is the gzip of the module" {
+  let data = b"\x00asm\x01\x00\x00\x00 the same text, the same text, the same text"
+  let packed = packed_module(data)
+  assert_true(packed.length() < data.length())
+  assert_eq(packed[0], b'\x1f')
+  assert_eq(packed[1], b'\x8b')
+  assert_eq(@gzip.decompress(packed[:]), data)
 }

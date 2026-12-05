@@ -2,6 +2,10 @@
 package/*.core.js
 # The root entry point that the build writes from package.json and moon.mod.
 package/index.js
+# The WebAssembly wrapper and types that the build writes (add-npm-wasm-entry); the
+# WebAssembly core matches package/*.core.js.
+package/*-wasm.js
+package/*-wasm.d.ts
 # The license files that the build copies into the package.
 package/LICENSE
 package/third_party/

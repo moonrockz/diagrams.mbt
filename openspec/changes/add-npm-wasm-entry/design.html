@@ -134,18 +134,28 @@ string through memory.</p>
 <h3 id="str-1">STR-1. Strings cross as JavaScript strings <span class="meta">Call</span></h3>
 <p>Link with <code>use-js-builtin-string</code>, so that a MoonBit <code>String</code> parameter
 or result is a JavaScript string. Each call passes one JSON text in and one out, so the
-cost of a string crossing is part of each call. The loader gives the imports of the
-<code>wasm:js-string</code> module as JavaScript functions. A runtime with the JS String
-Builtins uses its fast built-in functions; a runtime without them calls the JavaScript
-functions, which is slower but correct.</p>
+cost of a string crossing is part of each call. The module imports six functions of
+<code>wasm:js-string</code> and its 8,319 string constants from <code>"_"</code>; the loader
+compiles it with <code>builtins: ["js-string"]</code> and
+<code>importedStringConstants: "_"</code>, so the runtime supplies both.</p>
+<p><strong>Changed by group 1:</strong> the first version of this decision had JavaScript
+fallback functions for a runtime without the builtins. That is not possible:
+<code>fromCharCodeArray</code> reads a WebAssembly GC array, which JavaScript code cannot read.
+The builtins and the imported string constants are therefore requirements of the entry point
+(<a href="#rt-1">RT-1</a>).</p>
 <p>Alternative: copy UTF-16 code units through an exported array, one call for each code
-unit or each block. Rejected unless group 1 finds that the builtins are not available on the
-runtimes of <a href="#rt-1">RT-1</a> and the fallback functions are too slow.</p>
+unit or each block. Not needed: each runtime that has WebAssembly GC and that the entry
+point supports also has the builtins.</p>
 
 <h3 id="load-1">LOAD-1. The module bytes are in a JavaScript module, and the import instantiates them <span class="meta">Call</span></h3>
-<p>The build writes <code>mermaid-wasm.core.js</code>. It holds the module bytes as a base64
-string, compiles and instantiates them with a top-level <code>await</code>, and exports the
-26 functions of the instance under the names of <code>mermaid.core.js</code>. The wrapper
+<p>The build writes <code>mermaid-wasm.core.js</code>. It holds the gzip of the module as a
+base64 string, unpacks it with <code>DecompressionStream("gzip")</code>, compiles and
+instantiates it with a top-level <code>await</code>, and exports the 26 functions of the
+instance under the names of <code>mermaid.core.js</code>. <strong>Changed by the owner
+decision of <a href="#meas-1">MEAS-1</a>:</strong> the first version held the module itself as
+base64, which is larger after gzip (1.27 MB) than the JavaScript module (1.15 MB). The gzip
+form is 0.90 MB, and <code>DecompressionStream</code> is in each runtime of
+<a href="#rt-1">RT-1</a>. The wrapper
 <code>mermaid-wasm.js</code> is the wrapper of <code>mermaid.js</code> with this import. So the
 import is complete only when the module is ready, and each function is synchronous, as the
 specification requires.</p>
@@ -167,16 +177,36 @@ runtimes of <a href="#rt-1">RT-1</a>.</li>
 </ul>
 
 <h3 id="rt-1">RT-1. Runtime support and the error on an old runtime <span class="meta">Call, the owner confirms after group 1</span></h3>
-<p>The WebAssembly entry point needs WebAssembly garbage collection. That is on by default
-in Node.js 22 and later, Chromium 119, Firefox 120 and Safari 18.2. The lowest Node.js
-version of the WebAssembly entry point is the lowest Node.js 22 release that passes the
-fresh-consumer test; the package <code>engines</code> stays <code>&gt;=20</code>, because the
-JavaScript entry point supports Node.js 20. Before it compiles the module,
-<code>mermaid-wasm.core.js</code> validates a very small module that uses a garbage-collected
-type. If the validation fails, the import throws an error that names WebAssembly garbage
-collection and tells the caller to use <code>@moonrockz/diagrams/mermaid</code>.</p>
+<p>The WebAssembly entry point needs three features: WebAssembly garbage collection, the JS
+String Builtins and the imported string constants (<a href="#str-1">STR-1</a>).</p>
+<p><strong>Changed by group 1:</strong> the lowest Node.js version is 24, not 22. Node.js
+22.23.5 (V8 12.4) has garbage collection and the builtins but not the imported string
+constants, and its optimizing compiler crashes the process on this module after a few
+hundred calls (apps/npm/MEASUREMENTS.md). Node.js 24 and 26, Chromium 156 and Firefox 157
+pass. Safari is not measured. The package <code>engines</code> stays <code>&gt;=20</code>,
+because the JavaScript entry point supports Node.js 20.</p>
+<p>Before it compiles the module, <code>mermaid-wasm.core.js</code> validates a very small
+module that uses a garbage-collected type. After it compiles the module, it checks that no
+import of <code>wasm:js-string</code> or <code>"_"</code> is left, which is the case only when
+the runtime supplies the builtins and the constants. If a check fails, the import throws an
+error that names the missing feature and tells the caller to use
+<code>@moonrockz/diagrams/mermaid</code>. The check of the constants is what refuses Node.js
+22.</p>
 <p>Alternative: raise <code>engines</code> to <code>&gt;=22</code> for the whole package.
 Rejected in this change: it changes the JavaScript entry point, which is out of scope.</p>
+
+<h3 id="bld-3">BLD-3. Optimize the module with wasm-opt <span class="meta">Call, added by group 1</span></h3>
+<p>The owner asked to make the module as small as the tools allow. The build links with the
+MoonBit flag <code>-no-block-params</code> (the form for Binaryen) and runs <code>wasm-opt</code>
+of Binaryen 126, pinned in <code>.config/mise/config.toml</code>, with the features of the
+module only, <code>--closed-world -O3 --converge</code>. This takes the module from 3.72 MB
+(1.11 MB after gzip) to 3.13 MB (0.90 MB), and the operations are faster too.
+<code>--closed-world</code> is safe because each export takes and gives strings only.</p>
+<p>Rejected: <code>-all</code>, which writes exact heap types that no runtime ships;
+<code>-tnh</code>, which gives no gain and can change the behavior of an abort;
+<code>-Os</code> with <code>--strip-producers</code>, which is 0.1% smaller and twice as slow
+to build. The rest of the module is 2.18 MB of string constants, mostly icon SVG text, which
+only a change of the library can make smaller.</p>
 
 <h3 id="api-1">API-1. One set of types, one runtime, two wrappers <span class="meta">Call</span></h3>
 <p>The generator writes <code>mermaid-wasm.js</code> from the same operations as
@@ -198,9 +228,10 @@ budget to that size plus 20%, rounded up to the next 0.5 MB, and records the rea
 <li>The Node.js tests in <code>apps/npm/tests</code> run each parity case against both entry
 points and compare each result with the same oracle file.</li>
 <li>The fresh-consumer test runs <code>scenarios.mjs</code> for the WebAssembly entry point on
-the lowest Node.js 22 of <a href="#rt-1">RT-1</a> and on the pinned Node.js, and checks
-that Node.js 20 gets the error of <a href="#rt-1">RT-1</a> while the JavaScript entry point
-still works there. The browser test renders through both entry points.</li>
+the lowest Node.js 24 of <a href="#rt-1">RT-1</a> and on the pinned Node.js, with many calls
+of each operation, and checks that Node.js 20 and Node.js 22 get the errors of
+<a href="#rt-1">RT-1</a> while the JavaScript entry point still works there. The browser
+test renders through both entry points.</li>
 <li>The strict TypeScript consumer gets one example that imports the WebAssembly entry
 point, so the README can show it.</li>
 </ul>
@@ -223,6 +254,20 @@ command:</p>
 WebAssembly entry point passes the parity test, is not larger after gzip than the JavaScript
 module, and is faster for the first result or for the median operation. If the owner stops
 the change, group 1 removes the experimental build and keeps only the measurements.</p>
+<p><strong>Results of group 1</strong> (apps/npm/MEASUREMENTS.md): all 375 Node.js tests pass
+through the WebAssembly entry point. The first result comes in 84 ms against 156 ms in
+Node.js and 131 ms against 253 ms in Chromium. Operations take 0.67 to 0.80 of the
+JavaScript time on the largest state fixture and 0.40 to 0.43 on a chain of 1000
+transitions. The optimized module is 0.90 MB after gzip against 1.15 MB for the JavaScript
+module. As base64 in a JavaScript module (<a href="#load-1">LOAD-1</a>) it is 1.27 MB after
+gzip, which is larger than the JavaScript module; as a separate file or as base64 of its gzip
+it is about 0.90 MB. So the module meets the rule; the embedding of LOAD-1 meets it only in
+the gzip form (122 ms in Node.js, 96 ms in Chromium, still faster than JavaScript) or as a
+separate file, which needs a change of the specification.</p>
+<p><strong>Owner decision, 2026-12-05:</strong> continue with groups 2 to 4, and ship the
+module as the gzip of the module in base64 (option B). The specification does not change for
+this choice. With it, the first result comes in 124 ms against 156 ms in Node.js and 98 ms
+against 256 ms in Chromium.</p>
 
 <h3 id="rel-2">REL-2. Release in a separate pull request <span class="meta">Owner</span></h3>
 <p>No change to the Release workflow: it publishes the tarball that
@@ -247,9 +292,12 @@ size is a problem for callers.</td></tr>
 <tr><td>Top-level <code>await</code> makes each importer wait for the compilation, also an
 importer that does not call a function.</td><td>Only importers of
 <code>@moonrockz/diagrams/mermaid/wasm</code> wait. Group 1 measures the time.</td></tr>
-<tr><td>A runtime has WebAssembly garbage collection but not the JS String Builtins.</td><td>The
-fallback functions of <a href="#str-1">STR-1</a> keep it correct. Group 1 measures their
-speed.</td></tr>
+<tr><td>A runtime crashes on the module, as Node.js 22 does.</td><td><a href="#rt-1">RT-1</a>
+refuses Node.js 22 at import. The fresh-consumer test runs many calls of each operation on
+each supported runtime, so a crash fails the test.</td></tr>
+<tr><td>Safari is not measured; it may lack a feature or crash.</td><td>The import checks of
+<a href="#rt-1">RT-1</a> give an error for a missing feature. The documentation names only
+measured browsers.</td></tr>
 <tr><td>The <code>moon</code> link options for <code>wasm-gc</code> do not accept the
 generated export names.</td><td>Group 1 starts with this check. <a href="#wasm-1">WASM-1</a>
 names the fallback package.</td></tr>
@@ -264,9 +312,8 @@ without the export <code>./mermaid/wasm</code>.</p>
 
 <h2 id="open-questions">Open questions</h2>
 <ul>
-<li>The lowest browser versions to state in the documentation. Group 1 finds them from the
-features that the module uses; they do not change the approach.</li>
-<li>The exact lowest Node.js 22 release. Group 3 pins it in the fresh-consumer test.</li>
+<li>The lowest browser versions to state in the documentation, and Safari support. Group 4
+states the measured browsers; this does not change the approach.</li>
 </ul>
 
 </main>
