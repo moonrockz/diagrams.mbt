@@ -20,10 +20,14 @@ import {
   "moonrockz/diagrams-npm/facade",
   "moonrockz/diagrams-svg",
   "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/data-tree",
+  "moonrockz/diagrams/ebnf",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/icons",
   "moonrockz/diagrams/observation",
   "moonrockz/diagrams/projection",
+  "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
@@ -164,6 +168,70 @@ pub fn encode__diagrams_architecture__junction(@architecture.Junction) -> @json.
 pub fn encode__diagrams_architecture__service(@architecture.Service) -> @json.Json
 
 pub fn encode__diagrams_architecture__side(@architecture.Side) -> @json.Json
+
+pub fn encode__diagrams_bpmn__association_direction(@bpmn.AssociationDirection) -> @json.Json
+
+pub fn encode__diagrams_bpmn__bounds(@bpmn.Bounds) -> @json.Json
+
+pub fn encode__diagrams_bpmn__connection_kind(@bpmn.ConnectionKind) -> @json.Json
+
+pub fn encode__diagrams_bpmn__edge_geometry(@bpmn.EdgeGeometry) -> @json.Json
+
+pub fn encode__diagrams_bpmn__event_kind(@bpmn.EventKind) -> @json.Json
+
+pub fn encode__diagrams_bpmn__event_marker(@bpmn.EventMarker) -> @json.Json
+
+pub fn encode__diagrams_bpmn__exact_bounds(@bpmn.ExactBounds) -> @json.Json
+
+pub fn encode__diagrams_bpmn__exact_point(@bpmn.ExactPoint) -> @json.Json
+
+pub fn encode__diagrams_bpmn__flow(@bpmn.Flow) -> @json.Json
+
+pub fn encode__diagrams_bpmn__font(@bpmn.Font) -> @json.Json
+
+pub fn encode__diagrams_bpmn__label_geometry(@bpmn.LabelGeometry) -> @json.Json
+
+pub fn encode__diagrams_bpmn__link(@bpmn.Link) -> @json.Json
+
+pub fn encode__diagrams_bpmn__loop_kind(@bpmn.LoopKind) -> @json.Json
+
+pub fn encode__diagrams_bpmn__markers(@bpmn.Markers) -> @json.Json
+
+pub fn encode__diagrams_bpmn__message_visibility(@bpmn.MessageVisibility) -> @json.Json
+
+pub fn encode__diagrams_bpmn__node(@bpmn.Node) -> @json.Json
+
+pub fn encode__diagrams_bpmn__node_kind(@bpmn.NodeKind) -> @json.Json
+
+pub fn encode__diagrams_bpmn__number(@bpmn.Number) -> @json.Json
+
+pub fn encode__diagrams_bpmn__ownership(@bpmn.Ownership) -> @json.Json
+
+pub fn encode__diagrams_bpmn__point(@bpmn.Point) -> @json.Json
+
+pub fn encode__diagrams_bpmn__render_properties(@bpmn.RenderProperties) -> @json.Json
+
+pub fn encode__diagrams_bpmn__shape_geometry(@bpmn.ShapeGeometry) -> @json.Json
+
+pub fn encode__diagrams_bpmn__source_identity(@bpmn.SourceIdentity) -> @json.Json
+
+pub fn encode__diagrams_data_tree__highlight(@data-tree.Highlight) -> @json.Json
+
+pub fn encode__diagrams_data_tree__key(@data-tree.Key) -> @json.Json
+
+pub fn encode__diagrams_data_tree__member(@data-tree.Member) -> @json.Json
+
+pub fn encode__diagrams_data_tree__node(@data-tree.Node) -> @json.Json
+
+pub fn encode__diagrams_data_tree__value(@data-tree.Value) -> @json.Json
+
+pub fn encode__diagrams_ebnf__kind(@ebnf.Kind) -> @json.Json
+
+pub fn encode__diagrams_ebnf__node(@ebnf.Node) -> @json.Json
+
+pub fn encode__diagrams_ebnf__quote(@ebnf.Quote) -> @json.Json
+
+pub fn encode__diagrams_ebnf__rule(@ebnf.Rule) -> @json.Json
 
 pub fn encode__diagrams_flowchart__branch(@flowchart.Branch) -> @json.Json
 
@@ -325,13 +393,47 @@ pub fn encode__diagrams_npm_facade__traversal_batch(@facade.TraversalBatch) -> @
 
 pub fn encode__diagrams_npm_facade__traversal_step(@facade.TraversalStep) -> @json.Json
 
+pub fn encode__diagrams_observation__architecture_element(@observation.ArchitectureElement) -> @json.Json
+
+pub fn encode__diagrams_observation__bpmn_element(@observation.BpmnElement) -> @json.Json
+
+pub fn encode__diagrams_observation__data_tree_element(@observation.DataTreeElement) -> @json.Json
+
+pub fn encode__diagrams_observation__ebnf_element(@observation.EbnfElement) -> @json.Json
+
 pub fn encode__diagrams_observation__element(@observation.Element) -> @json.Json
+
+pub fn encode__diagrams_observation__flowchart_element(@observation.FlowchartElement) -> @json.Json
 
 pub fn encode__diagrams_observation__observation(@observation.Observation) -> @json.Json
 
 pub fn encode__diagrams_observation__outcome(@observation.Outcome) -> @json.Json
 
 pub fn encode__diagrams_observation__phase(@observation.Phase) -> @json.Json
+
+pub fn encode__diagrams_observation__regex_element(@observation.RegexElement) -> @json.Json
+
+pub fn encode__diagrams_observation__sequence_element(@observation.SequenceElement) -> @json.Json
+
+pub fn encode__diagrams_observation__state_element(@observation.StateElement) -> @json.Json
+
+pub fn encode__diagrams_observation__swimlane_element(@observation.SwimlaneElement) -> @json.Json
+
+pub fn encode__diagrams_regex__anchor_kind(@regex.AnchorKind) -> @json.Json
+
+pub fn encode__diagrams_regex__bounds(@regex.Bounds) -> @json.Json
+
+pub fn encode__diagrams_regex__class_kind(@regex.ClassKind) -> @json.Json
+
+pub fn encode__diagrams_regex__group_kind(@regex.GroupKind) -> @json.Json
+
+pub fn encode__diagrams_regex__kind(@regex.Kind) -> @json.Json
+
+pub fn encode__diagrams_regex__look(@regex.Look) -> @json.Json
+
+pub fn encode__diagrams_regex__node(@regex.Node) -> @json.Json
+
+pub fn encode__diagrams_regex__set_item(@regex.SetItem) -> @json.Json
 
 pub fn encode__diagrams_render__rendered(@render.Rendered) -> @json.Json
 

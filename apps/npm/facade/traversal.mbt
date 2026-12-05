@@ -52,7 +52,11 @@ pub fn open_flowchart_traversal(
       diagnostics,
     }
   }
-  match @observation.Tree::flowchart(view, elements_limit~) {
+  match
+    @observation.Tree::flowchart(
+      view,
+      limits=@observation.IndexLimits::new(elements=elements_limit),
+    ) {
     Err(error) => { session: None, error: Some(error), diagnostics, }
     Ok(tree) => {
       traversal_serial.val += 1

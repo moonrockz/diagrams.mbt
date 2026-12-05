@@ -19,7 +19,7 @@ test "push and pull prune before observing children" {
   let pushed = []
   let result = tree.walk(event => {
     pushed.push((event.phase, event.ordinal))
-    if event.phase == Enter && event.element is Group(_) {
+    if event.phase == Enter && event.element is Flowchart(Group(_)) {
       SkipChildren
     } else {
       Continue
@@ -79,7 +79,7 @@ test "paths agree on enter and leave and handles reject another revision" {
   assert_eq(paths[0], ReadOnlyArray::from_array([0, 1, 2]))
   assert_eq(paths[0], paths[1])
   let handle = tree.handle(2).unwrap()
-  assert_true(tree.resolve(handle) is Some(Node(_)))
+  assert_true(tree.resolve(handle) is Some(Flowchart(Node(_))))
   assert_eq(fixture().resolve(handle), None)
 }
 
@@ -91,7 +91,10 @@ test "containment failures are distinct from connection cycles" {
   ])
   assert_true(@observation.Tree::flowchart(cycle) is Err("containment-cycle"))
   assert_true(
-    @observation.Tree::flowchart(cycle, elements_limit=1)
+    @observation.Tree::flowchart(
+      cycle,
+      limits=@observation.IndexLimits::new(elements=1),
+    )
     is Err("element-limit"),
   )
   let seen = []

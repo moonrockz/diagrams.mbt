@@ -22,5 +22,7 @@ test "projection composes overrides from the immutable baseline" {
   assert_eq(reset.model, source)
   assert_eq(reset.nodes[0].key, view.nodes[0].key)
   assert_eq(reset.nodes[0].status, None)
-  assert_true(view.tree.resolve(view.nodes[0].origin) is Some(Node(_)))
+  assert_true(
+    view.tree.resolve(view.nodes[0].origin) is Some(Flowchart(Node(_))),
+  )
 }
