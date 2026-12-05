@@ -7,11 +7,11 @@ Bead: diagrams-no5.1
 This group is the tracer bullet and the decision point of design MEAS-1. It ends with
 an owner decision. Groups 2 to 4 start only if the owner accepts the measurements.
 
-- [ ] 1.1 Add `wasm-gc` to `apps/npm/mermaid` with a link entry that exports the state functions (`readDiagram`, `printDiagram`, `toState`, `renderSvg`) and `use-js-builtin-string` (designs WASM-1 and STR-1); verify `moon build --target wasm-gc --release apps/npm/mermaid` writes a module whose exports have these names, or record why one package cannot have both link entries and use the fallback package of WASM-1.
-- [ ] 1.2 Write a first `mermaid-wasm.core.js` with the base64 bytes, the `wasm:js-string` fallback functions, the garbage collection check and top-level `await` (designs LOAD-1, STR-1 and RT-1), and a first `mermaid-wasm.js`; verify a Node.js test imports it and reads, prints, converts and renders a state diagram with synchronous calls.
-- [ ] 1.3 Run the state parity fixtures through the WebAssembly entry point against the oracle files; verify each result is equal to its oracle file, and report each difference as a bead.
-- [ ] 1.4 Record the measurements of design MEAS-1 in `apps/npm/MEASUREMENTS.md`, also for the separate-file alternative of design LOAD-1 and for the fallback string functions; verify each number has its command, host and versions.
-- [ ] 1.5 Give the owner the measurements and the suggested rule of design MEAS-1, and record the decision in design MEAS-1; if the owner stops the change, remove the experimental build and keep only the measurements, and verify `mise run check` passes.
+- [x] 1.1 Add `wasm-gc` to `apps/npm/mermaid` with a link entry that exports the state functions (`readDiagram`, `printDiagram`, `toState`, `renderSvg`) and `use-js-builtin-string` (designs WASM-1 and STR-1); verify `moon build --target wasm-gc --release apps/npm/mermaid` writes a module whose exports have these names, or record why one package cannot have both link entries and use the fallback package of WASM-1.
+- [x] 1.2 Write a first `mermaid-wasm.core.js` with the base64 bytes, the `wasm:js-string` fallback functions, the garbage collection check and top-level `await` (designs LOAD-1, STR-1 and RT-1), and a first `mermaid-wasm.js`; verify a Node.js test imports it and reads, prints, converts and renders a state diagram with synchronous calls.
+- [x] 1.3 Run the state parity fixtures through the WebAssembly entry point against the oracle files; verify each result is equal to its oracle file, and report each difference as a bead.
+- [x] 1.4 Record the measurements of design MEAS-1 in `apps/npm/MEASUREMENTS.md`, also for the separate-file alternative of design LOAD-1 and for the fallback string functions; verify each number has its command, host and versions.
+- [x] 1.5 Give the owner the measurements and the suggested rule of design MEAS-1, and record the decision in design MEAS-1; if the owner stops the change, remove the experimental build and keep only the measurements, and verify `mise run check` passes.
 
 ## 2. Complete the WebAssembly entry point
 
@@ -32,7 +32,7 @@ Bead: diagrams-no5.3
 Depends on group 2.
 
 - [ ] 3.1 Add the export `./mermaid/wasm` and the new files to `apps/npm/package/package.json`, and set the budget of design BLD-2 in `scripts/test-npm-consumer.mbtx`; verify the pack check passes, and its script tests cover the new allow-list entries and the new budget.
-- [ ] 3.2 Extend the fresh-consumer test of design TEST-2: the WebAssembly scenarios on the lowest Node.js 22 and on the pinned Node.js, the error on Node.js 20 with the JavaScript entry point still working there, and a render through both entry points in Chromium; verify `mise run test:npm-consumer` passes and fails when the WebAssembly module is missing.
+- [ ] 3.2 Extend the fresh-consumer test of design TEST-2: the WebAssembly scenarios with many calls of each operation on the lowest Node.js 24 and on the pinned Node.js, the errors on Node.js 20 and Node.js 22 with the JavaScript entry point still working there, and a render through both entry points in Chromium; verify `mise run test:npm-consumer` passes and fails when the WebAssembly module is missing.
 - [ ] 3.3 Add a WebAssembly example to the strict TypeScript consumer; verify `mise run test:npm` type-checks and runs it.
 - [ ] 3.4 Verify the CI job `npm package` and the Release dry run pass on the pull request with the new entry point.
 
