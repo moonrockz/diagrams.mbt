@@ -35,7 +35,7 @@ svg { max-width: 100%; height: auto; }
 <body>
 <main>
 <h1>add-npm-wasm-entry: design</h1>
-<p class="meta">OpenSpec change add-npm-wasm-entry | 2026-12-05 | approved by the owner on 2026-12-05</p>
+<p class="meta">OpenSpec change add-npm-wasm-entry | 2026-12-05 | approved by the owner on 2026-12-05 | revised on 2026-12-05 after group 2: two packages</p>
 
 <nav class="toc" aria-label="Contents">
 <ul>
@@ -76,20 +76,26 @@ icon data.</li>
 <p>Because the wrapper talks to <code>core</code> only through 26 functions of JSON text, a
 second <code>core</code> with the same function names can serve the same wrapper. This is the
 base of the design.</p>
+<p><strong>Revised after group 2:</strong> the owner wants two packages, not one package with
+a second entry point. <code>@moonrockz/diagrams</code> stays pure JavaScript, and the new
+package <code>@moonrockz/diagrams-wasm</code> holds the WebAssembly build
+(<a href="#pkg-w">PKG-W</a>). Groups 1 and 2 built and tested the WebAssembly core with the
+names <code>mermaid-wasm.core.js</code> and <code>mermaid-wasm.js</code> in
+<code>apps/npm/package</code>; group 3 moves it into the new package.</p>
 
 <svg viewBox="0 0 760 250" role="img" aria-labelledby="layers-title">
-<title id="layers-title">The two entry points share the wrapper code, the runtime and the types; only the core module differs.</title>
+<title id="layers-title">The two packages share the wrapper code, the runtime and the types; only the core module differs.</title>
 <g font-family="system-ui, sans-serif" font-size="14" fill="currentColor">
 <rect x="20" y="20" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
 <text x="185" y="47" text-anchor="middle">@moonrockz/diagrams/mermaid (mermaid.js)</text>
 <rect x="410" y="20" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
-<text x="575" y="47" text-anchor="middle">@moonrockz/diagrams/mermaid/wasm (mermaid-wasm.js)</text>
+<text x="575" y="47" text-anchor="middle">@moonrockz/diagrams-wasm/mermaid (mermaid.js)</text>
 <rect x="215" y="100" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
-<text x="380" y="127" text-anchor="middle">runtime.js and mermaid.d.ts (shared)</text>
+<text x="380" y="127" text-anchor="middle">runtime.js and mermaid.d.ts (the same files)</text>
 <rect x="20" y="180" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
 <text x="185" y="207" text-anchor="middle">mermaid.core.js (js target)</text>
 <rect x="410" y="180" width="330" height="44" rx="6" fill="none" stroke="currentColor"/>
-<text x="575" y="207" text-anchor="middle">mermaid-wasm.core.js (wasm-gc module)</text>
+<text x="575" y="207" text-anchor="middle">mermaid.core.js (wasm-gc module)</text>
 <line x1="185" y1="64" x2="300" y2="100" stroke="currentColor"/>
 <line x1="575" y1="64" x2="460" y2="100" stroke="currentColor"/>
 <line x1="185" y1="64" x2="185" y2="180" stroke="currentColor" stroke-dasharray="4 3"/>
@@ -102,17 +108,21 @@ base of the design.</p>
 <ul>
 <li>Give numbers for size, load time, speed and runtime support before the full work, so
 that the owner can stop the change after group 1.</li>
-<li>Use one manifest, one generator, one set of types and one runtime for both entry points.
-A new function of the binding gets both entry points with no extra work.</li>
-<li>Test the WebAssembly entry point with the parity fixtures and the oracle that test the
-JavaScript entry point.</li>
+<li>Use one manifest, one generator, one set of types and one runtime for both packages.
+A new function of the binding gets both packages with no extra work.</li>
+<li>Test the WebAssembly package with the parity fixtures and the oracle that test the
+JavaScript package.</li>
+<li>Keep the JavaScript package as it is, with its size and its runtimes, so a caller who
+does not want WebAssembly downloads none.</li>
 </ul>
 <p><strong>Non-goals:</strong></p>
 <ul>
 <li>A different value transport. The JSON text of design DATA-3 stays, so that the two
 entry points cannot differ in data handling.</li>
-<li>A WebAssembly module that shares compiled code with the JavaScript module. Each entry
-point carries its own copy of the renderer.</li>
+<li>A WebAssembly module that shares compiled code with the JavaScript module. Each package
+carries its own copy of the renderer.</li>
+<li>A package that holds both builds or that falls back to JavaScript. The WebAssembly
+package fails at import on a runtime that it does not support.</li>
 <li>A smaller renderer. Icon data and layouts stay as they are.</li>
 </ul>
 
@@ -129,7 +139,7 @@ generator writes the export list from the manifest, as it writes
 <code>exports.generated.mbt</code> name the exports of the <code>wasm-gc</code> build as they do
 for the <code>js</code> build, so the link entry needs no list of its own. The export list is
 that file, which the generator already writes and checks. The build reads the names from it
-for <code>mermaid-wasm.core.js</code>.</p>
+for the WebAssembly core.</p>
 <p>Alternatives: a second entry package <code>apps/npm/mermaid-wasm</code> with a copy of the
 exports. Use it only if group 1 finds that one package cannot have both link
 configurations. The <code>wasm</code> target with linear memory: rejected, because the
@@ -153,15 +163,17 @@ unit or each block. Not needed: each runtime that has WebAssembly GC and that th
 point supports also has the builtins.</p>
 
 <h3 id="load-1">LOAD-1. The module bytes are in a JavaScript module, and the import instantiates them <span class="meta">Call</span></h3>
-<p>The build writes <code>mermaid-wasm.core.js</code>. It holds the gzip of the module as a
+<p>The build writes the WebAssembly core, <code>apps/npm/package-wasm/mermaid.core.js</code>
+(<a href="#pkg-w">PKG-W</a>; groups 1 and 2 wrote it as
+<code>apps/npm/package/mermaid-wasm.core.js</code>). It holds the gzip of the module as a
 base64 string, unpacks it with <code>DecompressionStream("gzip")</code>, compiles and
 instantiates it with a top-level <code>await</code>, and exports the 26 functions of the
 instance under the names of <code>mermaid.core.js</code>. <strong>Changed by the owner
 decision of <a href="#meas-1">MEAS-1</a>:</strong> the first version held the module itself as
 base64, which is larger after gzip (1.27 MB) than the JavaScript module (1.15 MB). The gzip
 form is 0.90 MB, and <code>DecompressionStream</code> is in each runtime of
-<a href="#rt-1">RT-1</a>. The wrapper
-<code>mermaid-wasm.js</code> is the wrapper of <code>mermaid.js</code> with this import. So the
+<a href="#rt-1">RT-1</a>. The wrapper <code>mermaid.js</code> of the WebAssembly package
+imports it as <code>./mermaid.core.js</code> (<a href="#api-1">API-1</a>). So the
 import is complete only when the module is ready, and each function is synchronous, as the
 specification requires.</p>
 <p>Reasons: the module loads the same way in Node.js, in a browser and in a bundler, with no
@@ -188,17 +200,18 @@ String Builtins and the imported string constants (<a href="#str-1">STR-1</a>).<
 22.23.5 (V8 12.4) has garbage collection and the builtins but not the imported string
 constants, and its optimizing compiler crashes the process on this module after a few
 hundred calls (apps/npm/MEASUREMENTS.md). Node.js 24 and 26, Chromium 156 and Firefox 157
-pass. Safari is not measured. The package <code>engines</code> stays <code>&gt;=20</code>,
-because the JavaScript entry point supports Node.js 20.</p>
-<p>Before it compiles the module, <code>mermaid-wasm.core.js</code> validates a very small
+pass. Safari is not measured.</p>
+<p><strong>Changed with the two packages:</strong> the <code>engines</code> field of
+<code>@moonrockz/diagrams-wasm</code> is <code>node &gt;=24</code>, so npm warns when a project on
+an older Node.js installs it. <code>@moonrockz/diagrams</code> keeps <code>node &gt;=20</code>.</p>
+<p>Before it compiles the module, the WebAssembly core validates a very small
 module that uses a garbage-collected type. After it compiles the module, it checks that no
 import of <code>wasm:js-string</code> or <code>"_"</code> is left, which is the case only when
 the runtime supplies the builtins and the constants. If a check fails, the import throws an
-error that names the missing feature and tells the caller to use
-<code>@moonrockz/diagrams/mermaid</code>. The check of the constants is what refuses Node.js
-22.</p>
-<p>Alternative: raise <code>engines</code> to <code>&gt;=22</code> for the whole package.
-Rejected in this change: it changes the JavaScript entry point, which is out of scope.</p>
+error that names the missing feature and tells the caller to use the package
+<code>@moonrockz/diagrams</code>. The check of the constants is what refuses Node.js 22. The
+core checks the builtins before the constants, so the error does not depend on the order of
+the imports of the module.</p>
 
 <h3 id="bld-3">BLD-3. Optimize the module with wasm-opt <span class="meta">Call, added by group 1</span></h3>
 <p>The owner asked to make the module as small as the tools allow. The build links with the
@@ -213,32 +226,74 @@ module only, <code>--closed-world -O3 --converge</code>. This takes the module f
 to build. The rest of the module is 2.18 MB of string constants, mostly icon SVG text, which
 only a change of the library can make smaller.</p>
 
-<h3 id="api-1">API-1. One set of types, one runtime, two wrappers <span class="meta">Call</span></h3>
-<p>The generator writes <code>mermaid-wasm.js</code> from the same operations as
-<code>mermaid.js</code>; only the import of <code>core</code> differs. <code>mermaid-wasm.d.ts</code>
-is one line, <code>export * from "./mermaid.js";</code>, so the two entry points cannot have
-different types. Both wrappers import <code>runtime.js</code>, so
-<code>DiagramsInputError</code> is the same class for both. <code>package.json</code> gets the
-export <code>./mermaid/wasm</code> with <code>types</code> and <code>default</code> conditions.</p>
+<h3 id="api-1">API-1. One set of types, one runtime, the same files in both packages <span class="meta">Call, changed with the two packages</span></h3>
+<p>The wrapper <code>mermaid.js</code>, its types <code>mermaid.d.ts</code>, the runtime
+<code>runtime.js</code> and <code>runtime.d.ts</code>, and the root types <code>index.d.ts</code>
+are the same files in both packages. The generator writes them into
+<code>apps/npm/package</code> as before. The build copies them into
+<code>apps/npm/package-wasm</code>, where they are not tracked, and writes the root module
+<code>index.js</code> of each package. The wrapper imports <code>./mermaid.core.js</code>,
+which is the <code>js</code> module in one package and the WebAssembly core in the other, so
+the two packages cannot have different functions or types.</p>
+<p>The generated <code>mermaid-wasm.js</code> and <code>mermaid-wasm.d.ts</code> of group 2 are
+removed, with their part of the generator and of its check.</p>
+<p>Each package has its own <code>runtime.js</code>, so each has its own
+<code>DiagramsInputError</code> class: an error of one package is not an
+<code>instanceof</code> the class of the other. A caller uses one of the two packages; the
+documentation says so.</p>
+<p>Alternative: the WebAssembly package depends on <code>@moonrockz/diagrams</code> for the
+types, the runtime and the error class. Rejected by the owner: the install would also add the
+9 MB JavaScript module.</p>
 
-<h3 id="bld-2">BLD-2. A size budget for two modules <span class="meta">Call</span></h3>
-<p>The tarball holds both modules, so the budget of 2,000,000 bytes (design BLD-1 of
-<code>publish-npm-package</code>) is too small if the WebAssembly module is near the size of
-the JavaScript module. Group 1 measures the packed size with both modules. Group 3 sets the
-budget to that size plus 20%, rounded up to the next 0.5 MB, and records the reason in
+<h3 id="pkg-w">PKG-W. The package <code>@moonrockz/diagrams-wasm</code> <span class="meta">Owner, 2026-12-05</span></h3>
+<p>The new package directory <code>apps/npm/package-wasm</code> holds its tracked
+<code>package.json</code>, <code>README.md</code> and <code>NOTICE</code>. Its manifest has:</p>
+<ul>
+<li><code>name</code> <code>@moonrockz/diagrams-wasm</code>, the <code>version</code> of
+<a href="#ver-1">VER-1</a>, <code>type</code> <code>module</code>, <code>sideEffects</code>
+<code>false</code> and <code>engines</code> <code>node &gt;=24</code>
+(<a href="#rt-1">RT-1</a>);</li>
+<li>the exports <code>.</code> (<code>index.js</code>, with <code>version</code>,
+<code>libraryVersion</code> and <code>DiagramsInputError</code>), <code>./mermaid</code> and
+<code>./package.json</code>, with <code>types</code> and <code>default</code> conditions;</li>
+<li>a <code>files</code> allow-list with the modules, the types, the README and the license
+files of design PKG-3 of <code>publish-npm-package</code>, which the build copies;</li>
+<li>no dependency and no install script.</li>
+</ul>
+<p>The import paths have the shape of the JavaScript package:
+<code>@moonrockz/diagrams-wasm/mermaid</code> for <code>@moonrockz/diagrams/mermaid</code>.
+The JavaScript package does not change.</p>
+
+<h3 id="ver-1">VER-1. One version for both packages <span class="meta">Owner, 2026-12-05</span></h3>
+<p>Both packages have the same version and are released together. The version of
+<code>apps/npm/package/package.json</code> is the source; <code>npm:build</code> and the
+validation of the repository fail when <code>apps/npm/package-wasm/package.json</code> has
+another version. The WebAssembly package starts as <code>"private": true</code> at the
+version of the JavaScript package (0.1.1), so no release publishes it before the owner
+approves. The release pull request removes <code>"private"</code> and sets both versions to
+0.2.0.</p>
+<p>Alternative: an independent version for the WebAssembly package. Rejected by the owner:
+both packages run the same library build, so one version names one behavior.</p>
+
+<h3 id="bld-2">BLD-2. A size budget for each package <span class="meta">Call, changed with the two packages</span></h3>
+<p>The JavaScript package keeps its budget of 2,000,000 bytes (design BLD-1 of
+<code>publish-npm-package</code>). The WebAssembly package gets its own budget: its packed
+size, which group 3 measures (about 0.95 MB is expected from the 0.90 MB core), plus 20%,
+rounded up to the next 0.5 MB. Group 3 records the number and the reason in
 <code>scripts/test-npm-consumer.mbtx</code> and in this design.</p>
 
-<h3 id="test-2">TEST-2. The same tests for both entry points <span class="meta">Call</span></h3>
+<h3 id="test-2">TEST-2. The same tests for both packages <span class="meta">Call</span></h3>
 <ul>
-<li>The Node.js tests in <code>apps/npm/tests</code> run each parity case against both entry
-points and compare each result with the same oracle file.</li>
-<li>The fresh-consumer test runs <code>scenarios.mjs</code> for the WebAssembly entry point on
-the lowest Node.js 24 of <a href="#rt-1">RT-1</a> and on the pinned Node.js, with many calls
-of each operation, and checks that Node.js 20 and Node.js 22 get the errors of
-<a href="#rt-1">RT-1</a> while the JavaScript entry point still works there. The browser
-test renders through both entry points.</li>
-<li>The strict TypeScript consumer gets one example that imports the WebAssembly entry
-point, so the README can show it.</li>
+<li>The Node.js tests in <code>apps/npm/tests</code> run each parity case against both
+packages and compare each result with the same oracle file.</li>
+<li>The fresh-consumer test packs each package and installs each tarball alone in its own
+empty project. It runs <code>scenarios.mjs</code> for the WebAssembly package on the lowest
+Node.js 24 of <a href="#rt-1">RT-1</a> and on the pinned Node.js, with many calls of each
+operation, and checks that Node.js 20 and Node.js 22 get the errors of
+<a href="#rt-1">RT-1</a> while the JavaScript package still works there. The browser test
+renders through both packages.</li>
+<li>The strict TypeScript consumer gets one example that imports the WebAssembly package,
+so its README can show it.</li>
 </ul>
 
 <h3 id="meas-1">MEAS-1. Group 1 ends at an owner decision <span class="meta">Owner</span></h3>
@@ -274,11 +329,49 @@ module as the gzip of the module in base64 (option B). The specification does no
 this choice. With it, the first result comes in 124 ms against 156 ms in Node.js and 98 ms
 against 256 ms in Chromium.</p>
 
-<h3 id="rel-2">REL-2. Release in a separate pull request <span class="meta">Owner</span></h3>
-<p>No change to the Release workflow: it publishes the tarball that
-<code>npm-package.yml</code> verified, and that tarball has the new entry point after group 3.
-The owner approves the version change to 0.2.0 in its own pull request, as for 0.1.0 and
-0.1.1.</p>
+<h3 id="rel-2">REL-2. The Release workflow publishes each package <span class="meta">Owner, changed with the two packages</span></h3>
+<p>The owner approves the version change to 0.2.0 in its own pull request, as for 0.1.0 and
+0.1.1. Before that, group 4 changes the Release workflow:</p>
+<ul>
+<li><code>release:npm-plan</code> decides for each package: publish when the manifest is not
+private, the version is not 0.0.0 and the registry does not have the version. A run that
+publishes one package and fails on the other can run again and publishes only the
+other.</li>
+<li><code>npm-package.yml</code> builds, verifies and uploads both tarballs.</li>
+<li>The job <code>npm</code> publishes each tarball of the plan with provenance, the JavaScript
+package first.</li>
+<li>The workflow name <code>release.yml</code>, the environment <code>npm</code> and the name
+<code>@moonrockz/diagrams</code> do not change, so the trusted publisher of the JavaScript
+package keeps working.</li>
+</ul>
+
+<h3 id="rel-3">REL-3. The first publication of <code>@moonrockz/diagrams-wasm</code> with a token, then trusted publishing <span class="meta">Owner, 2026-12-05</span></h3>
+<p>npm configures a trusted publisher only for a package that is on the registry (the
+<code>npm trust</code> documentation: "The package you're configuring must already exist on
+the npm registry"), and it has no way to create a package without a publication. So the first
+version of <code>@moonrockz/diagrams-wasm</code> is published with a token:</p>
+<ol>
+<li>Group 4 gives the step of the job <code>npm</code> that publishes
+<code>@moonrockz/diagrams-wasm</code> the organization secret <code>NPM_TOKEN</code> as
+<code>NODE_AUTH_TOKEN</code>. The npm CLI tries OIDC first and uses the token when no trusted
+publisher matches. The step that publishes <code>@moonrockz/diagrams</code> gets no token and
+keeps its trusted publisher. Both use <code>--provenance</code>, which needs only
+<code>id-token: write</code>.</li>
+<li>The merge of the release pull request (0.2.0) publishes both packages.</li>
+<li>The owner adds the trusted publisher of <code>@moonrockz/diagrams-wasm</code>
+(organization <code>moonrockz</code>, repository <code>diagrams.mbt</code>, workflow
+<code>release.yml</code>, environment <code>npm</code>, publish allowed) and sets the package to
+require two-factor authentication and refuse tokens, as for
+<code>@moonrockz/diagrams</code>.</li>
+<li>A follow-up pull request removes the token from <code>release.yml</code>, and the owner
+can then delete the secret and revoke its token.</li>
+</ol>
+<p>The token of <code>NPM_TOKEN</code> can publish new packages of the scope
+<code>@moonrockz</code>; the owner confirmed it on 2026-12-05.</p>
+<p>Rejected: a placeholder version published from a workstation, which breaks the rule that
+only the Release workflow publishes and leaves a version without content on the registry; a
+placeholder published through the Release workflow before 0.2.0, which needs the same token
+and an extra release.</p>
 
 <h2 id="risks">Risks and trade-offs</h2>
 <table>
@@ -291,12 +384,24 @@ compares each result with the native oracle. The library tests already run on
 <tr><td>Base64 makes the module about a third larger before gzip, and a browser cannot
 compile it while it downloads.</td><td>Group 1 measures the separate-file alternative of
 <a href="#load-1">LOAD-1</a>. The owner can choose it from the numbers.</td></tr>
-<tr><td>The tarball is near twice the size of 0.1.1.</td><td><a href="#bld-2">BLD-2</a> sets a
-measured budget. A later change can publish the WebAssembly build as its own package if the
-size is a problem for callers.</td></tr>
 <tr><td>Top-level <code>await</code> makes each importer wait for the compilation, also an
 importer that does not call a function.</td><td>Only importers of
-<code>@moonrockz/diagrams/mermaid/wasm</code> wait. Group 1 measures the time.</td></tr>
+<code>@moonrockz/diagrams-wasm</code> wait. Group 1 measures the time.</td></tr>
+<tr><td>The two packages drift: one gets a function, a type or a version that the other does
+not have.</td><td>The build copies the same wrapper and types into both
+(<a href="#api-1">API-1</a>), the Node.js tests compare the exports, and the validation fails
+on different versions (<a href="#ver-1">VER-1</a>).</td></tr>
+<tr><td>A caller mixes the packages and checks <code>instanceof DiagramsInputError</code> with
+the class of the other package.</td><td>The documentation says to use one package. The error
+also has <code>name</code>, <code>path</code> and <code>expected</code>, and it is a
+<code>TypeError</code>.</td></tr>
+<tr><td>The first publication of the new package fails on authentication, for example
+because the token expired.</td><td>The owner checks the token before the release pull request
+merges (<a href="#rel-3">REL-3</a>). The plan of <a href="#rel-2">REL-2</a> publishes only the
+missing package on the next run.</td></tr>
+<tr><td>The token stays in the workflow after the first publication.</td><td>Step 4 of
+<a href="#rel-3">REL-3</a> is a follow-up pull request that the release pull request
+names.</td></tr>
 <tr><td>A runtime crashes on the module, as Node.js 22 does.</td><td><a href="#rt-1">RT-1</a>
 refuses Node.js 22 at import. The fresh-consumer test runs many calls of each operation on
 each supported runtime, so a crash fails the test.</td></tr>
@@ -310,14 +415,16 @@ names the fallback package.</td></tr>
 </table>
 
 <h2 id="migration">Migration plan</h2>
-<p>No migration. The new entry point is an addition; the JavaScript entry point does not
-change. A caller changes the import path to use WebAssembly and changes it back to stop. To
-roll back before a release, revert the pull requests; after a release, publish a version
-without the export <code>./mermaid/wasm</code>.</p>
+<p>No migration. The new package is an addition; the JavaScript package does not change. A
+caller replaces the dependency <code>@moonrockz/diagrams</code> with
+<code>@moonrockz/diagrams-wasm</code> and the import paths with the same paths of the new
+package, and changes them back to stop. To roll back before a release, revert the pull
+requests; after a release, deprecate the versions of <code>@moonrockz/diagrams-wasm</code> on
+the registry.</p>
 
 <h2 id="open-questions">Open questions</h2>
 <ul>
-<li>The lowest browser versions to state in the documentation, and Safari support. Group 4
+<li>The lowest browser versions to state in the documentation, and Safari support. Group 5
 states the measured browsers; this does not change the approach.</li>
 </ul>
 
