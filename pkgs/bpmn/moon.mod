@@ -1,6 +1,6 @@
 name = "moonrockz/bpmn"
 
-version = "0.5.0"
+version = "0.6.0"
 
 description = "Portable BPMN document reading, writing and traversal"
 
