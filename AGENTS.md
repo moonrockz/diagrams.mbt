@@ -86,11 +86,11 @@ The npm package `@moonrockz/diagrams` (`apps/npm`) has its own version, the
 `version` of `apps/npm/package/package.json`, independent of the root `moon.mod`.
 Ask the owner before changing it or removing `"private"`; the merge of that change
 to `main` is the publication approval. The job `npm` of `release.yml`, with the
-environment `npm`, publishes only the tarball that `npm-package.yml` verified. The
-first publication reads the organization secret `NPM_TOKEN`. After it, the owner
-configures npm trusted publishing for `release.yml` and the environment `npm`, and a
-follow-up pull request removes the token; do not rename the workflow, the job
-environment or the package without updating the npm publisher.
+environment `npm`, publishes only the tarball that `npm-package.yml` verified. It
+uses npm trusted publishing for `release.yml` and the environment `npm`, and reads
+no npm token. The trusted publisher allows `npm publish` and not `npm dist-tag`, and
+the package refuses tokens. Do not rename the workflow, the job environment or the
+package without updating the npm publisher.
 
 ## Shared OpenSpec configuration
 

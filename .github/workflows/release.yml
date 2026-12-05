@@ -32,10 +32,9 @@
 #                 not 0.0.0 and not on the npm registry.
 # npm-package     builds the package, runs its parity, type and fresh consumer
 #                 tests and gives the verified tarball (npm-package.yml).
-# npm             publishes that tarball with provenance from the environment
-#                 npm. The first publication reads the organization secret
-#                 NPM_TOKEN; after it the npm trusted publisher of
-#                 @moonrockz/diagrams names this workflow and the environment
+# npm             publishes that tarball with npm trusted publishing and
+#                 provenance from the environment npm. The npm trusted publisher
+#                 of @moonrockz/diagrams names this workflow and the environment
 #                 npm, so the publication must stay in this file.
 #
 # Pull requests that change release files, and manual runs with dry_run, only
@@ -259,7 +258,8 @@ jobs:
     environment:
       name: npm
       url: https://www.npmjs.com/package/@moonrockz/diagrams/v/${{ needs.plan.outputs.npm_version }}
-    # id-token: write lets npm sign the provenance statement of the package.
+    # id-token: write gives npm the OIDC token of the trusted publisher, which authenticates the
+    # publication and signs its provenance statement. The job reads no npm token.
     permissions:
       contents: read
       id-token: write
@@ -275,16 +275,13 @@ jobs:
         with:
           name: npm-package
           path: ${{ runner.temp }}/npm-package
-      # The first publication uses the organization secret NPM_TOKEN. After it, the owner configures
-      # the trusted publisher of @moonrockz/diagrams for this workflow and the environment npm, and a
-      # follow-up pull request removes NODE_AUTH_TOKEN and the .npmrc line.
+      # npm trusted publishing (npm 11.5.1 or later) exchanges the OIDC token of this job for a
+      # short-lived publish token. The trusted publisher allows npm publish and not npm dist-tag.
       - name: Publish the tarball with provenance
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.plan.outputs.npm_version }}
         run: |
           set -euo pipefail
           tarball="$RUNNER_TEMP/npm-package/moonrockz-diagrams-$VERSION.tgz"
           test -f "$tarball" || { echo "::error::The verified tarball $tarball is missing"; exit 1; }
-          printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$RUNNER_TEMP/.npmrc"
-          NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc" npm publish "$tarball" --access public --provenance
+          npm publish "$tarball" --access public --provenance
