@@ -57,10 +57,11 @@ None.
 ## Tracking
 
 The owner asked for the WebAssembly build on 2026-12-05, after the npm releases
-0.1.0 and 0.1.1. This change waits for owner approval. After approval, make one beads
-epic for the change and one story for each numbered task group of `tasks.md`, and
-write each ID on its `Bead:` line. Group 1 ends at an owner decision: the later
-groups start only if the owner accepts the measurements. Archive the change in the
+0.1.0 and 0.1.1, and approved this change on the same day. Epic `diagrams-no5` tracks
+the change, with one story for each numbered task group (`diagrams-no5.1` to
+`diagrams-no5.4`). `tasks.md` records the IDs; each story depends on the one before
+it. Group 1 ends at an owner decision: the later groups start only if the owner
+accepts the measurements. Archive the change in the
 pull request of the last task group. Close and sync the stories only after the
 merge, with the pull request and the merge SHA.
 

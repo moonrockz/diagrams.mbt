@@ -2,7 +2,7 @@
 
 ## 1. Prove and measure the WebAssembly build on the state family
 
-Bead: to be created after owner approval
+Bead: diagrams-no5.1
 
 This group is the tracer bullet and the decision point of design MEAS-1. It ends with
 an owner decision. Groups 2 to 4 start only if the owner accepts the measurements.
@@ -15,7 +15,7 @@ an owner decision. Groups 2 to 4 start only if the owner accepts the measurement
 
 ## 2. Complete the WebAssembly entry point
 
-Bead: to be created after owner approval
+Bead: diagrams-no5.2
 
 Depends on group 1 and the owner decision.
 
@@ -27,7 +27,7 @@ Depends on group 1 and the owner decision.
 
 ## 3. Package and verify a fresh consumer
 
-Bead: to be created after owner approval
+Bead: diagrams-no5.3
 
 Depends on group 2.
 
@@ -38,7 +38,7 @@ Depends on group 2.
 
 ## 4. Document the entry point and archive the change
 
-Bead: to be created after owner approval
+Bead: diagrams-no5.4
 
 Depends on group 3.
 
