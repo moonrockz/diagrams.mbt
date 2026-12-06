@@ -89,14 +89,10 @@ of `apps/npm/package/package.json`, independent of the root `moon.mod`;
 before changing it or removing `"private"` from a manifest; the merge of that change
 to `main` is the publication approval. The job `npm` of `release.yml`, with the
 environment `npm`, publishes only the tarballs that `npm-package.yml` verified. It
-uses npm trusted publishing for `release.yml` and the environment `npm`. The trusted
-publisher allows `npm publish` and not `npm dist-tag`, and `@moonrockz/diagrams`
-refuses tokens. The step of `@moonrockz/diagrams-wasm` reads the organization secret
-`NPM_TOKEN` only for its first publication, because npm configures a trusted publisher
-only for a package that exists; after it, the owner adds its trusted publisher and a
-follow-up pull request removes the token (CONTRIBUTING.md, "npm packages"). Do not
-rename the workflow, the job environment or a package without updating its npm
-publisher.
+uses npm trusted publishing for `release.yml` and the environment `npm` and reads no
+npm token. The trusted publisher of each package allows `npm publish` and not
+`npm dist-tag`, and both packages refuse tokens. Do not rename the workflow, the job
+environment or a package without updating its npm publisher.
 
 ## Shared OpenSpec configuration
 

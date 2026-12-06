@@ -279,24 +279,14 @@ package publishes only the second when it runs again. An npm version cannot be p
 again, so do not merge a version change before the `npm package` checks pass on the pull
 request.
 
-The job publishes with npm trusted publishing: the trusted publisher of each package
-names the workflow `release.yml` and the environment `npm`. The trusted publisher allows
-`npm publish` and not `npm dist-tag`; `npm publish` gives the new version the tag
-`latest`. `@moonrockz/diagrams` requires two-factor authentication and refuses tokens, so
-a publication from outside the workflow needs the owner's login.
-
-npm configures a trusted publisher only for a package that is on the registry, so the
-first publication of `@moonrockz/diagrams-wasm` uses the organization secret `NPM_TOKEN`
-in its step of the job `npm` (design REL-3 of `add-npm-wasm-entry`). After that
-publication:
-
-1. The owner adds the trusted publisher of `@moonrockz/diagrams-wasm` (organization
-   `moonrockz`, repository `diagrams.mbt`, workflow `release.yml`, environment `npm`,
-   publish allowed) and sets the package to require two-factor authentication and refuse
-   tokens.
-2. A follow-up pull request removes `NODE_AUTH_TOKEN` and the `.npmrc` line from that
-   step.
-3. The owner deletes the secret `NPM_TOKEN` and revokes its token.
+The job publishes with npm trusted publishing and reads no npm token: the trusted
+publisher of each package names the workflow `release.yml` and the environment `npm`.
+The trusted publisher allows `npm publish` and not `npm dist-tag`; `npm publish` gives
+the new version the tag `latest`. Both packages require two-factor authentication and
+refuse tokens, so a publication from outside the workflow needs the owner's login. npm
+configures a trusted publisher only for a package that is on the registry, so a new npm
+package needs a one-time bootstrap: the first publication of `@moonrockz/diagrams-wasm`
+used an organization token, which was removed once its trusted publisher existed.
 
 See [the JavaScript docs](docs/npm/getting-started.md).
 

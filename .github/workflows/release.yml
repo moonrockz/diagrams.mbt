@@ -292,8 +292,8 @@ jobs:
           name: npm-package
           path: ${{ runner.temp }}/npm-package
       # npm trusted publishing (npm 11.5.1 or later) exchanges the OIDC token of this job for a
-      # short-lived publish token. The trusted publisher allows npm publish and not npm dist-tag. This
-      # step reads no npm token, and the package refuses tokens.
+      # short-lived publish token. The trusted publisher of each package allows npm publish and not
+      # npm dist-tag. These steps read no npm token, and both packages refuse tokens.
       - name: Publish @moonrockz/diagrams with provenance
         if: needs.plan.outputs.npm_publish_diagrams == 'true'
         env:
@@ -303,20 +303,12 @@ jobs:
           tarball="$RUNNER_TEMP/npm-package/moonrockz-diagrams-$VERSION.tgz"
           test -f "$tarball" || { echo "::error::The verified tarball $tarball is missing"; exit 1; }
           npm publish "$tarball" --access public --provenance
-      # npm configures a trusted publisher only for a package that is on the registry, so the first
-      # publication of @moonrockz/diagrams-wasm uses the organization secret NPM_TOKEN (design REL-3 of
-      # add-npm-wasm-entry). npm tries OIDC first and uses the token when no trusted publisher
-      # matches. After the first publication, the owner configures the trusted publisher of
-      # @moonrockz/diagrams-wasm for this workflow and the environment npm, and a follow-up pull
-      # request removes NODE_AUTH_TOKEN and the .npmrc line.
       - name: Publish @moonrockz/diagrams-wasm with provenance
         if: needs.plan.outputs.npm_publish_diagrams_wasm == 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.plan.outputs.npm_version }}
         run: |
           set -euo pipefail
           tarball="$RUNNER_TEMP/npm-package/moonrockz-diagrams-wasm-$VERSION.tgz"
           test -f "$tarball" || { echo "::error::The verified tarball $tarball is missing"; exit 1; }
-          printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$RUNNER_TEMP/.npmrc"
-          NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc" npm publish "$tarball" --access public --provenance
+          npm publish "$tarball" --access public --provenance
