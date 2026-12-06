@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The first npm release of `@moonrockz/diagrams-wasm` is 0.2.0, with the contents of
+  `@moonrockz/diagrams` 0.2.0 compiled to WebAssembly from diagrams.mbt 0.7.0. It is
+  published with the organization token once; later releases use npm trusted
+  publishing.
+
 ## 0.7.0 - 2026-12-05
 
 Observe, decide and project every shared diagram family. Three new public packages
