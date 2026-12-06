@@ -1,7 +1,6 @@
 {
   "name": "@moonrockz/diagrams-wasm",
   "version": "0.2.0",
-  "private": true,
   "description": "Read, edit, print, convert and render Mermaid diagrams with WebAssembly. Compiled from the MoonBit library diagrams.mbt.",
   "license": "Apache-2.0",
   "repository": {
