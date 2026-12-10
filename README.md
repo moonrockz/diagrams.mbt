@@ -1,7 +1,10 @@
 # diagrams.mbt
 
-diagrams.mbt is a MoonBit library for diagrams. It reads Mermaid state, sequence and
-native `swimlane-beta`, `zenuml` and `architecture-beta` diagrams, BPMN XML, and native PlantUML 1.2026.9 state, regex,
+diagrams.mbt is a MoonBit library for diagrams. It reads Mermaid flowchart, state,
+sequence, `swimlane-beta`, `zenuml`, `architecture-beta`, `agentflow`/`agentflow-beta`,
+`erDiagram`, `requirementDiagram`, `gitGraph`, and C4 (`C4Context`, `C4Container`,
+`C4Component`, `C4Dynamic`, `C4Deployment`) diagrams (including Mermaid 12.4
+`layout: grid` placement), BPMN XML, and native PlantUML 1.2026.9 state, regex,
 EBNF, JSON and YAML blocks. It renders script-free SVG and generates offline HTML
 with illustrative playback and bounded structural exploration. Regex and EBNF
 railroads can show match and parse evidence that an external engine supplies.
@@ -134,7 +137,7 @@ Pass `--jobs=N` after the task separator to limit parallel work in `test` or
 
 ## Layout
 
-- `moon.mod` holds the shared version, currently `0.7.0`.
+- `moon.mod` holds the shared version, currently `0.8.0`.
 - `moon.work` lists the workspace members.
 - `pkgs/bpmn/` is the independent BPMN document module, with MoonBit core dependencies only.
 - `pkgs/diagrams-bpmn/` selects document views and adapts them to the shared BPMN model.
@@ -142,11 +145,11 @@ Pass `--jobs=N` after the task separator to limit parallel work in `test` or
 - `apps/raster-browser/` builds the unpublished offline worker adapter for that same library.
 - `pkgs/diagrams-animated/` emits standalone HTML over pure motion plans and SVG scenes.
 - `pkgs/diagrams/` contains the provisional `moonrockz/diagrams` library, imported
-  as `@diagrams`, immutable sequence/BPMN/swimlane/flowchart/regex/EBNF/data-tree models, the trace provider
-  contract, motion/exploration and the renderer contract.
-- `pkgs/diagrams-mermaid/` reads, prints and converts Mermaid sequence, swimlane, flowchart, ZenUML and architecture diagrams.
+  as `@diagrams`, immutable sequence/BPMN/swimlane/flowchart/state/architecture/agentflow/ER/requirement/GitGraph/C4/grid/regex/EBNF/data-tree models, the trace provider
+  contract, observation/decision/projection, motion/exploration and the renderer contract.
+- `pkgs/diagrams-mermaid/` reads, prints and converts Mermaid sequence, swimlane, flowchart, state, ZenUML, architecture, AgentFlow, ER, Requirement, GitGraph and C4 diagrams.
 - `pkgs/diagrams-plantuml/` reads, prints and converts PlantUML regex, EBNF, JSON, YAML and modern/legacy activity blocks.
-- `pkgs/diagrams-svg/` lays out sequence/BPMN/swimlane/flowchart/railroad/data-tree models and writes standalone SVG and scene bindings.
+- `pkgs/diagrams-svg/` lays out sequence/BPMN/swimlane/flowchart/state/architecture/agentflow/ER/requirement/GitGraph/C4/grid/railroad/data-tree models and writes standalone SVG and scene bindings.
 - `pkgs/public-api.toml` declares each library package that a consumer can import. All other
   library packages are under an `internal/` directory. See [the contributing guide](CONTRIBUTING.md#public-packages).
 - `tests/` contains the unpublished acceptance suites and frozen Mermaid/BPMN corpora.
@@ -181,9 +184,16 @@ from stored snapshots without compiling. `--check` compares existing artifacts;
 Run `mise run test:animation` for offline player qualification.
 
 Callers that exhaustively match the public `Diagram` enum must add its `Bpmn`,
-`Swimlane`, `Flowchart`, `Regex`, `Ebnf`, `DataTree` `Architecture` and `State` cases. Default bridge hops and marker approaches update affected static SVG bytes;
+`Swimlane`, `Flowchart`, `Regex`, `Ebnf`, `DataTree`, `Architecture`, `State`,
+`AgentFlow`, `Er`, `Requirement`, `GitGraph` and `C4` cases. Default bridge hops and marker approaches update affected static SVG bytes;
 source identities and model semantics remain stable.
-See the tested module guides, [BPMN and animation](docs/guides/bpmn-and-animation.md)
+See the tested module guides: [Grid Layout](docs/guides/grid-layout.md),
+[Mermaid AgentFlow](docs/guides/mermaid-agentflow.md),
+[Mermaid ER](docs/guides/mermaid-er.md),
+[Mermaid Requirements](docs/guides/mermaid-requirements.md),
+[Mermaid GitGraph](docs/guides/mermaid-gitgraph.md),
+[Mermaid C4](docs/guides/mermaid-c4.md),
+[BPMN and animation](docs/guides/bpmn-and-animation.md)
 and [Mermaid swimlanes](docs/guides/mermaid-swimlanes.md).
 
 ## Releases

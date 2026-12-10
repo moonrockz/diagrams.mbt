@@ -49,9 +49,9 @@ Bead: diagrams-ij7.5
 
 Depends on: Groups 3 and 4.
 
-- [ ] 5.1 Expose `GridPolicy`, `GridSpec` and `CrossingMode::Gap` in `apps/npm/binding.json` (regenerated via `mise run npm:generate`) and `apps/python-native/`; verify parity with native MoonBit using `mise run test:npm`, `mise run test:npm-consumer` and `mise run test:python-native`.
-- [ ] 5.2 Add `moonrockz/diagrams/grid` and `moonrockz/diagrams-svg/grid-layout` to the fresh surface consumer checks and add qualified flowchart/state grid examples to the gallery and docs guide `docs/guides/grid-layout.md`; verify `mise run test:surface-consumer`, `mise run gallery -- --check` and `mise run check:site`.
-- [ ] 5.3 Run `mise exec -- openspec validate --all --strict`, `mise run format` and `mise run check`; verify all four targets, all existing non-grid snapshots and all new grid scenarios pass without uncommitted `pkg.generated.mbti` drift.
+- [x] 5.1 Expose `GridPolicy`, `GridSpec` and `CrossingMode::Gap` in `apps/npm/binding.json` (regenerated via `mise run npm:generate`) and `apps/python-native/`; verify parity with native MoonBit using `mise run test:npm`, `mise run test:npm-consumer` and `mise run test:python-native`.
+- [x] 5.2 Add `moonrockz/diagrams/grid` and `moonrockz/diagrams-svg/grid-layout` to the fresh surface consumer checks and add qualified flowchart/state grid examples to the gallery and docs guide `docs/guides/grid-layout.md`; verify `mise run test:surface-consumer`, `mise run gallery -- --check` and `mise run check:site`.
+- [x] 5.3 Run `mise exec -- openspec validate --all --strict`, `mise run format` and `mise run check`; verify all four targets, all existing non-grid snapshots and all new grid scenarios pass without uncommitted `pkg.generated.mbti` drift.
 
 ## Workflow follow-up
 

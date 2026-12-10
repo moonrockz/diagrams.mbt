@@ -1,11 +1,11 @@
 name = "moonrockz/diagrams-bpmn"
 
-version = "0.7.0"
+version = "0.8.0"
 
 import {
-  "moonrockz/bpmn@0.7.0",
-  "moonrockz/diagrams@0.7.0",
-  "moonrockz/diagrams-svg@0.7.0",
+  "moonrockz/bpmn@0.8.0",
+  "moonrockz/diagrams@0.8.0",
+  "moonrockz/diagrams-svg@0.8.0",
 }
 
 description = "BPMN document adapter for diagrams.mbt"

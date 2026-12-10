@@ -1,3 +1,7 @@
+---
+title: Mermaid Requirement Diagrams
+summary: Parse, edit, traverse, project and render Mermaid requirementDiagram SysML requirements, elements and traceability links.
+---
 # Mermaid Requirement Diagrams
 
 `diagrams.mbt` supports Mermaid `requirementDiagram` sources end to end: lossless CST parsing, typed AST, canonical printing, immutable `moonrockz/diagrams/requirement` model, cursor-based `observation::Tree` traversal, reactive `projection`, `animation::Catalog`, and themed SVG rendering with layered and `GridLayout` support.

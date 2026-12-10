@@ -395,7 +395,7 @@ test "refusal: each kind of incorrect value names its path" {
   inspect(
     refusal(@codec.mermaid__read_diagram(source, "{\"stateLimit\":{}}")),
     content=(
-      #|options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits"
+      #|options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits", "gitgraphLimits", "c4Limits"
     ),
   )
   inspect(
@@ -429,7 +429,7 @@ test "refusal: each kind of incorrect value names its path" {
   inspect(
     refusal(print("{\"kind\":\"Gantt\"}")),
     content=(
-      #|parsedDiagram.kind: one of "State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture"
+      #|parsedDiagram.kind: one of "State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow", "Er", "Requirement", "GitGraph", "C4"
     ),
   )
   inspect(

@@ -1,3 +1,7 @@
+---
+title: Mermaid C4 Diagrams
+summary: Parse, edit, traverse, project and render Mermaid C4Context, C4Container, C4Component, C4Dynamic and C4Deployment diagrams.
+---
 # Mermaid C4 Diagrams
 
 `diagrams.mbt` supports all five Mermaid C4 diagram types (`C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, and `C4Deployment`) end to end: lossless CST parsing, macro AST, canonical printing, unified `moonrockz/diagrams/c4` model, nested-boundary `observation::Tree` traversal, reactive `projection`, `animation::Catalog`, and themed SVG rendering with layered and `GridLayout` support.

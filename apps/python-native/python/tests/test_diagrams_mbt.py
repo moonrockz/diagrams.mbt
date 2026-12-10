@@ -237,6 +237,21 @@ class LifetimeTest(unittest.TestCase):
         self.assertIn("ImportError", completed.stderr)
         self.assertIn("boundary version 2, adapter expects 0", completed.stderr)
 
+    def test_expanded_mermaid_families_and_grid_layout(self) -> None:
+        cases = [
+            "---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A@{ row: 1, column: 1 } --> B@{ row: 1, column: 2 }\n",
+            "agentflow TB\n  flow main[\"Main\"]\n    a[\"Step\"]\n  end\n",
+            "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n",
+            "requirementDiagram\n  requirement r1 {\n    id: 1\n    text: Works\n  }\n  element e1 {\n    type: service\n  }\n  e1 - satisfies -> r1\n",
+            "gitGraph LR:\n  commit id: \"c0\"\n  branch dev\n  commit id: \"c1\"\n  checkout main\n  merge dev\n",
+            "C4Context\n  Person(u, \"User\")\n  System(s, \"App\")\n  Rel(u, s, \"Uses\")\n",
+        ]
+        for src in cases:
+            rendered = diagrams_mbt.render_svg(src)
+            self.assertTrue(rendered.ok, f"failed for:\n{src}\n{rendered.diagnostics}")
+            self.assertIsNotNone(rendered.output)
+            self.assertIn("<svg", rendered.output or "")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,7 @@
+---
+title: Grid Layout
+summary: Deterministic Mermaid 12.4 Grid Layout (layout: grid) across flowcharts, states, agentflows, ER, requirement and C4 diagrams.
+---
 # Grid Layout
 
 `diagrams.mbt` supports Mermaid 12.4 deterministic Grid Layout (`layout: grid`) across

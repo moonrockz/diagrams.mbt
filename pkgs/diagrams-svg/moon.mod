@@ -1,9 +1,9 @@
 name = "moonrockz/diagrams-svg"
 
-version = "0.7.0"
+version = "0.8.0"
 
 import {
-  "moonrockz/diagrams@0.7.0",
+  "moonrockz/diagrams@0.8.0",
   "moonbit-community/metrics@0.1.1",
 }
 

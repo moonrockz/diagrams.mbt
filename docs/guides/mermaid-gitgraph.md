@@ -1,3 +1,7 @@
+---
+title: Mermaid GitGraph Diagrams
+summary: Parse, edit, traverse, project and render Mermaid gitGraph commit histories with parallel branch rails in LR, TB and BT orientations.
+---
 # Mermaid GitGraph Diagrams
 
 `diagrams.mbt` supports Mermaid `gitGraph` sources end to end: lossless CST parsing, imperative command AST, canonical printing, deterministic Git-DAG conversion into `moonrockz/diagrams/gitgraph`, cursor-based `observation::Tree` traversal (`Diagram -> Branch -> Commit`, plus `Edge`), reactive `projection`, `animation::Catalog`, and a dedicated parallel-rail timeline SVG renderer supporting `LR`, `TB`, and `BT` orientations.

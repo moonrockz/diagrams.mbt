@@ -2,12 +2,82 @@
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-10
+
+Native Mermaid 12.4 Grid Layout and five new full vertical diagram slices:
+AgentFlow, Entity Relationship (`erDiagram`), Requirement (`requirementDiagram`),
+GitGraph (`gitGraph`), and C4 (`C4Context`, `C4Container`, `C4Component`,
+`C4Dynamic`, `C4Deployment`). Each family ships with a lossless CST, typed AST,
+canonical printer, immutable contract model, cursor-based `observation::Tree`
+traversal, reactive `projection`, `animation::Catalog`, themed SVG layout and
+bindings.
+
+- MoonBit workspace modules: `0.8.0`
+- npm `@moonrockz/diagrams` and `@moonrockz/diagrams-wasm`: `0.3.0`
+- Python `diagrams.mbt`: `0.0.3`
+
 ### Added
 
-- The first npm release of `@moonrockz/diagrams-wasm` is 0.2.0, with the contents of
-  `@moonrockz/diagrams` 0.2.0 compiled to WebAssembly from diagrams.mbt 0.7.0. It is
-  published with the organization token once; later releases use npm trusted
-  publishing.
+- **Grid Layout (`layout: grid`)**:
+  - `moonrockz/diagrams/grid` (`contract` tier): `GridSpec`, `CellPlacement`,
+    `HorizontalAlign`, `VerticalAlign`, `GridCurve`, `LineHopMode`, `GridPolicy`
+    (`Auto`, `Ignore`, `Force`), `Limits`, and bounded `validate`.
+  - `moonrockz/diagrams-svg/grid-layout` (`geometry` tier): deterministic 4-phase
+    placement, vertical cell stacking, iterative recursive sub-grids,
+    obstacle-aware orthogonal corridor routing, and legibility checks.
+  - `CrossingMode::Gap` in `moonrockz/diagrams-svg` for scoped underpass cutouts
+    without bridge arches (`config.grid.lineHops: gap`).
+  - Shared bounded YAML front-matter (`config.layout: grid`, `config.grid.*`) and
+    inline `@{ row, column, horizontalAlign, verticalAlign }` decoding across
+    flowcharts, state diagrams, AgentFlow, ER, Requirement, and C4 diagrams.
+  - See [Grid Layout](docs/guides/grid-layout.md).
+- **Mermaid AgentFlow (`agentflow` / `agentflow-beta`)**:
+  - `moonrockz/diagrams/agentflow`, `moonrockz/diagrams-mermaid/agentflow-cst`,
+    `moonrockz/diagrams-mermaid/agentflow-ast`, `moonrockz/diagrams-svg/agentflow-layout`,
+    `to_agentflow`, and `render_agentflow`.
+  - See [Mermaid AgentFlow](docs/guides/mermaid-agentflow.md).
+- **Mermaid Entity Relationship (`erDiagram`)**:
+  - `moonrockz/diagrams/er`, `moonrockz/diagrams-mermaid/er-cst`,
+    `moonrockz/diagrams-mermaid/er-ast`, `moonrockz/diagrams-svg/er-layout`,
+    `to_er`, and `render_er` with crow's-foot cardinality parsing, `PK`/`FK`/`UK`
+    attribute blocks, entity aliases, and identifying/non-identifying connectors.
+  - See [Mermaid Entity Relationship Diagrams](docs/guides/mermaid-er.md).
+- **Mermaid Requirement (`requirementDiagram`)**:
+  - `moonrockz/diagrams/requirement`, `moonrockz/diagrams-mermaid/requirement-cst`,
+    `moonrockz/diagrams-mermaid/requirement-ast`,
+    `moonrockz/diagrams-svg/requirement-layout`, `to_requirement`, and
+    `render_requirement` with SysML requirement/element blocks and forward/reverse
+    traceability links.
+  - See [Mermaid Requirement Diagrams](docs/guides/mermaid-requirements.md).
+- **Mermaid GitGraph (`gitGraph`)**:
+  - `moonrockz/diagrams/gitgraph`, `moonrockz/diagrams-mermaid/gitgraph-cst`,
+    `moonrockz/diagrams-mermaid/gitgraph-ast`,
+    `moonrockz/diagrams-svg/gitgraph-layout`, `to_gitgraph`, and `render_gitgraph`
+    with a pure Git-DAG converter and dedicated parallel-rail timeline SVG renderer
+    for `LR`, `TB`, and `BT` orientations.
+  - See [Mermaid GitGraph Diagrams](docs/guides/mermaid-gitgraph.md).
+- **Mermaid C4 (`C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment`)**:
+  - `moonrockz/diagrams/c4`, `moonrockz/diagrams-mermaid/c4-cst`,
+    `moonrockz/diagrams-mermaid/c4-ast`, `moonrockz/diagrams-svg/c4-layout`,
+    `to_c4`, and `render_c4` with macro calls, `$key="val"` named arguments, nested
+    boundaries, `UpdateLayoutConfig`, and automatic `C4Dynamic` numbering.
+  - See [Mermaid C4 Diagrams](docs/guides/mermaid-c4.md).
+- **npm & Python bindings**:
+  - `@moonrockz/diagrams` and `@moonrockz/diagrams-wasm` `0.3.0` export
+    `toAgentflow`, `toEr`, `toRequirement`, `toGitgraph`, `toC4`, `GridPolicy`,
+    and `CrossingMode::Gap`.
+  - Python `diagrams.mbt` `0.0.3` renders all new Mermaid diagram families and
+    Grid Layout natively via `diagrams_mbt.render_svg`.
+- The first npm release of `@moonrockz/diagrams-wasm` was 0.2.0, with the contents of
+  `@moonrockz/diagrams` 0.2.0 compiled to WebAssembly from diagrams.mbt 0.7.0.
+
+### Changed
+
+- **Breaking:** Callers exhaustively matching `render::Diagram`,
+  `mermaid::ParsedDiagram`, `mermaid::DiagramTree`, `observation::Element`,
+  `animation::OccurrenceKind`, `animation::NodeKind`, `animation::EdgeKind`,
+  `svg::CrossingMode`, or `svg::NodeBindingKind` must handle the new `AgentFlow`,
+  `Er`, `Requirement`, `GitGraph`, `C4`, and `Gap` variants.
 
 ## 0.7.0 - 2026-12-05
 

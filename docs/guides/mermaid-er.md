@@ -1,3 +1,7 @@
+---
+title: Mermaid Entity Relationship Diagrams
+summary: Parse, edit, traverse, project and render Mermaid erDiagram schemas with attributes and crow's-foot relationships.
+---
 # Mermaid Entity Relationship Diagrams
 
 `diagrams.mbt` supports Mermaid `erDiagram` sources end to end: lossless CST parsing, typed AST, canonical printing, immutable `moonrockz/diagrams/er` model, cursor-based `observation::Tree` traversal, reactive `projection`, `animation::Catalog`, and themed SVG rendering with layered and `GridLayout` support.

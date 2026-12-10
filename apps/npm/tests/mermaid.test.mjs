@@ -175,7 +175,7 @@ describe("input errors", () => {
     );
     assert.equal(
       refusal(() => readDiagram(source, { stateLimit: {} })),
-      'options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits"',
+      'options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits", "gitgraphLimits", "c4Limits"',
     );
     assert.equal(
       refusal(() => renderSvg(source, { idPrefix: () => "x" })),

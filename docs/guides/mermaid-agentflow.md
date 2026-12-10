@@ -1,3 +1,7 @@
+---
+title: Mermaid AgentFlow
+summary: Parse, edit, traverse, project and render Mermaid agentflow and agentflow-beta AI workflow diagrams.
+---
 # Mermaid AgentFlow
 
 `diagrams.mbt` reads, prints, converts, traverses, projects and renders Mermaid
