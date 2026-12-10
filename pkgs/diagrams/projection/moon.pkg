@@ -12,6 +12,7 @@ import {
   "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/requirement",
+  "moonrockz/diagrams/gitgraph",
 }
 
 import {

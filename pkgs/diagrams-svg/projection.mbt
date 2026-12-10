@@ -212,6 +212,8 @@ fn baseline_family(
     Er(Entity(_)) => Some(Database)
     Requirement(Requirement(_)) => Some(Security)
     Requirement(Element(_)) => Some(Backend)
+    GitGraph(Branch(_)) => Some(Cloud)
+    GitGraph(Commit(_)) => Some(Backend)
     Sequence(Participant(participant)) => {
       // The painter cycles plain participants through families in the model
       // order of the diagram that it lays out, not in containment order.

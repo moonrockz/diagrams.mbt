@@ -1,0 +1,5 @@
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/gitgraph-ast" @gitgraph_ast,
+  "moonrockz/diagrams-mermaid/limits",
+}

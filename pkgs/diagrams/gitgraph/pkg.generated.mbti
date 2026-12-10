@@ -1,0 +1,115 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/gitgraph"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn validate(GitGraph, commits_limit? : Int32, edges_limit? : Int32, work_limit? : Int32) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Branch {
+  id : String
+  name : String
+  order : Int32?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Branch::equal(Self, Self) -> Bool
+pub fn Branch::new(String, name? : String, order? : Int32, origin? : @flowchart.SourceBinding) -> Self
+pub fn Branch::not_equal(Self, Self) -> Bool
+pub fn Branch::to_repr(Self) -> @debug.Repr
+pub fn Branch::with_name(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Commit {
+  id : String
+  branch : String
+  commit_type : CommitType
+  tag : String?
+  parents : ReadOnlyArray[String]
+  cherry_pick_parent : String?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Commit::equal(Self, Self) -> Bool
+pub fn Commit::new(String, String, commit_type? : CommitType, tag? : String, parents? : ArrayView[String], cherry_pick_parent? : String, origin? : @flowchart.SourceBinding) -> Self
+pub fn Commit::not_equal(Self, Self) -> Bool
+pub fn Commit::to_repr(Self) -> @debug.Repr
+pub fn Commit::with_tag(Self, String?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CommitType {
+  Normal
+  Reverse
+  Highlight
+}
+pub fn CommitType::equal(Self, Self) -> Bool
+pub fn CommitType::not_equal(Self, Self) -> Bool
+pub fn CommitType::parse(String) -> Self?
+pub fn CommitType::to_repr(Self) -> @debug.Repr
+pub fn CommitType::token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Edge {
+  id : String
+  source : String
+  target : String
+  kind : EdgeKind
+  origin : @flowchart.SourceBinding?
+}
+pub fn Edge::equal(Self, Self) -> Bool
+pub fn Edge::new(String, String, String, kind? : EdgeKind, origin? : @flowchart.SourceBinding) -> Self
+pub fn Edge::not_equal(Self, Self) -> Bool
+pub fn Edge::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EdgeKind {
+  Parent
+  Merge
+  CherryPick
+}
+pub fn EdgeKind::equal(Self, Self) -> Bool
+pub fn EdgeKind::not_equal(Self, Self) -> Bool
+pub fn EdgeKind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct GitGraph {
+  id : String
+  orientation : Orientation
+  branches : ReadOnlyArray[Branch]
+  commits : ReadOnlyArray[Commit]
+  edges : ReadOnlyArray[Edge]
+  title : String?
+  accessibility_title : String?
+  accessibility_description : String?
+}
+pub fn GitGraph::equal(Self, Self) -> Bool
+pub fn GitGraph::new(String, ArrayView[Branch], ArrayView[Commit], ArrayView[Edge], orientation? : Orientation, title? : String, accessibility_title? : String, accessibility_description? : String) -> Self
+pub fn GitGraph::not_equal(Self, Self) -> Bool
+pub fn GitGraph::to_repr(Self) -> @debug.Repr
+pub fn GitGraph::with_branches(Self, ArrayView[Branch]) -> Self
+pub fn GitGraph::with_commits(Self, ArrayView[Commit]) -> Self
+pub fn GitGraph::with_edges(Self, ArrayView[Edge]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Orientation {
+  LR
+  TB
+  BT
+}
+pub fn Orientation::equal(Self, Self) -> Bool
+pub fn Orientation::not_equal(Self, Self) -> Bool
+pub fn Orientation::parse(String) -> Self?
+pub fn Orientation::to_repr(Self) -> @debug.Repr
+pub fn Orientation::token(Self) -> String
+
+// Type aliases
+
+// Traits

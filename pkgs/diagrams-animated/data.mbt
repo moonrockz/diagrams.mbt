@@ -140,6 +140,7 @@ fn playback_data(
               AgentFlow(e) => e.label
               Er(r) => r.label
               Requirement(r) => r.kind.token()
+              GitGraph(e) => e.id
               State(c) => c.label
               Flowchart(c) => c.label
               _ =>
@@ -179,6 +180,8 @@ fn playback_data(
               "er"
             } else if binding.occurrence.kind is Requirement(_) {
               "requirement"
+            } else if binding.occurrence.kind is GitGraph(_) {
+              "gitgraph"
             } else if binding.occurrence.kind is Flowchart(_) {
               "flowchart"
             } else if binding.occurrence.swimlane_connection is Some(_) {
@@ -201,6 +204,7 @@ fn playback_data(
             { kind: AgentFlow(e), .. } => budget.str(e.id)
             { kind: Er(r), .. } => budget.str(r.id)
             { kind: Requirement(r), .. } => budget.str(r.id)
+            { kind: GitGraph(e), .. } => budget.str(e.id)
             { kind: State(c), .. } => budget.str(c.id)
             { kind: Flowchart(c), .. } => budget.str(c.id)
             { swimlane_connection: Some(c), .. } => budget.str(c.id)
@@ -229,6 +233,7 @@ fn playback_data(
       AgentFlowFlow | AgentFlowStep | AgentFlowConnector => "agentflow"
       ErEntity => "er"
       RequirementNode | RequirementElement => "requirement"
+      GitGraphCommit => "gitgraph"
       Message => "message"
       RailroadPoint => "point"
       DataValue => "data"
@@ -296,6 +301,7 @@ fn playback_data(
       AgentFlowEdge => "agentflow"
       ErRelationship => "er"
       RequirementRelationship => "requirement"
+      GitGraphEdge => "gitgraph"
       Undirected => "undirected"
       Railroad => "railroad"
       Containment => "containment"
@@ -386,6 +392,12 @@ fn playback_data(
         budget.object([
           ("endpoint", budget.str(binding.endpoint)),
           ("kind", budget.str("requirement")),
+          ("id", budget.str(id)),
+        ])
+      GitGraph(id) =>
+        budget.object([
+          ("endpoint", budget.str(binding.endpoint)),
+          ("kind", budget.str("gitgraph")),
           ("id", budget.str(id)),
         ])
       Flowchart(id) =>

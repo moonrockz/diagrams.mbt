@@ -20,6 +20,7 @@ pub(all) enum NodeBindingKind {
   AgentFlow(String)
   Er(String)
   Requirement(String)
+  GitGraph(String)
   /// A railroad term group, by term identity.
   RailroadTerm(String)
   /// A data member row, by member identity.
@@ -220,6 +221,7 @@ pub fn SvgRenderer::scene(
     AgentFlow(view) => @animation.Catalog::agentflow(view, limits~)
     Er(view) => @animation.Catalog::er(view, limits~)
     Requirement(view) => @animation.Catalog::requirement(view, limits~)
+    GitGraph(view) => @animation.Catalog::gitgraph(view, limits~)
     Swimlane(view) => @animation.Catalog::swimlane(view, limits~)
     Flowchart(view) => @animation.Catalog::flowchart(view, limits~)
     State(view) => @animation.Catalog::state(view, limits~)
@@ -440,6 +442,52 @@ pub fn SvgRenderer::scene(
       }
       for node in catalog.graph.nodes {
         nodes.push({ endpoint: node.id, kind: Requirement(node.id), })
+      }
+      (rendered, false)
+    }
+    GitGraph(view) => {
+      let result = @gitgraph_layout.layout(
+        view,
+        limits=self.gitgraph_limits.with_minimum_approach(
+          self.connectors.minimum_approach,
+        ),
+      )
+      guard result.geometry is Some(geometry) else {
+        return { scene: None, diagnostics: result.diagnostics, }
+      }
+      let rendered = paint_gitgraph(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.gitgraph_limits,
+        connectors=self.connectors,
+        geometry~,
+      )
+      if rendered.output == None {
+        return { scene: None, diagnostics: rendered.diagnostics, }
+      }
+      let conns = Map([])
+      for conn in geometry.connectors {
+        conns[conn.edge.id] = conn
+      }
+      for occurrence in catalog.occurrences {
+        guard occurrence.kind is GitGraph(edge) &&
+          conns.get(edge.id) is Some(drawn) else {
+          return failed(
+            "animation/binding-mismatch", "A GitGraph edge has no rendered path",
+          )
+        }
+        let path_str = gitgraph_connector_path(drawn.points)
+        if path_str.length() > output_units {
+          return failed(
+            "animation/scene-limit", "GitGraph scene path exceeds output limit",
+          )
+        }
+        paths.push((occurrence, path_str))
+      }
+      for node in catalog.graph.nodes {
+        nodes.push({ endpoint: node.id, kind: GitGraph(node.id), })
       }
       (rendered, false)
     }

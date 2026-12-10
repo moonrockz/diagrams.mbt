@@ -107,3 +107,17 @@ pub extend RequirementConversion with Eq::{equal, not_equal}
 
 ///|
 pub extend RequirementConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_gitgraph`.
+#derive(Eq, Debug)
+pub struct GitGraphConversion {
+  gitgraph : @gitgraph_model.GitGraph?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend GitGraphConversion with Eq::{equal, not_equal}
+
+///|
+pub extend GitGraphConversion with @debug.Debug::{to_repr}

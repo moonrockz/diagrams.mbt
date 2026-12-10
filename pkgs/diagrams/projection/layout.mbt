@@ -76,6 +76,7 @@ fn layout_input(
     Er(view) => Er(er_layout(view, tree, entries, findings))
     Requirement(view) =>
       Requirement(requirement_layout(view, tree, entries, findings))
+    GitGraph(view) => GitGraph(gitgraph_layout(view, tree, entries, findings))
     Regex(_) | Ebnf(_) | DataTree(_) => {
       for entry in entries {
         reject(findings, tree, entry.0, entry.1)
@@ -609,4 +610,35 @@ fn requirement_layout(
     }
   }
   view.with_requirements(requirements[:])
+}
+
+///|
+fn gitgraph_layout(
+  view : @gitgraph.GitGraph,
+  tree : @observation.Tree,
+  entries : Array[(Int32, Merged)],
+  findings : Array[@diagrams.Diagnostic],
+) -> @gitgraph.GitGraph {
+  let branches = view.branches.iter().to_array()
+  let commits = view.commits.iter().to_array()
+  for entry in entries {
+    let (i, m) = entry
+    let slot = tree.slot(i)
+    match tree.element(i).unwrap() {
+      GitGraph(Branch(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          branches[slot] = branches[slot].with_name(text)
+        }
+      }
+      GitGraph(Commit(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          commits[slot] = commits[slot].with_tag(Some(text))
+        }
+      }
+      _ => reject(findings, tree, i, m)
+    }
+  }
+  view.with_branches(branches[:]).with_commits(commits[:])
 }

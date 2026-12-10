@@ -116,6 +116,13 @@ pub fn to_diagram(source : String) -> DiagramResult {
       }
       converted.requirement.map(model => @render.Diagram::Requirement(model))
     }
+    GitGraph(ast) => {
+      let converted = to_gitgraph(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.gitgraph.map(model => @render.Diagram::GitGraph(model))
+    }
     Sequence(ast) => {
       let converted = to_sequence(ast)
       for d in converted.diagnostics {

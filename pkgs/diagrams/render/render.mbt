@@ -11,6 +11,7 @@ pub(all) enum Diagram {
   AgentFlow(@agentflow.AgentFlow)
   Er(@er.ErDiagram)
   Requirement(@requirement.RequirementDiagram)
+  GitGraph(@gitgraph.GitGraph)
   Regex(@regex.Regex)
   Ebnf(@ebnf.Grammar)
   DataTree(@data_tree.DataTree)
@@ -35,6 +36,7 @@ pub fn Diagram::kind_name(self : Diagram) -> String {
     AgentFlow(_) => "agentflow"
     Er(_) => "er"
     Requirement(_) => "requirement"
+    GitGraph(_) => "gitgraph"
     Regex(_) => "regex"
     Ebnf(_) => "ebnf"
     DataTree(_) => "data-tree"

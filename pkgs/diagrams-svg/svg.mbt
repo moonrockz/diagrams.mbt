@@ -850,6 +850,7 @@ pub struct SvgRenderer {
   agentflow_limits : @agentflow_layout.Limits
   er_limits : @er_layout.Limits
   requirement_limits : @requirement_layout.Limits
+  gitgraph_limits : @gitgraph_layout.Limits
   swimlane_limits : @swimlane_layout.Limits
   state_limits : @state_layout.Limits
   flowchart_limits : @flowchart_layout.Limits
@@ -873,6 +874,7 @@ pub fn SvgRenderer::new(
   agentflow_limits~ : @agentflow_layout.Limits = @agentflow_layout.Limits::new(),
   er_limits~ : @er_layout.Limits = @er_layout.Limits::new(),
   requirement_limits~ : @requirement_layout.Limits = @requirement_layout.Limits::new(),
+  gitgraph_limits~ : @gitgraph_layout.Limits = @gitgraph_layout.Limits::new(),
   swimlane_limits~ : @swimlane_layout.Limits = @swimlane_layout.Limits::new(),
   state_limits~ : @state_layout.Limits = @state_layout.Limits::new(),
   flowchart_limits~ : @flowchart_layout.Limits = @flowchart_layout.Limits::new(),
@@ -892,6 +894,7 @@ pub fn SvgRenderer::new(
     agentflow_limits,
     er_limits,
     requirement_limits,
+    gitgraph_limits,
     swimlane_limits,
     flowchart_limits,
     state_limits,
@@ -975,6 +978,15 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.requirement_limits,
         connectors=self.connectors,
         grid_policy=self.grid_policy,
+      )
+    GitGraph(view) =>
+      paint_gitgraph(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.gitgraph_limits,
+        connectors=self.connectors,
       )
     Swimlane(s) =>
       paint_swimlane(
@@ -1136,6 +1148,16 @@ fn SvgRenderer::paint_with(
         connectors=self.connectors,
         overrides~,
         grid_policy=self.grid_policy,
+      )
+    GitGraph(view) =>
+      paint_gitgraph(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.gitgraph_limits,
+        connectors=self.connectors,
+        overrides~,
       )
     Regex(_) | Ebnf(_) => paint_railroad(diagram, self, overrides~).rendered
     DataTree(tree) =>

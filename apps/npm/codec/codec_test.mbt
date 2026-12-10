@@ -132,6 +132,15 @@ fn conversions(ast : @mermaid.ParsedDiagram, tree : Json) -> (String, String) {
           ),
         ),
       )
+    GitGraph(d) =>
+      (
+        @codec.mermaid__to_gitgraph(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__git_graph_conversion(
+            @mermaid.to_gitgraph(d),
+          ),
+        ),
+      )
     Flowchart(d) =>
       (
         @codec.mermaid__to_flowchart(value, "{}"),

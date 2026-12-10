@@ -11,6 +11,7 @@ pub(all) enum ParsedDiagram {
   AgentFlow(@agentflow_ast.Diagram)
   Er(@er_ast.Document)
   Requirement(@requirement_ast.Document)
+  GitGraph(@gitgraph_ast.Document)
 }
 
 ///|
@@ -25,6 +26,7 @@ pub(all) enum DiagramTree {
   AgentFlow(@agentflow_cst.Node)
   Er(@er_cst.Node)
   Requirement(@requirement_cst.Node)
+  GitGraph(@gitgraph_cst.Node)
   Unsupported(String)
 }
 
@@ -40,6 +42,7 @@ pub fn DiagramTree::text(self : DiagramTree) -> String {
     AgentFlow(tree) => tree.text()
     Er(tree) => tree.text()
     Requirement(tree) => tree.text()
+    GitGraph(tree) => tree.text()
     Unsupported(source) => source
   }
 }
@@ -69,6 +72,7 @@ pub fn read_diagram(
   agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
   er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
   requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
+  gitgraph_limits~ : @limits.GitGraphLimits = @limits.GitGraphLimits::new(),
 ) -> DiagramReadResult {
   if source.length() >
     limits.source
@@ -77,7 +81,8 @@ pub fn read_diagram(
     .max(state_limits.source)
     .max(agentflow_limits.source)
     .max(er_limits.source)
-    .max(requirement_limits.source) {
+    .max(requirement_limits.source)
+    .max(gitgraph_limits.source) {
     return {
       tree: Unsupported(source),
       ast: None,
@@ -190,6 +195,17 @@ pub fn read_diagram(
         diagnostics: result.diagnostics,
       }
     }
+    if text == "gitGraph" ||
+      text.has_prefix("gitGraph ") ||
+      text.has_prefix("gitGraph:") ||
+      text.has_prefix("gitGraph\t") {
+      let result = @gitgraph_syntax.parse_ast(source, limits=gitgraph_limits)
+      return {
+        tree: GitGraph(result.cst),
+        ast: result.document.map(doc => GitGraph(doc)),
+        diagnostics: result.diagnostics,
+      }
+    }
     if text.has_prefix("architecture-beta") &&
       (
         text.length() == 17 ||
@@ -284,6 +300,7 @@ pub fn print_diagram(
   agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
   er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
   requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
+  gitgraph_limits~ : @limits.GitGraphLimits = @limits.GitGraphLimits::new(),
 ) -> DiagramPrintResult {
   match diagram {
     State(ast) => {
@@ -313,6 +330,11 @@ pub fn print_diagram(
       }
     Requirement(ast) =>
       match @requirement_printer.print(ast, limits=requirement_limits) {
+        Ok(out) => { output: Some(out), diagnostics: [], }
+        Err(diags) => { output: None, diagnostics: diags, }
+      }
+    GitGraph(ast) =>
+      match @gitgraph_printer.print(ast, limits=gitgraph_limits) {
         Ok(out) => { output: Some(out), diagnostics: [], }
         Err(diags) => { output: None, diagnostics: diags, }
       }
@@ -488,4 +510,14 @@ pub fn to_requirement(
 ) -> RequirementConversion {
   let converted = @requirement_conversion.convert(diagram, limits~, id~)
   { requirement: converted.diagram, diagnostics: converted.diagnostics, }
+}
+
+///|
+pub fn to_gitgraph(
+  diagram : @gitgraph_ast.Document,
+  limits~ : @limits.GitGraphLimits = @limits.GitGraphLimits::new(),
+  id~ : String = "gitgraph",
+) -> GitGraphConversion {
+  let converted = @gitgraph_conversion.convert(diagram, limits~, id~)
+  { gitgraph: converted.diagram, diagnostics: converted.diagnostics, }
 }

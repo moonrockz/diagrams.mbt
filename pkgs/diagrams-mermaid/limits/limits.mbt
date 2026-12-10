@@ -240,3 +240,33 @@ pub extend RequirementLimits with Eq::{equal, not_equal}
 
 ///|
 pub extend RequirementLimits with @debug.Debug::{to_repr}
+
+///|
+/// The resource limits for Mermaid GitGraph (`gitGraph`) sources.
+#derive(Eq, Debug)
+pub struct GitGraphLimits {
+  source : Int32
+  output : Int32
+  commits : Int32
+  edges : Int32
+  diagnostics : Int32
+  work : Int32
+}
+
+///|
+pub fn GitGraphLimits::new(
+  source~ : Int32 = 16777216,
+  output~ : Int32 = 16777216,
+  commits~ : Int32 = 10000,
+  edges~ : Int32 = 50000,
+  diagnostics~ : Int32 = 256,
+  work~ : Int32 = 1000000,
+) -> GitGraphLimits {
+  { source, output, commits, edges, diagnostics, work, }
+}
+
+///|
+pub extend GitGraphLimits with Eq::{equal, not_equal}
+
+///|
+pub extend GitGraphLimits with @debug.Debug::{to_repr}

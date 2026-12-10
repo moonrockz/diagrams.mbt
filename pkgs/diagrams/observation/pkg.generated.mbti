@@ -11,6 +11,7 @@ import {
   "moonrockz/diagrams/ebnf",
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/gitgraph",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/requirement",
@@ -121,6 +122,7 @@ pub(all) enum Element {
   AgentFlow(AgentFlowElement)
   Er(ErElement)
   Requirement(RequirementElement)
+  GitGraph(GitGraphElement)
   Regex(RegexElement)
   Ebnf(EbnfElement)
   DataTree(DataTreeElement)
@@ -161,6 +163,19 @@ pub fn FlowchartElement::id(Self) -> String?
 pub fn FlowchartElement::kind_name(Self) -> String
 pub fn FlowchartElement::not_equal(Self, Self) -> Bool
 pub fn FlowchartElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GitGraphElement {
+  Diagram(String)
+  Branch(@gitgraph.Branch)
+  Commit(@gitgraph.Commit)
+  Edge(@gitgraph.Edge)
+}
+pub fn GitGraphElement::equal(Self, Self) -> Bool
+pub fn GitGraphElement::id(Self) -> String?
+pub fn GitGraphElement::kind_name(Self) -> String
+pub fn GitGraphElement::not_equal(Self, Self) -> Bool
+pub fn GitGraphElement::to_repr(Self) -> @debug.Repr
 
 pub struct Handle {
   ordinal : Int32
@@ -306,6 +321,7 @@ pub fn Tree::er(@er.ErDiagram, limits? : IndexLimits, revision? : Int32) -> Resu
 pub fn Tree::find(Self, String) -> ReadOnlyArray[Int32]
 pub fn Tree::flowchart(@flowchart.Flowchart, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn[S] Tree::fold(Self, S, (S, Observation) -> (S, Control) raise?, observations_limit? : Int32) -> (S, Outcome) raise?
+pub fn Tree::gitgraph(@gitgraph.GitGraph, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::handle(Self, Int32) -> Handle?
 pub fn Tree::length(Self) -> Int32
 pub fn Tree::lookup(Self, Handle) -> Result[Element, IdentityError]

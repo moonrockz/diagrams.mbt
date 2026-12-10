@@ -57,6 +57,20 @@ pub fn ErLimits::not_equal(Self, Self) -> Bool
 pub fn ErLimits::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub struct GitGraphLimits {
+  source : Int32
+  output : Int32
+  commits : Int32
+  edges : Int32
+  diagnostics : Int32
+  work : Int32
+}
+pub fn GitGraphLimits::equal(Self, Self) -> Bool
+pub fn GitGraphLimits::new(source? : Int32, output? : Int32, commits? : Int32, edges? : Int32, diagnostics? : Int32, work? : Int32) -> Self
+pub fn GitGraphLimits::not_equal(Self, Self) -> Bool
+pub fn GitGraphLimits::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub struct RequirementLimits {
   source : Int32
   output : Int32

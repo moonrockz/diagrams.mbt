@@ -79,6 +79,12 @@ pub fn to_requirement(document : String, options : String) -> String {
 }
 
 ///|
+#export_name("toGitgraph")
+pub fn to_gitgraph(document : String, options : String) -> String {
+  @codec.mermaid__to_gitgraph(document, options)
+}
+
+///|
 #export_name("toDiagram")
 pub fn to_diagram(source : String) -> String {
   @codec.mermaid__to_diagram(source)

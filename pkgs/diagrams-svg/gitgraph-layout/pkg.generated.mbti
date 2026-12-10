@@ -1,0 +1,102 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-svg/gitgraph-layout"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-svg/swimlane-layout",
+  "moonrockz/diagrams-svg/theme",
+  "moonrockz/diagrams/gitgraph",
+}
+
+// Values
+pub fn check(Geometry, @theme.Palette, work_limit? : Int32) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+pub fn layout(@gitgraph.GitGraph, limits? : Limits) -> Result
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct BranchRail {
+  branch : @gitgraph.Branch
+  lane : Int32
+  start_x : Double
+  start_y : Double
+  end_x : Double
+  end_y : Double
+  pill_x : Double
+  pill_y : Double
+  pill_width : Double
+  pill_height : Double
+}
+pub fn BranchRail::equal(Self, Self) -> Bool
+pub fn BranchRail::not_equal(Self, Self) -> Bool
+pub fn BranchRail::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct CommitNode {
+  commit : @gitgraph.Commit
+  lane : Int32
+  cx : Double
+  cy : Double
+  radius : Double
+  label_x : Double
+  label_y : Double
+  tag_box : @swimlane-layout.Rect?
+}
+pub fn CommitNode::equal(Self, Self) -> Bool
+pub fn CommitNode::not_equal(Self, Self) -> Bool
+pub fn CommitNode::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Connector {
+  edge : @gitgraph.Edge
+  lane : Int32
+  points : ReadOnlyArray[@swimlane-layout.Point]
+}
+pub fn Connector::equal(Self, Self) -> Bool
+pub fn Connector::not_equal(Self, Self) -> Bool
+pub fn Connector::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Geometry {
+  view : @gitgraph.GitGraph
+  rails : ReadOnlyArray[BranchRail]
+  commits : ReadOnlyArray[CommitNode]
+  connectors : ReadOnlyArray[Connector]
+  width : Int32
+  height : Int32
+}
+pub fn Geometry::equal(Self, Self) -> Bool
+pub fn Geometry::not_equal(Self, Self) -> Bool
+pub fn Geometry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Limits {
+  commits : Int32
+  edges : Int32
+  work : Int32
+  output_units : Int32
+  width : Int32
+  height : Int32
+  minimum_approach : Double
+}
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::new(commits? : Int32, edges? : Int32, work? : Int32, output_units? : Int32, width? : Int32, height? : Int32, minimum_approach? : Double) -> Self
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::to_repr(Self) -> @debug.Repr
+pub fn Limits::with_minimum_approach(Self, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Result {
+  geometry : Geometry?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn Result::equal(Self, Self) -> Bool
+pub fn Result::not_equal(Self, Self) -> Bool
+pub fn Result::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

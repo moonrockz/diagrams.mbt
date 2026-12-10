@@ -11,6 +11,7 @@ import {
   "moonrockz/diagrams/ebnf",
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/gitgraph",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
@@ -34,6 +35,7 @@ pub(all) enum Diagram {
   AgentFlow(@agentflow.AgentFlow)
   Er(@er.ErDiagram)
   Requirement(@requirement.RequirementDiagram)
+  GitGraph(@gitgraph.GitGraph)
   Regex(@regex.Regex)
   Ebnf(@ebnf.Grammar)
   DataTree(@data-tree.DataTree)

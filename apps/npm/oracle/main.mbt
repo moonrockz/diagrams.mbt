@@ -123,6 +123,13 @@ fn convert(ast : @mermaid.ParsedDiagram) -> (String, Json) {
           @mermaid.to_requirement(d),
         ),
       )
+    GitGraph(d) =>
+      (
+        "toGitgraph",
+        @codec.encode__diagrams_mermaid__git_graph_conversion(
+          @mermaid.to_gitgraph(d),
+        ),
+      )
     Flowchart(d) =>
       (
         "toFlowchart",

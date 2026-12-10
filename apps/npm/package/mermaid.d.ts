@@ -64,6 +64,7 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "AgentFlow"; readonly value: AgentflowCst.Node }
     | { readonly kind: "Er"; readonly value: ErCst.Node }
     | { readonly kind: "Requirement"; readonly value: RequirementCst.Node }
+    | { readonly kind: "GitGraph"; readonly value: GitgraphCst.Node }
     | { readonly kind: "Unsupported"; readonly value: string };
   interface ErConversion {
     readonly er?: Er.ErDiagram;
@@ -71,6 +72,10 @@ export declare namespace DiagramsMermaid {
   }
   interface FlowchartConversion {
     readonly flowchart?: Flowchart.Flowchart;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
+  interface GitGraphConversion {
+    readonly gitgraph?: Gitgraph.GitGraph;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
   }
   type ParsedDiagram =
@@ -82,7 +87,8 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Architecture"; readonly value: ArchitectureAst.Diagram }
     | { readonly kind: "AgentFlow"; readonly value: AgentflowAst.Diagram }
     | { readonly kind: "Er"; readonly value: ErAst.Document }
-    | { readonly kind: "Requirement"; readonly value: RequirementAst.Document };
+    | { readonly kind: "Requirement"; readonly value: RequirementAst.Document }
+    | { readonly kind: "GitGraph"; readonly value: GitgraphAst.Document };
   interface ReadResult {
     readonly tree: Cst.Node;
     readonly ast?: Ast.Diagram;
@@ -334,6 +340,42 @@ export declare namespace FlowchartAst {
   }
 }
 
+/** The types of `moonrockz/diagrams-mermaid/gitgraph-ast`. */
+export declare namespace GitgraphAst {
+  interface Document {
+    readonly frontMatter?: string;
+    readonly header: string;
+    readonly orientation: Gitgraph.Orientation;
+    readonly headerSpan?: Diagrams.Span;
+    readonly statements: readonly Statement[];
+  }
+  type Statement =
+    | { readonly kind: "Commit"; readonly values: readonly [string | null, Gitgraph.CommitType | null, string | null, Diagrams.Span] }
+    | { readonly kind: "Branch"; readonly values: readonly [string, number | null, Diagrams.Span] }
+    | { readonly kind: "Checkout"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "Merge"; readonly values: readonly [string, string | null, Gitgraph.CommitType | null, string | null, Diagrams.Span] }
+    | { readonly kind: "CherryPick"; readonly values: readonly [string, string | null, string | null, Diagrams.Span] }
+    | { readonly kind: "Title"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "AccTitle"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "AccDescr"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "Directive"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "Comment"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "Error"; readonly values: readonly [string, Diagrams.Span] };
+}
+
+/** The types of `moonrockz/diagrams-mermaid/gitgraph-cst`. */
+export declare namespace GitgraphCst {
+  interface Node {
+    readonly children: readonly Token[];
+  }
+  interface Token {
+    readonly kind: TokenKind;
+    readonly text: string;
+    readonly offset: number;
+  }
+  type TokenKind = "Header" | "Statement" | "Comment" | "Directive" | "FrontMatter" | "Whitespace" | "Error";
+}
+
 /** The types of `moonrockz/diagrams-mermaid/limits`. */
 export declare namespace Limits {
   interface AgentFlowLimits {
@@ -360,6 +402,14 @@ export declare namespace Limits {
     readonly output: number;
     readonly entities: number;
     readonly relationships: number;
+    readonly diagnostics: number;
+    readonly work: number;
+  }
+  interface GitGraphLimits {
+    readonly source: number;
+    readonly output: number;
+    readonly commits: number;
+    readonly edges: number;
     readonly diagnostics: number;
     readonly work: number;
   }
@@ -1131,6 +1181,45 @@ export declare namespace Flowchart {
   }
 }
 
+/** The types of `moonrockz/diagrams/gitgraph`. */
+export declare namespace Gitgraph {
+  interface Branch {
+    readonly id: string;
+    readonly name: string;
+    readonly order?: number;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  interface Commit {
+    readonly id: string;
+    readonly branch: string;
+    readonly commitType: CommitType;
+    readonly tag?: string;
+    readonly parents: readonly string[];
+    readonly cherryPickParent?: string;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  type CommitType = "Normal" | "Reverse" | "Highlight";
+  interface Edge {
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+    readonly kind: EdgeKind;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  type EdgeKind = "Parent" | "Merge" | "CherryPick";
+  interface GitGraph {
+    readonly id: string;
+    readonly orientation: Orientation;
+    readonly branches: readonly Branch[];
+    readonly commits: readonly Commit[];
+    readonly edges: readonly Edge[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+  }
+  type Orientation = "LR" | "TB" | "BT";
+}
+
 /** The types of `moonrockz/diagrams/grid`. */
 export declare namespace Grid {
   interface CellPlacement {
@@ -1206,6 +1295,7 @@ export declare namespace Observation {
     | { readonly kind: "AgentFlow"; readonly value: AgentFlowElement }
     | { readonly kind: "Er"; readonly value: ErElement }
     | { readonly kind: "Requirement"; readonly value: RequirementElement }
+    | { readonly kind: "GitGraph"; readonly value: GitGraphElement }
     | { readonly kind: "Regex"; readonly value: RegexElement }
     | { readonly kind: "Ebnf"; readonly value: EbnfElement }
     | { readonly kind: "DataTree"; readonly value: DataTreeElement };
@@ -1223,6 +1313,11 @@ export declare namespace Observation {
     | { readonly kind: "Note"; readonly value: Flowchart.Note }
     | { readonly kind: "Region"; readonly value: Flowchart.Region }
     | { readonly kind: "Branch"; readonly value: Flowchart.Branch };
+  type GitGraphElement =
+    | { readonly kind: "Diagram"; readonly value: string }
+    | { readonly kind: "Branch"; readonly value: Gitgraph.Branch }
+    | { readonly kind: "Commit"; readonly value: Gitgraph.Commit }
+    | { readonly kind: "Edge"; readonly value: Gitgraph.Edge };
   interface Observation {
     readonly phase: Phase;
     readonly ordinal: number;
@@ -1345,6 +1440,7 @@ export declare namespace Render {
     | { readonly kind: "AgentFlow"; readonly value: Agentflow.AgentFlow }
     | { readonly kind: "Er"; readonly value: Er.ErDiagram }
     | { readonly kind: "Requirement"; readonly value: Requirement.RequirementDiagram }
+    | { readonly kind: "GitGraph"; readonly value: Gitgraph.GitGraph }
     | { readonly kind: "Regex"; readonly value: Regex.Regex }
     | { readonly kind: "Ebnf"; readonly value: Ebnf.Grammar }
     | { readonly kind: "DataTree"; readonly value: DataTree.DataTree };
@@ -1661,6 +1757,7 @@ export interface ReadDiagramOptions {
   readonly agentflowLimits?: Partial<Limits.AgentFlowLimits>;
   readonly erLimits?: Partial<Limits.ErLimits>;
   readonly requirementLimits?: Partial<Limits.RequirementLimits>;
+  readonly gitgraphLimits?: Partial<Limits.GitGraphLimits>;
 }
 
 /** Calls `moonrockz/diagrams-mermaid.read_diagram`. */
@@ -1678,6 +1775,7 @@ export interface PrintDiagramOptions {
   readonly agentflowLimits?: Partial<Limits.AgentFlowLimits>;
   readonly erLimits?: Partial<Limits.ErLimits>;
   readonly requirementLimits?: Partial<Limits.RequirementLimits>;
+  readonly gitgraphLimits?: Partial<Limits.GitGraphLimits>;
 }
 
 /** Calls `moonrockz/diagrams-mermaid.print_diagram`. */
@@ -1756,6 +1854,15 @@ export interface ToRequirementOptions {
 
 /** Calls `moonrockz/diagrams-mermaid.to_requirement`. */
 export declare function toRequirement(document: RequirementAst.Document, options?: ToRequirementOptions): DiagramsMermaid.RequirementConversion;
+
+/** The options of `toGitgraph`. */
+export interface ToGitgraphOptions {
+  readonly limits?: Partial<Limits.GitGraphLimits>;
+  readonly id?: string;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_gitgraph`. */
+export declare function toGitgraph(document: GitgraphAst.Document, options?: ToGitgraphOptions): DiagramsMermaid.GitGraphConversion;
 
 /** Calls `moonrockz/diagrams-mermaid.to_diagram`. */
 export declare function toDiagram(source: string): DiagramsMermaid.DiagramResult;

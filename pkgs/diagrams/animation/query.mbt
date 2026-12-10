@@ -46,12 +46,13 @@ fn EdgeKind::tag(self : EdgeKind) -> Int32 {
     AgentFlowEdge => 10
     ErRelationship => 11
     RequirementRelationship => 12
+    GitGraphEdge => 13
   }
 }
 
 ///|
 fn query_kinds(kinds : ArrayView[EdgeKind]) -> Array[EdgeKind] {
-  let selected = Array::make(13, false)
+  let selected = Array::make(14, false)
   let unique = []
   for kind in kinds {
     let tag = kind.tag()
@@ -144,6 +145,8 @@ pub fn Graph::reachable(
       [ErRelationship]
     } else if self.source is Requirement(_) {
       [RequirementRelationship]
+    } else if self.source is GitGraph(_) {
+      [GitGraphEdge]
     } else {
       [SequenceFlow, Order, SwimlaneFlow, Railroad, Containment]
     }
@@ -283,6 +286,8 @@ pub fn Graph::route(
       [ErRelationship]
     } else if self.source is Requirement(_) {
       [RequirementRelationship]
+    } else if self.source is GitGraph(_) {
+      [GitGraphEdge]
     } else {
       [SequenceFlow, Order, SwimlaneFlow, Railroad, Containment]
     }
@@ -386,7 +391,12 @@ pub fn PlaybackPlan::route(
         }
       }
     }
-    Swimlane(_) | Architecture(_) | AgentFlow(_) | Er(_) | Requirement(_) =>
+    Swimlane(_)
+    | Architecture(_)
+    | AgentFlow(_)
+    | Er(_)
+    | Requirement(_)
+    | GitGraph(_) =>
       for i, edge in route.edges {
         if edge.occurrence is Some(key) {
           actions.push(

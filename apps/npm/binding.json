@@ -57,6 +57,10 @@
         },
         {
           "package": "moonrockz/diagrams-mermaid",
+          "name": "to_gitgraph"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
           "name": "to_diagram"
         },
         {
