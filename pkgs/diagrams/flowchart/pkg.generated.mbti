@@ -4,6 +4,7 @@ package "moonrockz/diagrams/flowchart"
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
 }
 
 // Values
@@ -107,12 +108,14 @@ pub struct Flowchart {
   title : String?
   accessibility_title : String?
   accessibility_description : String?
+  grid : @grid.GridSpec?
 }
 pub fn Flowchart::equal(Self, Self) -> Bool
-pub fn Flowchart::new(String, ArrayView[Node], ArrayView[Connection], direction? : Direction, lanes? : ArrayView[Lane], groups? : ArrayView[Group], title? : String, accessibility_title? : String, accessibility_description? : String, notes? : ArrayView[Note], regions? : ArrayView[Region]) -> Self
+pub fn Flowchart::new(String, ArrayView[Node], ArrayView[Connection], direction? : Direction, lanes? : ArrayView[Lane], groups? : ArrayView[Group], title? : String, accessibility_title? : String, accessibility_description? : String, notes? : ArrayView[Note], regions? : ArrayView[Region], grid? : @grid.GridSpec) -> Self
 pub fn Flowchart::not_equal(Self, Self) -> Bool
 pub fn Flowchart::to_repr(Self) -> @debug.Repr
 pub fn Flowchart::with_connections(Self, ArrayView[Connection]) -> Self
+pub fn Flowchart::with_grid(Self, @grid.GridSpec?) -> Self
 pub fn Flowchart::with_groups(Self, ArrayView[Group]) -> Self
 pub fn Flowchart::with_lanes(Self, ArrayView[Lane]) -> Self
 pub fn Flowchart::with_nodes(Self, ArrayView[Node]) -> Self
@@ -126,9 +129,10 @@ pub struct Group {
   lane : String?
   direction : Direction?
   expanded : Bool
+  placement : @grid.CellPlacement?
 }
 pub fn Group::equal(Self, Self) -> Bool
-pub fn Group::new(String, label? : String, parent? : String, lane? : String, direction? : Direction, expanded? : Bool) -> Self
+pub fn Group::new(String, label? : String, parent? : String, lane? : String, direction? : Direction, expanded? : Bool, placement? : @grid.CellPlacement) -> Self
 pub fn Group::not_equal(Self, Self) -> Bool
 pub fn Group::to_repr(Self) -> @debug.Repr
 pub fn Group::with_expanded(Self, Bool) -> Self
@@ -193,9 +197,10 @@ pub struct Node {
   role : Role
   regions : ReadOnlyArray[String]
   origin : SourceBinding?
+  placement : @grid.CellPlacement?
 }
 pub fn Node::equal(Self, Self) -> Bool
-pub fn Node::new(String, label? : String, label_kind? : LabelKind, shape? : String, metadata? : ArrayView[(String, String)], lane? : String, groups? : ArrayView[String], properties? : RenderProperties, role? : Role, regions? : ArrayView[String], origin? : SourceBinding) -> Self
+pub fn Node::new(String, label? : String, label_kind? : LabelKind, shape? : String, metadata? : ArrayView[(String, String)], lane? : String, groups? : ArrayView[String], properties? : RenderProperties, role? : Role, regions? : ArrayView[String], origin? : SourceBinding, placement? : @grid.CellPlacement) -> Self
 pub fn Node::not_equal(Self, Self) -> Bool
 pub fn Node::to_repr(Self) -> @debug.Repr
 pub fn Node::with_label(Self, String) -> Self

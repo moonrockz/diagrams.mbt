@@ -43,12 +43,17 @@ fn EdgeKind::tag(self : EdgeKind) -> Int32 {
     ArchitectureFlow => 7
     FlowchartFlow => 8
     StateTransition => 9
+    AgentFlowEdge => 10
+    ErRelationship => 11
+    RequirementRelationship => 12
+    GitGraphEdge => 13
+    C4Relationship => 14
   }
 }
 
 ///|
 fn query_kinds(kinds : ArrayView[EdgeKind]) -> Array[EdgeKind] {
-  let selected = Array::make(10, false)
+  let selected = Array::make(15, false)
   let unique = []
   for kind in kinds {
     let tag = kind.tag()
@@ -135,6 +140,16 @@ pub fn Graph::reachable(
       [StateTransition]
     } else if self.source is Flowchart(_) {
       [FlowchartFlow]
+    } else if self.source is AgentFlow(_) {
+      [AgentFlowEdge]
+    } else if self.source is Er(_) {
+      [ErRelationship]
+    } else if self.source is Requirement(_) {
+      [RequirementRelationship]
+    } else if self.source is GitGraph(_) {
+      [GitGraphEdge]
+    } else if self.source is C4(_) {
+      [C4Relationship]
     } else {
       [SequenceFlow, Order, SwimlaneFlow, Railroad, Containment]
     }
@@ -268,6 +283,16 @@ pub fn Graph::route(
       [StateTransition]
     } else if self.source is Flowchart(_) {
       [FlowchartFlow]
+    } else if self.source is AgentFlow(_) {
+      [AgentFlowEdge]
+    } else if self.source is Er(_) {
+      [ErRelationship]
+    } else if self.source is Requirement(_) {
+      [RequirementRelationship]
+    } else if self.source is GitGraph(_) {
+      [GitGraphEdge]
+    } else if self.source is C4(_) {
+      [C4Relationship]
     } else {
       [SequenceFlow, Order, SwimlaneFlow, Railroad, Containment]
     }
@@ -371,7 +396,13 @@ pub fn PlaybackPlan::route(
         }
       }
     }
-    Swimlane(_) | Architecture(_) =>
+    Swimlane(_)
+    | Architecture(_)
+    | AgentFlow(_)
+    | Er(_)
+    | Requirement(_)
+    | GitGraph(_)
+    | C4(_) =>
       for i, edge in route.edges {
         if edge.occurrence is Some(key) {
           actions.push(

@@ -1,0 +1,11 @@
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/er",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+  "moonrockz/diagrams-mermaid/er-ast" @er_ast,
+  "moonrockz/diagrams-mermaid/er-cst" @er_cst,
+  "moonrockz/diagrams-mermaid/internal/metadata",
+  "moonrockz/diagrams-mermaid/internal/positions",
+  "moonrockz/diagrams-mermaid/limits",
+}

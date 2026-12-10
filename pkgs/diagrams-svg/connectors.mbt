@@ -11,6 +11,7 @@ pub(all) enum ConnectorStyle {
 #derive(Eq, Debug)
 pub(all) enum CrossingMode {
   Bridge
+  Gap
   Plain
 }
 
@@ -964,7 +965,7 @@ fn finalize_connectors(
     }
     extents.push((left, top, right, bottom))
   }
-  if options.crossing == Bridge {
+  if options.crossing == Bridge || options.crossing == Gap {
     for i in 0..<drawings.length() {
       for j in 0..<i {
         if !work.charge(0) {
@@ -1057,6 +1058,13 @@ fn finalize_connectors(
               continue
             }
             seen.push(point)
+            if options.crossing == Gap {
+              if !work.charge(3) {
+                return None
+              }
+              under.holes.push((point, options.bridge_radius * 1.5 + 2.5))
+              continue
+            }
             fn candidate(
               drawing : ConnectorDrawing,
               segment : ConnectorFlat,

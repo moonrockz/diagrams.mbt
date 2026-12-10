@@ -1,1 +1,10 @@
+import {
+  "moonbitstack/moonyaml" @yaml,
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
+}
 
+import {
+  "moonrockz/diagrams-mermaid/internal/metadata",
+  "moonrockz/diagrams/grid",
+} for "test"

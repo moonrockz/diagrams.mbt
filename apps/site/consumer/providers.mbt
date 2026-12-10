@@ -17,7 +17,16 @@ fn render_mermaid(
 ) -> Result[@extensions.RenderOutput, @extensions.AdapterError] {
   let parsed = @native_mermaid.read_diagram(input.body)
   let native_kind = match parsed.tree {
-    Swimlane(_) | Zenuml(_) | Architecture(_) | Flowchart(_) | State(_) => true
+    Swimlane(_)
+    | Zenuml(_)
+    | Architecture(_)
+    | Flowchart(_)
+    | State(_)
+    | AgentFlow(_)
+    | Er(_)
+    | Requirement(_)
+    | GitGraph(_)
+    | C4(_) => true
     _ => false
   }
   if !native_kind {
@@ -55,6 +64,31 @@ fn render_mermaid(
       let result = @native_mermaid.to_architecture(ast)
       diagnostics.append(result.diagnostics)
       result.architecture.map(model => @render.Diagram::Architecture(model))
+    }
+    Some(AgentFlow(ast)) => {
+      let result = @native_mermaid.to_agentflow(ast)
+      diagnostics.append(result.diagnostics)
+      result.agentflow.map(model => @render.Diagram::AgentFlow(model))
+    }
+    Some(Er(ast)) => {
+      let result = @native_mermaid.to_er(ast)
+      diagnostics.append(result.diagnostics)
+      result.er.map(model => @render.Diagram::Er(model))
+    }
+    Some(Requirement(ast)) => {
+      let result = @native_mermaid.to_requirement(ast)
+      diagnostics.append(result.diagnostics)
+      result.requirement.map(model => @render.Diagram::Requirement(model))
+    }
+    Some(GitGraph(ast)) => {
+      let result = @native_mermaid.to_gitgraph(ast)
+      diagnostics.append(result.diagnostics)
+      result.gitgraph.map(model => @render.Diagram::GitGraph(model))
+    }
+    Some(C4(ast)) => {
+      let result = @native_mermaid.to_c4(ast)
+      diagnostics.append(result.diagnostics)
+      result.c4.map(model => @render.Diagram::C4(model))
     }
     _ => None
   }

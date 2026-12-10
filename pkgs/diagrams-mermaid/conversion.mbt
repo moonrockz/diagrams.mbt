@@ -65,3 +65,73 @@ pub struct StateConversion {
   state : @state_model.StateDiagram?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
 }
+
+///|
+/// The result of `to_agentflow`. `agentflow` is `None` when a finding prevents a complete model.
+#derive(Eq, Debug)
+pub struct AgentFlowConversion {
+  agentflow : @agentflow_model.AgentFlow?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend AgentFlowConversion with Eq::{equal, not_equal}
+
+///|
+pub extend AgentFlowConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_er`.
+#derive(Eq, Debug)
+pub struct ErConversion {
+  er : @er_model.ErDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend ErConversion with Eq::{equal, not_equal}
+
+///|
+pub extend ErConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_requirement`.
+#derive(Eq, Debug)
+pub struct RequirementConversion {
+  requirement : @requirement_model.RequirementDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend RequirementConversion with Eq::{equal, not_equal}
+
+///|
+pub extend RequirementConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_gitgraph`.
+#derive(Eq, Debug)
+pub struct GitGraphConversion {
+  gitgraph : @gitgraph_model.GitGraph?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend GitGraphConversion with Eq::{equal, not_equal}
+
+///|
+pub extend GitGraphConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_c4`.
+#derive(Eq, Debug)
+pub struct C4Conversion {
+  c4 : @c4_model.C4Diagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend C4Conversion with Eq::{equal, not_equal}
+
+///|
+pub extend C4Conversion with @debug.Debug::{to_repr}

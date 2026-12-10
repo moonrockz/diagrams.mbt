@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/er-syntax"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/er-ast",
+  "moonrockz/diagrams-mermaid/er-cst",
+  "moonrockz/diagrams-mermaid/limits",
+}
+
+// Values
+pub fn parse_ast(String, limits? : @limits.ErLimits) -> ParseAstResult
+
+pub fn parse_cst(String, limits? : @limits.ErLimits) -> ParseCstResult
+
+// Errors
+
+// Types and methods
+pub struct ParseAstResult {
+  document : @er-ast.Document?
+  cst : @er-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub struct ParseCstResult {
+  cst : @er-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+// Type aliases
+
+// Traits

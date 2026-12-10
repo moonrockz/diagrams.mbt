@@ -10,9 +10,10 @@ styles and visible crossing separation without changing diagram meaning.
 
 The SVG renderer SHALL provide typed elbow, rounded-elbow and smooth-curve
 options. An omitted style SHALL retain the diagram family's natural style.
-Crossing bridges SHALL be enabled by default, with an explicit plain-crossing
-option. Options SHALL apply to visible connectors in every supported diagram
-kind, subject to the supplied-geometry policy, without changing source models.
+Crossing bridges SHALL be enabled by default, with explicit plain-crossing and
+gap-crossing options. Options SHALL apply to visible connectors in every
+supported diagram kind, subject to the supplied-geometry policy, without
+changing source models.
 
 #### Scenario: Select each line style
 
@@ -28,7 +29,12 @@ kind, subject to the supplied-geometry policy, without changing source models.
 #### Scenario: Disable bridges
 
 - **WHEN** the same diagram is rendered with plain crossings
-- **THEN** its crossings have no bridges or underpass masks and its graph remains unchanged
+- **THEN** its crossings have no bridges, gaps or underpass masks and its graph remains unchanged
+
+#### Scenario: Select gap crossings
+
+- **WHEN** the same diagram is rendered with gap crossings
+- **THEN** its transverse interior crossings separate the underpass with a clear gap without adding rounded-arch hops and its graph remains unchanged
 
 ### Requirement: Readable endpoint approaches
 
@@ -255,3 +261,16 @@ unrelated geometry and content SHALL remain stable.
 - **WHEN** a reader inspects a diamond's final connector, plays it and exports SVG, PNG or GIF
 - **THEN** every output uses the same outline endpoint and path, including selected connector styles and masks
 - **AND** source syntax, semantic endpoints and connection identity are unchanged
+
+### Requirement: Visible crossing gaps
+
+Gap mode SHALL separate transverse interior crossings between unrelated visible
+connections with a clean visual gap on the underpass path and no bridge arch on
+the overpass path. Crossing ownership SHALL match bridge mode's deterministic
+connection order and SHALL preserve colors, dash styles, identities and theme
+adaptation without background-colored patches.
+
+#### Scenario: Two unrelated connections cross in gap mode
+
+- **WHEN** two independently identified connections cross in their interiors with gap crossing mode enabled
+- **THEN** the overpass continues unbroken, the underpass carries a local scoped gap mask and changing theme reveals no solid background patch

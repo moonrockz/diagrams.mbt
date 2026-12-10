@@ -5,7 +5,9 @@ import {
   "moonbitlang/core/priority_queue",
   "moonbit-community/metrics",
   "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/swimlane" @model,
+  "moonrockz/diagrams-svg/grid-layout" @grid_layout,
   "moonrockz/diagrams-svg/theme",
 }
 

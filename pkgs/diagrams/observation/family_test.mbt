@@ -373,3 +373,34 @@ test "every Diagram variant indexes through Tree::of" {
     check_identity(tree)
   }
 }
+
+///|
+test "observe agentflow containment with cursor skip and handle lookup" {
+  let model = @agentflow.AgentFlow::new(
+    "af1",
+    [
+      @agentflow.Step::new("in1", label="Prompt", kind=Input, flow="f1"),
+      @agentflow.Step::new("t1", label="Run", kind=Tool, flow="f1"),
+    ],
+    [@agentflow.Edge::new("e1", "in1", "t1")],
+    flows=[@agentflow.Flow::new("f1", label="Agent")],
+    connectors=[
+      @agentflow.Connector::new("mcp1", label="GitHub", protocol="mcp"),
+    ],
+  )
+  let tree = @observation.Tree::of(
+    @render.Diagram::AgentFlow(model),
+    revision=7,
+  ).unwrap()
+  let cursor = tree.cursor()
+  let entered : Array[String] = []
+  while cursor.next() is Some(ev) {
+    if ev.phase == Enter {
+      entered.push(ev.element.kind_name())
+    }
+  }
+  assert_eq(cursor.outcome(), Completed)
+  assert_eq(entered, ["diagram", "flow", "step", "step", "connector", "edge"])
+  let h = tree.handle(1).unwrap()
+  assert_true(tree.resolve(h) is Some(AgentFlow(Flow(_))))
+}

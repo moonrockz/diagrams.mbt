@@ -44,6 +44,11 @@ pub(all) enum OccurrenceKind {
   State(@state.Transition)
   Flowchart(@flowchart.Connection)
   Architecture(@architecture.Connection)
+  AgentFlow(@agentflow.Edge)
+  Er(@er.Relationship)
+  Requirement(@requirement.Relationship)
+  GitGraph(@gitgraph.Edge)
+  C4(@c4.Relationship)
   /// A drawn railroad connector with its structural role.
   Railroad(@railroad_trace.ConnectorRole)
   /// A drawn connector from a data row to its nested container.
@@ -138,6 +143,15 @@ pub(all) enum NodeKind {
   ArchitectureService
   ArchitectureJunction
   ArchitectureGroup
+  AgentFlowFlow
+  AgentFlowStep
+  AgentFlowConnector
+  ErEntity
+  RequirementNode
+  RequirementElement
+  GitGraphCommit
+  C4Boundary
+  C4Element
   /// An entry, exit or junction point of a railroad.
   RailroadPoint
   /// One structured-data value.
@@ -165,6 +179,11 @@ pub(all) enum EdgeKind {
   StateTransition
   FlowchartFlow
   ArchitectureFlow
+  AgentFlowEdge
+  ErRelationship
+  RequirementRelationship
+  GitGraphEdge
+  C4Relationship
   Undirected
   /// A drawn railroad connector or a term traversal, in drawing direction.
   Railroad

@@ -14,6 +14,10 @@ pub fn render_svg(
   source : String,
   mode? : @svg.Mode,
   id_prefix? : String,
+  grid_policy? : @grid.GridPolicy,
 ) -> @render.Rendered {
-  @mermaid.render_svg(source, renderer=@svg.SvgRenderer::new(mode?, id_prefix?))
+  @mermaid.render_svg(
+    source,
+    renderer=@svg.SvgRenderer::new(mode?, id_prefix?, grid_policy?),
+  )
 }

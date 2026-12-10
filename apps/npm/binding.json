@@ -45,6 +45,26 @@
         },
         {
           "package": "moonrockz/diagrams-mermaid",
+          "name": "to_agentflow"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_er"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_requirement"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_gitgraph"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_c4"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
           "name": "to_diagram"
         },
         {

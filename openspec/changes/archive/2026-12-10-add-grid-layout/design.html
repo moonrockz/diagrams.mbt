@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-grid-layout: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; --badge-owner: #1d4ed8; --badge-call: #0f766e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; --badge-owner: #60a5fa; --badge-call: #2dd4bf; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.meta { color: var(--muted); }
+.toc, pre, details { background: var(--panel); border: 1px solid var(--line);
+  border-radius: .4rem; padding: 1rem; }
+.tag { display: inline-block; font-size: .78rem; font-weight: 600; padding: .1rem .45rem;
+  border-radius: .25rem; border: 1px solid currentColor; margin-left: .4rem; vertical-align: middle; }
+.owner { color: var(--badge-owner); }
+.call { color: var(--badge-call); }
+code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { overflow-x: auto; } pre code { overflow-wrap: normal; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left;
+  overflow-wrap: anywhere; }
+svg { max-width: 100%; height: auto; }
+@media print { main { max-width: none; padding: 0; } pre, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>add-grid-layout: design</h1>
+<p class="meta">OpenSpec change | 2026-12-10 | Draft | <a href="proposal.md">proposal.md</a> | <a href="tasks.md">tasks.md</a></p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+<li><a href="#migration">Migration plan</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a> for motivation and capability scope. Existing flowchart and state renderers compute layered layouts in <code>pkgs/diagrams-svg/flowchart-layout</code> and <code>pkgs/diagrams-svg/state-layout</code>, then apply shared connector styling, marker approaches and crossing bridges in <code>pkgs/diagrams-svg</code>. All existing Mermaid corpora pin <code>mermaid@12.2.0</code>, and front-matter presentation options stay inert during conversion.</p>
+<p>Mermaid 12.4 adds a built-in Grid Layout engine (<code>config.layout: grid</code>) that places items in deterministic rows and columns across multiple diagram families (flowchart, state, agentflow, entity-relationship and requirement). This change builds the reusable grid contract, shared layout solver and Mermaid 12.4 qualification baseline for flowchart and state diagrams first, so upcoming families adopt Grid Layout without duplicating placement or routing code.</p>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong></p>
+<ul>
+<li>Provide one pure, format-independent grid placement contract in <code>moonrockz/diagrams/grid</code> that works without syntax or rendering dependencies.</li>
+<li>Provide one bounded, deterministic grid solver and obstacle-aware orthogonal router in <code>moonrockz/diagrams-svg/grid-layout</code> usable by Flowchart, State and future families.</li>
+<li>Add explicit <code>CrossingMode::Gap</code> and <code>GridPolicy::{Auto, Ignore, Force}</code> while preserving exact existing SVG bytes for non-grid diagrams.</li>
+<li>Qualify Mermaid 12.4.x front-matter and inline grid placement behavior with frozen, portable reference fixtures on wasm, wasm-gc, js and native.</li>
+</ul>
+<p><strong>Non-goals:</strong></p>
+<ul>
+<li>Adding new diagram syntax families (AgentFlow, ER, Requirement, GitGraph, C4 or block-beta).</li>
+<li>Supporting cell spans, track-level alignment, horizontal in-cell packing or manual pixel/waypoint coordinates.</li>
+<li>Allowing non-grid Mermaid front-matter themes, CSS or click scripts to change rendering behavior.</li>
+<li>Adding a runtime JavaScript or external layout dependency to published library packages.</li>
+</ul>
+
+<h2 id="architecture">Architecture</h2>
+<p>Grid placement flows through three declared public layers and reuses the existing connector pipeline:</p>
+
+<svg viewBox="0 0 760 220" role="img" aria-label="Grid layout data flow across syntax, contract, geometry and SVG renderer">
+  <rect x="10" y="20" width="165" height="72" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="92" y="48" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">diagrams-mermaid</text>
+  <text x="92" y="68" text-anchor="middle" fill="currentColor" font-size="11">front matter + @{...}</text>
+
+  <line x1="175" y1="56" x2="210" y2="56" stroke="currentColor" stroke-width="1.5"/>
+  <polygon points="210,56 202,52 202,60" fill="currentColor"/>
+
+  <rect x="210" y="20" width="175" height="72" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="297" y="48" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">diagrams/grid</text>
+  <text x="297" y="68" text-anchor="middle" fill="currentColor" font-size="11">GridSpec, CellPlacement</text>
+
+  <line x1="385" y1="56" x2="420" y2="56" stroke="currentColor" stroke-width="1.5"/>
+  <polygon points="420,56 412,52 412,60" fill="currentColor"/>
+
+  <rect x="420" y="20" width="165" height="72" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="502" y="48" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">diagrams-svg/grid-layout</text>
+  <text x="502" y="68" text-anchor="middle" fill="currentColor" font-size="11">cells, tracks, ortho routes</text>
+
+  <line x1="585" y1="56" x2="620" y2="56" stroke="currentColor" stroke-width="1.5"/>
+  <polygon points="620,56 612,52 612,60" fill="currentColor"/>
+
+  <rect x="620" y="20" width="130" height="72" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="685" y="48" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">diagrams-svg</text>
+  <text x="685" y="68" text-anchor="middle" fill="currentColor" font-size="11">curves, bridges/gaps</text>
+
+  <rect x="130" y="132" width="150" height="58" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="205" y="158" text-anchor="middle" fill="currentColor" font-size="12">Flowchart &amp; State</text>
+  <text x="205" y="176" text-anchor="middle" fill="currentColor" font-size="11">(wired in this change)</text>
+
+  <rect x="330" y="132" width="215" height="58" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="437" y="158" text-anchor="middle" fill="currentColor" font-size="12">AgentFlow, ER &amp; Requirement</text>
+  <text x="437" y="176" text-anchor="middle" fill="currentColor" font-size="11">(adopt directly in follow-ups)</text>
+
+  <line x1="297" y1="92" x2="225" y2="132" stroke="currentColor" stroke-width="1.2"/>
+  <line x1="502" y1="92" x2="437" y2="132" stroke="currentColor" stroke-width="1.2"/>
+</svg>
+
+<table>
+<thead><tr><th>Package</th><th>Public Tier</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td><code>moonrockz/diagrams/grid</code></td><td><code>contract</code></td><td>Immutable <code>GridSpec</code>, <code>CellPlacement</code>, <code>HorizontalAlign</code>, <code>VerticalAlign</code>, <code>GridCurve</code>, <code>LineHopMode</code>, <code>GridPolicy</code>, <code>Limits</code> and <code>validate</code>.</td></tr>
+<tr><td><code>moonrockz/diagrams-svg/grid-layout</code></td><td><code>geometry</code></td><td>Pure family-neutral grid input/geometry types, coordinate resolution, recursive sub-grid sizing, obstacle-aware orthogonal routing and legibility checks.</td></tr>
+<tr><td><code>moonrockz/diagrams-svg</code></td><td><code>contract</code></td><td><code>CrossingMode::Gap</code>, <code>SvgRenderer.grid_policy</code>, and dispatch inside flowchart and state rendering.</td></tr>
+</tbody>
+</table>
+
+<h2 id="decisions">Decisions</h2>
+
+<h3 id="grid-1">GRID-1. Shared contract package for grid specifications <span class="tag call">Call</span></h3>
+<p>Define grid types in a dedicated <code>moonrockz/diagrams/grid</code> package (tier <code>contract</code> in <code>pkgs/public-api.toml</code>) rather than duplicating coordinate structs inside <code>flowchart</code>, <code>state</code>, and future diagram models.</p>
+<pre><code class="language-moonbit">pub(all) enum HorizontalAlign { Start; Center; End }
+pub(all) enum VerticalAlign { Start; Center; End }
+pub(all) enum GridCurve { Linear; Rounded }
+pub(all) enum LineHopMode { Arc; Gap; Off }
+
+pub struct CellPlacement {
+  row : Int32?
+  column : Int32?
+  horizontal_align : HorizontalAlign?
+  vertical_align : VerticalAlign?
+}
+
+pub struct GridSpec {
+  columns : Int32?
+  column_gap : Double?
+  row_gap : Double?
+  curve : GridCurve?
+  edge_corner_radius : Double?
+  line_hops : LineHopMode?
+  placements : ReadOnlyArray[(String, CellPlacement)]
+}
+
+pub(all) enum GridPolicy {
+  Auto
+  Ignore
+  Force(GridSpec)
+}</code></pre>
+<p><strong>Rationale:</strong> Five diagram families (Flowchart, State, AgentFlow, ER, Requirement) share identical grid semantics. One contract package prevents schema drift and simplifies npm and Python binding generation.</p>
+<p><strong>Alternatives considered:</strong> Putting grid fields inside <code>diagrams/flowchart</code> and importing them from <code>state</code> and later families would create unnecessary cross-family coupling.</p>
+
+<h3 id="grid-2">GRID-2. Explicit GridPolicy defaulting to Auto <span class="tag owner">Owner</span></h3>
+<p>Add <code>grid_policy : GridPolicy</code> (default <code>Auto</code>) to <code>SvgRenderer</code>, <code>render_flowchart</code> and <code>render_state</code>. When <code>Auto</code> is active, rendering uses grid layout if and only if the diagram model carries <code>Some(GridSpec)</code>. <code>Ignore</code> forces the family's default layout; <code>Force(spec)</code> applies caller-supplied grid layout even when source has no grid config.</p>
+<p><strong>Rationale:</strong> Callers passing Mermaid 12.4 <code>layout: grid</code> text to <code>render_svg</code> expect grid layout without extra flags, while callers that must lock layout policy retain explicit override control. Non-grid presentation metadata (themes, CSS, click callbacks) stays inert.</p>
+<p><strong>Alternatives considered:</strong> Keeping <code>layout: grid</code> inert by default would surprise users of Mermaid 12.4 sources; unconditionally honoring front matter without <code>Ignore</code> would break caller control.</p>
+
+<h3 id="meta-1">META-1. Typed front-matter and inline metadata extraction <span class="tag call">Call</span></h3>
+<p>Parse YAML front matter in an internal shared helper under <code>pkgs/diagrams-mermaid/internal/metadata/</code> with bounded depth and work limits. Accept both Mermaid 12.4 placement shapes under <code>config.grid.placements</code>: sequence of <code>{ id, row?, column?, horizontalAlign?, verticalAlign? }</code> and ID-keyed map <code>{ A: { row: 1, column: 2 } }</code>. In flowcharts, merge inline <code>@{ row, column, horizontalAlign, verticalAlign }</code> node and subgraph metadata with inline taking precedence over front matter for the same target.</p>
+<p><strong>Rationale:</strong> Both forms appear in Mermaid 12.4 documentation and tests. Sharing one bounded parser avoids reimplementing YAML grid decoding in Flowchart, State, AgentFlow, ER and Requirement converters.</p>
+<p><strong>Alternatives considered:</strong> Deferring front-matter parsing to each family converter would duplicate YAML parsing and risk inconsistent diagnostics.</p>
+
+<h3 id="layout-1">LAYOUT-1. Family-neutral grid solver with adapter hooks <span class="tag call">Call</span></h3>
+<p>Implement <code>moonrockz/diagrams-svg/grid-layout</code> over a generic immutable <code>GridScene</code> input (ordered items with measured intrinsic width/height, optional nested child <code>GridScene</code> for expanded containers, optional <code>CellPlacement</code>, and ordered logical edges with endpoint IDs and marker requirements). Resolution runs bottom-up for container sizing, then top-down for absolute coordinates:</p>
+<ol>
+<li>Validate 1-based coordinates, gap bounds and explicit cell/coordinate/depth/work limits before allocating track arrays.</li>
+<li>Place fully pinned <code>(row, column)</code> items first, then single-axis pinned items into the first open slot on their fixed row or column, then unconstrained items row-major using <code>spec.columns</code> or <code>ceil(sqrt(count))</code>.</li>
+<li>Stack direct siblings sharing a cell vertically in declaration order with deterministic intra-cell spacing, and align each stack within its track cell using <code>horizontal_align</code> and <code>vertical_align</code>.</li>
+<li>Build a bounded orthogonal visibility corridor grid between occupied cells and container frames, and route edges with obstacle-aware shortest-path search honoring minimum marker approaches and distributed side attachments.</li>
+</ol>
+<p><strong>Rationale:</strong> Bottom-up sub-grid measurement plus top-down absolute placement avoids recursion-stack overflow (implemented with an explicit stack) and lets Flowchart and State adapters reuse existing node painters, scene bindings and legibility checks.</p>
+<p><strong>Alternatives considered:</strong> Adding grid branches directly inside <code>swimlane-layout</code> ranker would tangle layered ranking with coordinate placement and complicate adoption by ER and Requirement.</p>
+
+<h3 id="conn-1">CONN-1. Explicit CrossingMode::Gap over existing mask pipeline <span class="tag call">Call</span></h3>
+<p>Add <code>Gap</code> to <code>CrossingMode</code> in <code>moonrockz/diagrams-svg</code>. Reuse the exact crossing detection, deterministic connection ownership and local SVG mask infrastructure already built for <code>Bridge</code>: in <code>Gap</code> mode, the overpass path stays straight/curved without a bridge arch while the underpass retains a scoped mask cutout around the intersection.</p>
+<p>Map <code>GridSpec.curve</code> and <code>GridSpec.line_hops</code> into effective connector options when the caller did not pass explicit overriding <code>ConnectorOptions</code>: <code>Linear -&gt; Elbow</code>, <code>Rounded -&gt; Rounded</code>, <code>Arc -&gt; Bridge</code>, <code>Gap -&gt; Gap</code>, <code>Off -&gt; Plain</code>.</p>
+<p><strong>Rationale:</strong> Reusing the mask infrastructure preserves adaptive light/dark theme fidelity without opaque background patches and enforces identical crossing limits across all crossing modes.</p>
+<p><strong>Alternatives considered:</strong> Splitting underpass path segments geometrically would duplicate dash-phase handling and complicate public path inspection.</p>
+
+<h3 id="ref-1">REF-1. Separate pinned Mermaid 12.4.x reference corpus <span class="tag owner">Owner</span></h3>
+<p>Add a new pinned test-only Mermaid 12.4.x corpus under <code>tests/grid-reference/</code> and <code>tests/grid-corpus/</code> with provenance, SHA-256 digests and generated portable fixtures, rather than mutating the existing <code>mermaid@12.2.0</code> corpora.</p>
+<p><strong>Rationale:</strong> Existing sequence, swimlane, flowchart, state, architecture and ZenUML acceptance suites stay anchored and regression-free while new Grid Layout (and upcoming AgentFlow, ER, Requirement, GitGraph and C4) suites qualify cleanly against Mermaid 12.4.x.</p>
+<p><strong>Alternatives considered:</strong> Upgrading all legacy corpora to 12.4.x in the same change would mix unrelated upstream normalizer churn into the Grid Layout review.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Mermaid 12.4.x edge cases (e.g., partial coordinate tie-breaking, duplicate placement IDs, or subgraph inline syntax) differ from prose documentation.</td><td>Task Group 1 runs a spike that pins the exact Mermaid 12.4.x package, extracts reference outputs for edge cases and freezes the corpus before full solver implementation.</td></tr>
+<tr><td>Large sparse coordinates (such as <code>row: 1000000</code>) could exhaust memory if tracks allocate dense arrays.</td><td>Validate explicit coordinate bounds (<code>max_row</code>, <code>max_column</code>) and store occupied tracks sparsely in sorted order before computing pixel offsets.</td></tr>
+<tr><td>Adding <code>CrossingMode::Gap</code> breaks exhaustive pattern matches in downstream MoonBit consumers.</td><td>Document the breaking enum addition clearly in <code>proposal.md</code>, <code>CHANGELOG.md</code> and guides; keep default <code>Bridge</code> behavior and all non-grid snapshots byte-identical.</td></tr>
+<tr><td>Dense grid corridors could fail orthogonal routing or collide with labels.</td><td>Apply bounded corridor expansion, shared marker-approach rules and the existing public legibility checker; return an explicit diagnostic instead of drawing over shapes or text.</td></tr>
+</tbody>
+</table>
+
+<h2 id="migration">Migration plan</h2>
+<ul>
+<li>Callers that exhaustively match <code>@diagrams-svg.CrossingMode</code> must add a <code>Gap</code> arm.</li>
+<li>Callers using default <code>SvgRenderer::new()</code>, <code>render_flowchart</code>, <code>render_state</code> or <code>render_svg</code> on diagrams without <code>layout: grid</code> require no code changes and receive identical SVG output.</li>
+<li>Rollback requires only reverting the PR; no persistent user data or external schema is migrated.</li>
+</ul>
+
+</main>
+</body>
+</html>

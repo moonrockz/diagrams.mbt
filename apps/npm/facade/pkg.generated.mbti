@@ -4,6 +4,7 @@ package "moonrockz/diagrams-npm/facade"
 import {
   "moonrockz/diagrams",
   "moonrockz/diagrams-svg",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/observation",
   "moonrockz/diagrams/projection",
   "moonrockz/diagrams/render",
@@ -22,7 +23,7 @@ pub fn project_view(String, overrides? : ArrayView[OverrideData], mode? : @diagr
 
 pub fn render_projection(String, overrides? : ArrayView[OverrideData], mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
 
-pub fn render_svg(String, mode? : @diagrams-svg.Mode, id_prefix? : String) -> @render.Rendered
+pub fn render_svg(String, mode? : @diagrams-svg.Mode, id_prefix? : String, grid_policy? : @grid.GridPolicy) -> @render.Rendered
 
 // Errors
 

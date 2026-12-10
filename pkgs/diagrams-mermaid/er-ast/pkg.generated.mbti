@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/er-ast"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/er",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AttributeDecl {
+  type_name : String
+  name : String
+  keys : ReadOnlyArray[@er.KeyKind]
+  comment : String?
+  span : @diagrams.Span
+}
+pub fn AttributeDecl::equal(Self, Self) -> Bool
+pub fn AttributeDecl::not_equal(Self, Self) -> Bool
+pub fn AttributeDecl::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Document {
+  front_matter : String?
+  header : String
+  header_span : @diagrams.Span?
+  statements : ReadOnlyArray[Statement]
+}
+pub fn Document::equal(Self, Self) -> Bool
+pub fn Document::new(ArrayView[Statement], header? : String, header_span? : @diagrams.Span, front_matter? : String) -> Self
+pub fn Document::not_equal(Self, Self) -> Bool
+pub fn Document::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Statement {
+  Direction(@flowchart.Direction, @diagrams.Span)
+  EntityDecl(String, String?, ReadOnlyArray[AttributeDecl], @grid.CellPlacement?, @diagrams.Span)
+  RelationshipDecl(String, @er.Cardinality, Bool, @er.Cardinality, String, String, @diagrams.Span)
+  Title(String, @diagrams.Span)
+  AccTitle(String, @diagrams.Span)
+  AccDescr(String, @diagrams.Span)
+  Directive(String, @diagrams.Span)
+  Comment(String, @diagrams.Span)
+  Error(String, @diagrams.Span)
+}
+pub fn Statement::equal(Self, Self) -> Bool
+pub fn Statement::not_equal(Self, Self) -> Bool
+pub fn Statement::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

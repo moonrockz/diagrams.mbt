@@ -1,4 +1,36 @@
 ///|
+fn effective_grid_connectors(
+  spec : @grid.GridSpec?,
+  connectors : ConnectorOptions,
+) -> ConnectorOptions {
+  guard spec is Some(g) else { return connectors }
+  let style = match connectors.style {
+    Some(_) => connectors.style
+    None =>
+      match g.curve {
+        Some(Linear) => Some(Elbow)
+        Some(Rounded) => Some(Rounded)
+        None => None
+      }
+  }
+  let crossing = if connectors.crossing == Bridge {
+    match g.line_hops {
+      Some(Arc) => CrossingMode::Bridge
+      Some(Gap) => Gap
+      Some(Off) => Plain
+      None => Bridge
+    }
+  } else {
+    connectors.crossing
+  }
+  let corner_radius = match g.edge_corner_radius {
+    Some(r) => r
+    None => connectors.corner_radius
+  }
+  { ..connectors, style, crossing, corner_radius, }
+}
+
+///|
 fn paint_flowchart(
   view : @flowchart.Flowchart,
   theme : @theme.Theme,
@@ -8,7 +40,14 @@ fn paint_flowchart(
   geometry? : @flowchart_layout.Geometry,
   overrides~ : Overrides = Overrides::none(),
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> @render.Rendered {
+  let active_grid : @grid.GridSpec? = match grid_policy {
+    Auto => view.grid
+    Ignore => None
+    Force(spec) => Some(spec)
+  }
+  let connectors = effective_grid_connectors(active_grid, connectors)
   if !connector_options_valid(connectors) {
     return @render.Rendered::failed("image/svg+xml", [
       @diagrams.Diagnostic::error(
@@ -20,7 +59,7 @@ fn paint_flowchart(
   let geometry = match geometry {
     Some(geometry) => geometry
     None => {
-      let result = @flowchart_layout.layout(view, limits~)
+      let result = @flowchart_layout.layout(view, limits~, grid_policy~)
       guard result.geometry is Some(geometry) else {
         return @render.Rendered::failed("image/svg+xml", result.diagnostics[:])
       }
@@ -87,8 +126,17 @@ pub fn render_flowchart(
   id_prefix? : String,
   limits~ : @flowchart_layout.Limits = @flowchart_layout.Limits::new(),
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> @render.Rendered {
-  paint_flowchart(view, theme, mode, id_prefix, limits, connectors~)
+  paint_flowchart(
+    view,
+    theme,
+    mode,
+    id_prefix,
+    limits,
+    connectors~,
+    grid_policy~,
+  )
 }
 
 ///|

@@ -107,6 +107,47 @@ fn conversions(ast : @mermaid.ParsedDiagram, tree : Json) -> (String, String) {
           ),
         ),
       )
+    AgentFlow(d) =>
+      (
+        @codec.mermaid__to_agentflow(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__agent_flow_conversion(
+            @mermaid.to_agentflow(d),
+          ),
+        ),
+      )
+    Er(d) =>
+      (
+        @codec.mermaid__to_er(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__er_conversion(@mermaid.to_er(d)),
+        ),
+      )
+    Requirement(d) =>
+      (
+        @codec.mermaid__to_requirement(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__requirement_conversion(
+            @mermaid.to_requirement(d),
+          ),
+        ),
+      )
+    GitGraph(d) =>
+      (
+        @codec.mermaid__to_gitgraph(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__git_graph_conversion(
+            @mermaid.to_gitgraph(d),
+          ),
+        ),
+      )
+    C4(d) =>
+      (
+        @codec.mermaid__to_c4(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__c4_conversion(@mermaid.to_c4(d)),
+        ),
+      )
     Flowchart(d) =>
       (
         @codec.mermaid__to_flowchart(value, "{}"),
@@ -354,7 +395,7 @@ test "refusal: each kind of incorrect value names its path" {
   inspect(
     refusal(@codec.mermaid__read_diagram(source, "{\"stateLimit\":{}}")),
     content=(
-      #|options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits"
+      #|options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits", "gitgraphLimits", "c4Limits"
     ),
   )
   inspect(
@@ -388,7 +429,7 @@ test "refusal: each kind of incorrect value names its path" {
   inspect(
     refusal(print("{\"kind\":\"Gantt\"}")),
     content=(
-      #|parsedDiagram.kind: one of "State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture"
+      #|parsedDiagram.kind: one of "State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow", "Er", "Requirement", "GitGraph", "C4"
     ),
   )
   inspect(

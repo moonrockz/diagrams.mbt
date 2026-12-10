@@ -258,6 +258,24 @@ pub fn to_flowchart(
         }
       }
     }
+    let (inline_placement, inline_diags) = @metadata.extract_inline_placement(
+      decl.id,
+      decl.metadata,
+    )
+    for d in inline_diags {
+      if diagnostics.length() < limits.diagnostics.max(1) {
+        diagnostics.push(d)
+      }
+      if d.severity == Error {
+        failed = true
+      }
+    }
+    let merged_placement = match (old.placement, inline_placement) {
+      (Some(a), Some(b)) => Some(a.merge(b))
+      (None, Some(b)) => Some(b)
+      (Some(a), None) => Some(a)
+      (None, None) => None
+    }
     let metadata = ReadOnlyArray::from_array(merged[:])
     let value = @model.Node::new(
       decl.id,
@@ -270,6 +288,7 @@ pub fn to_flowchart(
         "statement/" + current_statement.to_string() + "/node/" + decl.id,
         span?=current_span,
       ),
+      placement?=merged_placement,
     )
     match previous {
       Some(index) => nodes[index] = value
@@ -374,11 +393,29 @@ pub fn to_flowchart(
       }
     None => @model.Direction::TB
   }
+  let mut grid_spec : @grid.GridSpec? = None
+  let mut has_non_grid_front_matter = false
   if diagram.front_matter is Some(front) {
     let (value, failure) = @syntax.front_matter_title(front, limits~)
     title = value
     if failure is Some(code) {
       error(code, "Invalid or excessive flowchart front matter", None)
+    } else {
+      let parsed_grid = @metadata.parse_front_matter_grid(
+        front,
+        depth_limit=limits.metadata_depth,
+        work_limit=limits.metadata_work,
+      )
+      grid_spec = parsed_grid.spec
+      has_non_grid_front_matter = parsed_grid.has_non_grid_config
+      for d in parsed_grid.diagnostics {
+        if diagnostics.length() < limits.diagnostics.max(1) {
+          diagnostics.push(d)
+        }
+        if d.severity == Error {
+          failed = true
+        }
+      }
     }
   }
   if source.header == "flowchart-elk" {
@@ -387,7 +424,11 @@ pub fn to_flowchart(
       None,
     )
   }
-  if diagram.front_matter != None || !diagram.directives.is_empty() {
+  if (
+      diagram.front_matter != None &&
+      (grid_spec == None || has_non_grid_front_matter)
+    ) ||
+    !diagram.directives.is_empty() {
     warning(
       "Mermaid renderer configuration remains source data; explicit library options apply",
       None,
@@ -630,6 +671,10 @@ pub fn to_flowchart(
   for index in scope_order {
     let scope = scopes[index]
     let parent = member_owner.get(scope.id)
+    let group_placement = match grid_spec {
+      Some(spec) => spec.placement(scope.id)
+      None => None
+    }
     groups.push(
       @model.Group::new(
         scope.id,
@@ -637,6 +682,7 @@ pub fn to_flowchart(
         parent?,
         direction?=scope.direction,
         expanded=scope.expanded,
+        placement?=group_placement,
       ),
     )
   }
@@ -653,6 +699,13 @@ pub fn to_flowchart(
       Some(link) => Some(@model.RenderProperties::new(link~))
       None => node.properties
     }
+    let effective_placement = match
+      (grid_spec.bind(spec => spec.placement(node.id)), node.placement) {
+      (Some(a), Some(b)) => Some(a.merge(b))
+      (None, Some(b)) => Some(b)
+      (Some(a), None) => Some(a)
+      (None, None) => None
+    }
     final_nodes.push(
       @model.Node::new(
         node.id,
@@ -663,6 +716,7 @@ pub fn to_flowchart(
         groups=path[:],
         properties?,
         origin?=node.origin,
+        placement?=effective_placement,
       ),
     )
   }
@@ -675,6 +729,7 @@ pub fn to_flowchart(
     title?,
     accessibility_title?,
     accessibility_description?,
+    grid?=grid_spec,
   )
   let validation = @model.validate(
     model,

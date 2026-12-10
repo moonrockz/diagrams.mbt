@@ -1,0 +1,75 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/agentflow-ast"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Diagram {
+  header : String
+  direction : String?
+  statements : ReadOnlyArray[Statement]
+  front_matter : String?
+  directives : ReadOnlyArray[String]
+}
+pub fn Diagram::equal(Self, Self) -> Bool
+pub fn Diagram::new(ArrayView[Statement], header? : String, direction? : String, front_matter? : String, directives? : ArrayView[String]) -> Self
+pub fn Diagram::not_equal(Self, Self) -> Bool
+pub fn Diagram::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EdgeOp {
+  Sequence
+  ConnectorBinding
+}
+pub fn EdgeOp::equal(Self, Self) -> Bool
+pub fn EdgeOp::not_equal(Self, Self) -> Bool
+pub fn EdgeOp::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MetaEntry {
+  key : String
+  value : String
+}
+pub fn MetaEntry::equal(Self, Self) -> Bool
+pub fn MetaEntry::not_equal(Self, Self) -> Bool
+pub fn MetaEntry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Statement {
+  kind : StatementKind
+  span : @diagrams.Span
+}
+pub fn Statement::equal(Self, Self) -> Bool
+pub fn Statement::not_equal(Self, Self) -> Bool
+pub fn Statement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StatementKind {
+  Flow(id~ : String, label~ : String?, metadata~ : ReadOnlyArray[MetaEntry])
+  EndFlow
+  Connector(id~ : String, label~ : String?, metadata~ : ReadOnlyArray[MetaEntry])
+  Step(id~ : String, label~ : String?, bracket_kind~ : String?, metadata~ : ReadOnlyArray[MetaEntry])
+  Edge(source~ : String, target~ : String, label~ : String?, op~ : EdgeOp)
+  Direction(String)
+  Title(String)
+  AccTitle(String)
+  AccDescription(String)
+  Presentation(String)
+  Comment(String)
+  Invalid(String)
+}
+pub fn StatementKind::equal(Self, Self) -> Bool
+pub fn StatementKind::not_equal(Self, Self) -> Bool
+pub fn StatementKind::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

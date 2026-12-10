@@ -61,6 +61,36 @@ pub fn to_architecture(diagram : String, options : String) -> String {
 }
 
 ///|
+#export_name("toAgentflow")
+pub fn to_agentflow(diagram : String, options : String) -> String {
+  @codec.mermaid__to_agentflow(diagram, options)
+}
+
+///|
+#export_name("toEr")
+pub fn to_er(document : String, options : String) -> String {
+  @codec.mermaid__to_er(document, options)
+}
+
+///|
+#export_name("toRequirement")
+pub fn to_requirement(document : String, options : String) -> String {
+  @codec.mermaid__to_requirement(document, options)
+}
+
+///|
+#export_name("toGitgraph")
+pub fn to_gitgraph(document : String, options : String) -> String {
+  @codec.mermaid__to_gitgraph(document, options)
+}
+
+///|
+#export_name("toC4")
+pub fn to_c4(document : String, options : String) -> String {
+  @codec.mermaid__to_c4(document, options)
+}
+
+///|
 #export_name("toDiagram")
 pub fn to_diagram(source : String) -> String {
   @codec.mermaid__to_diagram(source)

@@ -1,0 +1,12 @@
+{
+  "reference": "mermaid@12.4.1",
+  "license": "MIT",
+  "scope": "Grid Layout front-matter config (config.layout: grid, config.grid.*) and inline placement metadata (@{ row, column, horizontalAlign, verticalAlign }) for Flowchart and State diagrams.",
+  "cases": [
+    "flowchart-inline-grid",
+    "flowchart-shared-cell-and-subgraph",
+    "flowchart-obstacle-detour-gap",
+    "state-frontmatter-map-grid",
+    "state-frontmatter-sequence-grid"
+  ]
+}

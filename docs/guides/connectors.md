@@ -24,7 +24,9 @@ returns a routing diagnostic; it does not substitute an elbow path.
 
 `Bridge` is the default. One connection makes a small rounded hop at an unrelated
 interior crossing. A local SVG mask opens the underpass without painting a
-background patch over a tinted group. `Plain` disables hops and masks. Stroke
+background patch over a tinted group. `Gap` opens the same scoped underpass mask
+cutout without drawing a bridge arch (matching Mermaid `config.grid.lineHops: gap`).
+`Plain` disables hops and masks. Stroke
 colour, dashes, markers, connection identities and graph queries remain intact.
 Crossings create no routes or reachable nodes. Lifelines, shape borders, lane
 borders, actual endpoints, declared junctions and grammar branch joins do not

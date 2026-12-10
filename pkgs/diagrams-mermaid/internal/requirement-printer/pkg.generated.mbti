@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/requirement-printer"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/requirement-ast",
+}
+
+// Values
+pub fn print(@requirement-ast.Document, limits? : @limits.RequirementLimits) -> Result[String, ReadOnlyArray[@diagrams.Diagnostic]]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

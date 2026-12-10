@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/er"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/er-ast",
+  "moonrockz/diagrams-mermaid/limits",
+}
+
+// Values
+pub fn convert(@er-ast.Document, id? : String, limits? : @limits.ErLimits) -> ConvertResult
+
+// Errors
+
+// Types and methods
+pub struct ConvertResult {
+  diagram : @moonrockz/diagrams/er.ErDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+// Type aliases
+
+// Traits

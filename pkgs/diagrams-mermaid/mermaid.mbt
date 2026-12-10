@@ -95,6 +95,41 @@ pub fn to_diagram(source : String) -> DiagramResult {
       }
       converted.architecture.map(model => @render.Diagram::Architecture(model))
     }
+    AgentFlow(ast) => {
+      let converted = to_agentflow(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.agentflow.map(model => @render.Diagram::AgentFlow(model))
+    }
+    Er(ast) => {
+      let converted = to_er(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.er.map(model => @render.Diagram::Er(model))
+    }
+    Requirement(ast) => {
+      let converted = to_requirement(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.requirement.map(model => @render.Diagram::Requirement(model))
+    }
+    GitGraph(ast) => {
+      let converted = to_gitgraph(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.gitgraph.map(model => @render.Diagram::GitGraph(model))
+    }
+    C4(ast) => {
+      let converted = to_c4(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.c4.map(model => @render.Diagram::C4(model))
+    }
     Sequence(ast) => {
       let converted = to_sequence(ast)
       for d in converted.diagnostics {

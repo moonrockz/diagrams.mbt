@@ -1,0 +1,148 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/requirement"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn validate(RequirementDiagram, nodes_limit? : Int32, relationships_limit? : Int32, work_limit? : Int32) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Element {
+  id : String
+  name : String
+  element_type : String?
+  doc_ref : String?
+  placement : @grid.CellPlacement?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Element::equal(Self, Self) -> Bool
+pub fn Element::new(String, name? : String, element_type? : String, doc_ref? : String, placement? : @grid.CellPlacement, origin? : @flowchart.SourceBinding) -> Self
+pub fn Element::not_equal(Self, Self) -> Bool
+pub fn Element::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Relationship {
+  id : String
+  source : String
+  target : String
+  kind : RelationshipKind
+  origin : @flowchart.SourceBinding?
+}
+pub fn Relationship::equal(Self, Self) -> Bool
+pub fn Relationship::new(String, String, String, kind? : RelationshipKind, origin? : @flowchart.SourceBinding) -> Self
+pub fn Relationship::not_equal(Self, Self) -> Bool
+pub fn Relationship::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RelationshipKind {
+  Contains
+  Copies
+  Derives
+  Satisfies
+  Verifies
+  Refines
+  Traces
+  Unsupported(String)
+}
+pub fn RelationshipKind::equal(Self, Self) -> Bool
+pub fn RelationshipKind::not_equal(Self, Self) -> Bool
+pub fn RelationshipKind::parse(String) -> Self
+pub fn RelationshipKind::to_repr(Self) -> @debug.Repr
+pub fn RelationshipKind::token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Requirement {
+  id : String
+  name : String
+  kind : RequirementKind
+  req_id : String?
+  text : String?
+  risk : RiskLevel?
+  verify_method : VerifyMethod?
+  placement : @grid.CellPlacement?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Requirement::equal(Self, Self) -> Bool
+pub fn Requirement::new(String, name? : String, kind? : RequirementKind, req_id? : String, text? : String, risk? : RiskLevel, verify_method? : VerifyMethod, placement? : @grid.CellPlacement, origin? : @flowchart.SourceBinding) -> Self
+pub fn Requirement::not_equal(Self, Self) -> Bool
+pub fn Requirement::to_repr(Self) -> @debug.Repr
+pub fn Requirement::with_text(Self, String?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct RequirementDiagram {
+  id : String
+  direction : @flowchart.Direction
+  requirements : ReadOnlyArray[Requirement]
+  elements : ReadOnlyArray[Element]
+  relationships : ReadOnlyArray[Relationship]
+  title : String?
+  accessibility_title : String?
+  accessibility_description : String?
+  grid : @grid.GridSpec?
+}
+pub fn RequirementDiagram::equal(Self, Self) -> Bool
+pub fn RequirementDiagram::new(String, ArrayView[Requirement], ArrayView[Element], ArrayView[Relationship], direction? : @flowchart.Direction, title? : String, accessibility_title? : String, accessibility_description? : String, grid? : @grid.GridSpec) -> Self
+pub fn RequirementDiagram::not_equal(Self, Self) -> Bool
+pub fn RequirementDiagram::to_repr(Self) -> @debug.Repr
+pub fn RequirementDiagram::with_elements(Self, ArrayView[Element]) -> Self
+pub fn RequirementDiagram::with_grid(Self, @grid.GridSpec?) -> Self
+pub fn RequirementDiagram::with_relationships(Self, ArrayView[Relationship]) -> Self
+pub fn RequirementDiagram::with_requirements(Self, ArrayView[Requirement]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RequirementKind {
+  Requirement
+  Functional
+  Interface
+  Performance
+  Physical
+  DesignConstraint
+  Unsupported(String)
+}
+pub fn RequirementKind::equal(Self, Self) -> Bool
+pub fn RequirementKind::keyword(Self) -> String
+pub fn RequirementKind::not_equal(Self, Self) -> Bool
+pub fn RequirementKind::parse(String) -> Self
+pub fn RequirementKind::stereotype(Self) -> String
+pub fn RequirementKind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RiskLevel {
+  Low
+  Medium
+  High
+  Unsupported(String)
+}
+pub fn RiskLevel::equal(Self, Self) -> Bool
+pub fn RiskLevel::not_equal(Self, Self) -> Bool
+pub fn RiskLevel::parse(String) -> Self
+pub fn RiskLevel::to_repr(Self) -> @debug.Repr
+pub fn RiskLevel::token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VerifyMethod {
+  Analysis
+  Inspection
+  Test
+  Demonstration
+  Unsupported(String)
+}
+pub fn VerifyMethod::equal(Self, Self) -> Bool
+pub fn VerifyMethod::not_equal(Self, Self) -> Bool
+pub fn VerifyMethod::parse(String) -> Self
+pub fn VerifyMethod::to_repr(Self) -> @debug.Repr
+pub fn VerifyMethod::token(Self) -> String
+
+// Type aliases
+
+// Traits

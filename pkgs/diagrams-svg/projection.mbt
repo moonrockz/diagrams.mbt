@@ -198,6 +198,35 @@ fn baseline_family(
     Bpmn(Node(node)) => Some(@support.bpmn_family(node.kind))
     Architecture(Service(_)) => Some(Backend)
     Architecture(Group(_)) => Some(External)
+    AgentFlow(Step(s)) =>
+      match s.kind {
+        Input => Some(Frontend)
+        Task => Some(Backend)
+        Tool => Some(Cloud)
+        Decision => Some(Security)
+        RefDoc => Some(Database)
+        Unsupported(_) => Some(External)
+      }
+    AgentFlow(Connector(_)) => Some(MessageBus)
+    AgentFlow(Flow(_)) => Some(External)
+    Er(Entity(_)) => Some(Database)
+    Requirement(Requirement(_)) => Some(Security)
+    Requirement(Element(_)) => Some(Backend)
+    GitGraph(Branch(_)) => Some(Cloud)
+    GitGraph(Commit(_)) => Some(Backend)
+    C4(Boundary(_)) => Some(External)
+    C4(Element(e)) =>
+      if e.external {
+        Some(External)
+      } else {
+        match e.kind {
+          Person => Some(Frontend)
+          SystemDb | ContainerDb | ComponentDb => Some(Database)
+          SystemQueue | ContainerQueue | ComponentQueue => Some(MessageBus)
+          DeploymentNode => Some(Cloud)
+          System | Container | Component => Some(Backend)
+        }
+      }
     Sequence(Participant(participant)) => {
       // The painter cycles plain participants through families in the model
       // order of the diagram that it lays out, not in containment order.

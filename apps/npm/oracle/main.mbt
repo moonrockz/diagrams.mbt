@@ -104,6 +104,37 @@ fn convert(ast : @mermaid.ParsedDiagram) -> (String, Json) {
         "toState",
         @codec.encode__diagrams_mermaid__state_conversion(@mermaid.to_state(d)),
       )
+    AgentFlow(d) =>
+      (
+        "toAgentflow",
+        @codec.encode__diagrams_mermaid__agent_flow_conversion(
+          @mermaid.to_agentflow(d),
+        ),
+      )
+    Er(d) =>
+      (
+        "toEr",
+        @codec.encode__diagrams_mermaid__er_conversion(@mermaid.to_er(d)),
+      )
+    Requirement(d) =>
+      (
+        "toRequirement",
+        @codec.encode__diagrams_mermaid__requirement_conversion(
+          @mermaid.to_requirement(d),
+        ),
+      )
+    GitGraph(d) =>
+      (
+        "toGitgraph",
+        @codec.encode__diagrams_mermaid__git_graph_conversion(
+          @mermaid.to_gitgraph(d),
+        ),
+      )
+    C4(d) =>
+      (
+        "toC4",
+        @codec.encode__diagrams_mermaid__c4_conversion(@mermaid.to_c4(d)),
+      )
     Flowchart(d) =>
       (
         "toFlowchart",

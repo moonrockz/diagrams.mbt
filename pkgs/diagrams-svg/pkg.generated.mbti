@@ -4,24 +4,35 @@ package "moonrockz/diagrams-svg"
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams-svg/agentflow-layout",
   "moonrockz/diagrams-svg/architecture-layout",
   "moonrockz/diagrams-svg/bpmn-layout",
+  "moonrockz/diagrams-svg/c4-layout",
   "moonrockz/diagrams-svg/data-tree-layout",
+  "moonrockz/diagrams-svg/er-layout",
   "moonrockz/diagrams-svg/flowchart-layout",
+  "moonrockz/diagrams-svg/gitgraph-layout",
   "moonrockz/diagrams-svg/railroad-layout",
+  "moonrockz/diagrams-svg/requirement-layout",
   "moonrockz/diagrams-svg/state-layout",
   "moonrockz/diagrams-svg/swimlane-layout",
   "moonrockz/diagrams-svg/theme",
+  "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/animation",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/c4",
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
+  "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/gitgraph",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/projection",
   "moonrockz/diagrams/railroad-trace",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
   "moonrockz/diagrams/swimlane",
@@ -38,19 +49,29 @@ pub fn flowchart_path(@flowchart-layout.Connection) -> String
 
 pub fn inspect_connectors(String) -> ReadOnlyArray[ResolvedConnector]
 
+pub fn render_agentflow(@agentflow.AgentFlow, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @agentflow-layout.Limits, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> @render.Rendered
+
 pub fn render_architecture(@architecture.Architecture, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @architecture-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
+
+pub fn render_c4(@c4.C4Diagram, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @c4-layout.Limits, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> @render.Rendered
 
 pub fn render_data_tree(@data-tree.DataTree, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @data-tree-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
 
 pub fn render_ebnf(@ebnf.Grammar, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @railroad-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions) -> @render.Rendered
 
-pub fn render_flowchart(@flowchart.Flowchart, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @flowchart-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
+pub fn render_er(@er.ErDiagram, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @er-layout.Limits, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> @render.Rendered
+
+pub fn render_flowchart(@flowchart.Flowchart, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @flowchart-layout.Limits, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> @render.Rendered
+
+pub fn render_gitgraph(@gitgraph.GitGraph, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @gitgraph-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
 
 pub fn render_regex(@regex.Regex, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @railroad-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions) -> @render.Rendered
 
+pub fn render_requirement(@requirement.RequirementDiagram, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @requirement-layout.Limits, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> @render.Rendered
+
 pub fn render_sequence(@sequence.Sequence, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, connectors? : ConnectorOptions) -> String
 
-pub fn render_state(@state.StateDiagram, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @state-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
+pub fn render_state(@state.StateDiagram, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @state-layout.Limits, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> @render.Rendered
 
 pub fn render_swimlane(@swimlane.Swimlane, theme? : @theme.Theme, mode? : Mode, id_prefix? : String, limits? : @swimlane-layout.Limits, connectors? : ConnectorOptions) -> @render.Rendered
 
@@ -191,6 +212,7 @@ pub fn ConnectorStyle::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug)
 pub(all) enum CrossingMode {
   Bridge
+  Gap
   Plain
 }
 pub fn CrossingMode::equal(Self, Self) -> Bool
@@ -225,6 +247,11 @@ pub(all) enum NodeBindingKind {
   Flowchart(String)
   State(String)
   Architecture(String)
+  AgentFlow(String)
+  Er(String)
+  Requirement(String)
+  GitGraph(String)
+  C4(String)
   RailroadTerm(String)
   DataRow(String)
   DataBox(String)
@@ -311,16 +338,22 @@ pub struct SvgRenderer {
   bpmn_policy : @bpmn.GeometryPolicy
   bpmn_limits : @bpmn-layout.Limits
   architecture_limits : @architecture-layout.Limits
+  agentflow_limits : @agentflow-layout.Limits
+  er_limits : @er-layout.Limits
+  requirement_limits : @requirement-layout.Limits
+  gitgraph_limits : @gitgraph-layout.Limits
+  c4_limits : @c4-layout.Limits
   swimlane_limits : @swimlane-layout.Limits
   state_limits : @state-layout.Limits
   flowchart_limits : @flowchart-layout.Limits
   railroad_limits : @railroad-layout.Limits
   data_tree_limits : @data-tree-layout.Limits
   connectors : ConnectorOptions
+  grid_policy : @grid.GridPolicy
   trace : TraceHighlight?
 }
 pub fn SvgRenderer::connector_geometry(Self, @render.Diagram) -> ConnectorGeometry
-pub fn SvgRenderer::new(theme? : @theme.Theme, mode? : Mode, id_prefix? : String, bpmn_policy? : @bpmn.GeometryPolicy, bpmn_limits? : @bpmn-layout.Limits, architecture_limits? : @architecture-layout.Limits, swimlane_limits? : @swimlane-layout.Limits, state_limits? : @state-layout.Limits, flowchart_limits? : @flowchart-layout.Limits, railroad_limits? : @railroad-layout.Limits, data_tree_limits? : @data-tree-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions) -> Self
+pub fn SvgRenderer::new(theme? : @theme.Theme, mode? : Mode, id_prefix? : String, bpmn_policy? : @bpmn.GeometryPolicy, bpmn_limits? : @bpmn-layout.Limits, architecture_limits? : @architecture-layout.Limits, agentflow_limits? : @agentflow-layout.Limits, er_limits? : @er-layout.Limits, requirement_limits? : @requirement-layout.Limits, gitgraph_limits? : @gitgraph-layout.Limits, c4_limits? : @c4-layout.Limits, swimlane_limits? : @swimlane-layout.Limits, state_limits? : @state-layout.Limits, flowchart_limits? : @flowchart-layout.Limits, railroad_limits? : @railroad-layout.Limits, data_tree_limits? : @data-tree-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> Self
 pub fn SvgRenderer::render(Self, @render.Diagram) -> @render.Rendered
 pub fn SvgRenderer::render_scene(Self, ResolvedScene) -> @render.Rendered
 pub fn[P : @railroad-trace.RailroadTraceProvider] SvgRenderer::render_traced(Self, @render.Diagram, P, String, start_rule? : String, limits? : @railroad-trace.TraceLimits, attempts? : ArrayView[String], matched? : ChannelStyle, not_matched? : ChannelStyle, taken? : ChannelStyle, failure? : ChannelStyle) -> TracedRender

@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/gitgraph-syntax"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/gitgraph-ast",
+  "moonrockz/diagrams-mermaid/gitgraph-cst",
+  "moonrockz/diagrams-mermaid/limits",
+}
+
+// Values
+pub fn parse_ast(String, limits? : @limits.GitGraphLimits) -> ParseAstResult
+
+pub fn parse_cst(String, limits? : @limits.GitGraphLimits) -> ParseCstResult
+
+// Errors
+
+// Types and methods
+pub struct ParseAstResult {
+  document : @gitgraph-ast.Document?
+  cst : @gitgraph-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub struct ParseCstResult {
+  cst : @gitgraph-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+// Type aliases
+
+// Traits

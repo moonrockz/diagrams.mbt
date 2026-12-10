@@ -17,6 +17,11 @@ pub(all) enum NodeBindingKind {
   Flowchart(String)
   State(String)
   Architecture(String)
+  AgentFlow(String)
+  Er(String)
+  Requirement(String)
+  GitGraph(String)
+  C4(String)
   /// A railroad term group, by term identity.
   RailroadTerm(String)
   /// A data member row, by member identity.
@@ -214,6 +219,11 @@ pub fn SvgRenderer::scene(
   }
   let catalog_result = match diagram {
     Architecture(view) => @animation.Catalog::architecture(view, limits~)
+    AgentFlow(view) => @animation.Catalog::agentflow(view, limits~)
+    Er(view) => @animation.Catalog::er(view, limits~)
+    Requirement(view) => @animation.Catalog::requirement(view, limits~)
+    GitGraph(view) => @animation.Catalog::gitgraph(view, limits~)
+    C4(view) => @animation.Catalog::c4(view, limits~)
     Swimlane(view) => @animation.Catalog::swimlane(view, limits~)
     Flowchart(view) => @animation.Catalog::flowchart(view, limits~)
     State(view) => @animation.Catalog::state(view, limits~)
@@ -273,6 +283,266 @@ pub fn SvgRenderer::scene(
       }
       for node in catalog.graph.nodes {
         nodes.push({ endpoint: node.id, kind: Architecture(node.id), })
+      }
+      (rendered, false)
+    }
+    AgentFlow(view) => {
+      let result = @agentflow_layout.layout(
+        view,
+        limits=self.agentflow_limits.with_minimum_approach(
+          self.connectors.minimum_approach,
+        ),
+        grid_policy=self.grid_policy,
+      )
+      guard result.geometry is Some(geometry) else {
+        return { scene: None, diagnostics: result.diagnostics, }
+      }
+      let rendered = paint_agentflow(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.agentflow_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+        geometry~,
+      )
+      if rendered.output == None {
+        return { scene: None, diagnostics: rendered.diagnostics, }
+      }
+      let edges = Map([])
+      for edge in geometry.connections {
+        edges[edge.edge.id] = edge
+      }
+      for occurrence in catalog.occurrences {
+        guard occurrence.kind is AgentFlow(edge) &&
+          edges.get(edge.id) is Some(drawn) else {
+          return failed(
+            "animation/binding-mismatch", "An agentflow edge has no rendered path",
+          )
+        }
+        let path = StringBuilder()
+        for i, p in drawn.line {
+          path.write_string(
+            "\{if i == 0 { "M" } else { " L" }}\{@support.svg_number(p.x)} \{@support.svg_number(p.y)}",
+          )
+        }
+        let path_str = path.to_string()
+        if path_str.length() > output_units {
+          return failed(
+            "animation/scene-limit", "AgentFlow scene path exceeds output limit",
+          )
+        }
+        paths.push((occurrence, path_str))
+      }
+      for node in catalog.graph.nodes {
+        nodes.push({ endpoint: node.id, kind: AgentFlow(node.id), })
+      }
+      (rendered, false)
+    }
+    Er(view) => {
+      let result = @er_layout.layout(
+        view,
+        limits=self.er_limits.with_minimum_approach(
+          self.connectors.minimum_approach,
+        ),
+        grid_policy=self.grid_policy,
+      )
+      guard result.geometry is Some(geometry) else {
+        return { scene: None, diagnostics: result.diagnostics, }
+      }
+      let rendered = paint_er(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.er_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+        geometry~,
+      )
+      if rendered.output == None {
+        return { scene: None, diagnostics: rendered.diagnostics, }
+      }
+      let rels = Map([])
+      for conn in geometry.connections {
+        rels[conn.relationship.id] = conn
+      }
+      for occurrence in catalog.occurrences {
+        guard occurrence.kind is Er(rel) && rels.get(rel.id) is Some(drawn) else {
+          return failed(
+            "animation/binding-mismatch", "An ER relationship has no rendered path",
+          )
+        }
+        let path = StringBuilder()
+        for i, p in drawn.line {
+          path.write_string(
+            "\{if i == 0 { "M" } else { " L" }}\{@support.svg_number(p.x)} \{@support.svg_number(p.y)}",
+          )
+        }
+        let path_str = path.to_string()
+        if path_str.length() > output_units {
+          return failed(
+            "animation/scene-limit", "ER scene path exceeds output limit",
+          )
+        }
+        paths.push((occurrence, path_str))
+      }
+      for node in catalog.graph.nodes {
+        nodes.push({ endpoint: node.id, kind: Er(node.id), })
+      }
+      (rendered, false)
+    }
+    Requirement(view) => {
+      let result = @requirement_layout.layout(
+        view,
+        limits=self.requirement_limits.with_minimum_approach(
+          self.connectors.minimum_approach,
+        ),
+        grid_policy=self.grid_policy,
+      )
+      guard result.geometry is Some(geometry) else {
+        return { scene: None, diagnostics: result.diagnostics, }
+      }
+      let rendered = paint_requirement(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.requirement_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+        geometry~,
+      )
+      if rendered.output == None {
+        return { scene: None, diagnostics: rendered.diagnostics, }
+      }
+      let rels = Map([])
+      for conn in geometry.connections {
+        rels[conn.relationship.id] = conn
+      }
+      for occurrence in catalog.occurrences {
+        guard occurrence.kind is Requirement(rel) &&
+          rels.get(rel.id) is Some(drawn) else {
+          return failed(
+            "animation/binding-mismatch", "A Requirement relationship has no rendered path",
+          )
+        }
+        let path = StringBuilder()
+        for i, p in drawn.line {
+          path.write_string(
+            "\{if i == 0 { "M" } else { " L" }}\{@support.svg_number(p.x)} \{@support.svg_number(p.y)}",
+          )
+        }
+        let path_str = path.to_string()
+        if path_str.length() > output_units {
+          return failed(
+            "animation/scene-limit", "Requirement scene path exceeds output limit",
+          )
+        }
+        paths.push((occurrence, path_str))
+      }
+      for node in catalog.graph.nodes {
+        nodes.push({ endpoint: node.id, kind: Requirement(node.id), })
+      }
+      (rendered, false)
+    }
+    GitGraph(view) => {
+      let result = @gitgraph_layout.layout(
+        view,
+        limits=self.gitgraph_limits.with_minimum_approach(
+          self.connectors.minimum_approach,
+        ),
+      )
+      guard result.geometry is Some(geometry) else {
+        return { scene: None, diagnostics: result.diagnostics, }
+      }
+      let rendered = paint_gitgraph(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.gitgraph_limits,
+        connectors=self.connectors,
+        geometry~,
+      )
+      if rendered.output == None {
+        return { scene: None, diagnostics: rendered.diagnostics, }
+      }
+      let conns = Map([])
+      for conn in geometry.connectors {
+        conns[conn.edge.id] = conn
+      }
+      for occurrence in catalog.occurrences {
+        guard occurrence.kind is GitGraph(edge) &&
+          conns.get(edge.id) is Some(drawn) else {
+          return failed(
+            "animation/binding-mismatch", "A GitGraph edge has no rendered path",
+          )
+        }
+        let path_str = gitgraph_connector_path(drawn.points)
+        if path_str.length() > output_units {
+          return failed(
+            "animation/scene-limit", "GitGraph scene path exceeds output limit",
+          )
+        }
+        paths.push((occurrence, path_str))
+      }
+      for node in catalog.graph.nodes {
+        nodes.push({ endpoint: node.id, kind: GitGraph(node.id), })
+      }
+      (rendered, false)
+    }
+    C4(view) => {
+      let result = @c4_layout.layout(
+        view,
+        limits=self.c4_limits.with_minimum_approach(
+          self.connectors.minimum_approach,
+        ),
+        grid_policy=self.grid_policy,
+      )
+      guard result.geometry is Some(geometry) else {
+        return { scene: None, diagnostics: result.diagnostics, }
+      }
+      let rendered = paint_c4(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.c4_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+        geometry~,
+      )
+      if rendered.output == None {
+        return { scene: None, diagnostics: rendered.diagnostics, }
+      }
+      let rels = Map([])
+      for conn in geometry.connections {
+        rels[conn.relationship.id] = conn
+      }
+      for occurrence in catalog.occurrences {
+        guard occurrence.kind is C4(rel) && rels.get(rel.id) is Some(drawn) else {
+          return failed(
+            "animation/binding-mismatch", "A C4 relationship has no rendered path",
+          )
+        }
+        let path = StringBuilder()
+        for i, p in drawn.line {
+          path.write_string(
+            "\{if i == 0 { "M" } else { " L" }}\{@support.svg_number(p.x)} \{@support.svg_number(p.y)}",
+          )
+        }
+        let path_str = path.to_string()
+        if path_str.length() > output_units {
+          return failed(
+            "animation/scene-limit", "C4 scene path exceeds output limit",
+          )
+        }
+        paths.push((occurrence, path_str))
+      }
+      for node in catalog.graph.nodes {
+        nodes.push({ endpoint: node.id, kind: C4(node.id), })
       }
       (rendered, false)
     }

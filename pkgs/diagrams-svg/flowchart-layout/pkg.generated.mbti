@@ -7,12 +7,13 @@ import {
   "moonrockz/diagrams-svg/swimlane-layout",
   "moonrockz/diagrams-svg/theme",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
 }
 
 // Values
 pub fn check(Geometry, @theme.Palette, work_limit? : Int32) -> ReadOnlyArray[@swimlane-layout.Finding]
 
-pub fn layout(@flowchart.Flowchart, limits? : Limits, ordered_scopes? : ArrayView[(String, @flowchart.Direction)], region_directions? : ArrayView[(String, @flowchart.Direction)], scope_padding? : Double) -> Result
+pub fn layout(@flowchart.Flowchart, limits? : Limits, ordered_scopes? : ArrayView[(String, @flowchart.Direction)], region_directions? : ArrayView[(String, @flowchart.Direction)], scope_padding? : Double, grid_policy? : @grid.GridPolicy) -> Result
 
 // Errors
 

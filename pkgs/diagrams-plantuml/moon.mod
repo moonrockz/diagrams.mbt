@@ -1,10 +1,10 @@
 name = "moonrockz/diagrams-plantuml"
 
-version = "0.7.0"
+version = "0.8.0"
 
 import {
-  "moonrockz/diagrams@0.7.0",
-  "moonrockz/diagrams-svg@0.7.0",
+  "moonrockz/diagrams@0.8.0",
+  "moonrockz/diagrams-svg@0.8.0",
 }
 
 description = "PlantUML for diagrams.mbt: native state, activity, regex, EBNF, JSON and YAML readers, writers and conversion to diagram models"

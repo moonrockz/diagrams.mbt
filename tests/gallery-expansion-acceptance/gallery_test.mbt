@@ -42,6 +42,16 @@ fn gallery_model(example : GalleryCase) -> @render.Diagram raise {
         Architecture(
           @mermaid.to_architecture(ast, id=example.id).architecture.unwrap(),
         )
+      AgentFlow(ast) =>
+        AgentFlow(@mermaid.to_agentflow(ast, id=example.id).agentflow.unwrap())
+      Er(ast) => Er(@mermaid.to_er(ast, id=example.id).er.unwrap())
+      Requirement(ast) =>
+        Requirement(
+          @mermaid.to_requirement(ast, id=example.id).requirement.unwrap(),
+        )
+      GitGraph(ast) =>
+        GitGraph(@mermaid.to_gitgraph(ast, id=example.id).gitgraph.unwrap())
+      C4(ast) => C4(@mermaid.to_c4(ast, id=example.id).c4.unwrap())
       Swimlane(ast) =>
         Swimlane(@mermaid.to_swimlane(ast, id=example.id).swimlane.unwrap())
       Flowchart(ast) =>

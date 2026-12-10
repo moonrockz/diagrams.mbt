@@ -1,0 +1,55 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/c4-ast"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/c4",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Document {
+  front_matter : String?
+  header : String
+  kind : @c4.C4Kind
+  header_span : @diagrams.Span?
+  statements : ReadOnlyArray[Statement]
+}
+pub fn Document::equal(Self, Self) -> Bool
+pub fn Document::new(ArrayView[Statement], header? : String, kind? : @c4.C4Kind, header_span? : @diagrams.Span, front_matter? : String) -> Self
+pub fn Document::not_equal(Self, Self) -> Bool
+pub fn Document::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MacroArg {
+  name : String?
+  value : String
+}
+pub fn MacroArg::equal(Self, Self) -> Bool
+pub fn MacroArg::not_equal(Self, Self) -> Bool
+pub fn MacroArg::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Statement {
+  MacroCall(String, ReadOnlyArray[MacroArg], @diagrams.Span)
+  BoundaryOpen(String, ReadOnlyArray[MacroArg], @diagrams.Span)
+  BoundaryClose(@diagrams.Span)
+  Title(String, @diagrams.Span)
+  AccTitle(String, @diagrams.Span)
+  AccDescr(String, @diagrams.Span)
+  Directive(String, @diagrams.Span)
+  Comment(String, @diagrams.Span)
+  Error(String, @diagrams.Span)
+}
+pub fn Statement::equal(Self, Self) -> Bool
+pub fn Statement::not_equal(Self, Self) -> Bool
+pub fn Statement::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

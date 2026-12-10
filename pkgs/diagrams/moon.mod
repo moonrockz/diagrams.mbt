@@ -1,6 +1,6 @@
 name = "moonrockz/diagrams"
 
-version = "0.7.0"
+version = "0.8.0"
 
 description = "Diagramming for MoonBit: Mermaid, PlantUML, Draw.io, Graphviz DOT and more"
 

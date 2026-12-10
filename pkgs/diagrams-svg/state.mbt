@@ -8,7 +8,14 @@ fn paint_state(
   geometry? : @state_layout.Geometry,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
   overrides~ : Overrides = Overrides::none(),
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> @render.Rendered {
+  let active_grid : @grid.GridSpec? = match grid_policy {
+    Auto => view.grid
+    Ignore => None
+    Force(spec) => Some(spec)
+  }
+  let connectors = effective_grid_connectors(active_grid, connectors)
   if !connector_options_valid(connectors) {
     return @render.Rendered::failed("image/svg+xml", [
       @diagrams.Diagnostic::error(
@@ -25,7 +32,7 @@ fn paint_state(
   let geometry = match geometry {
     Some(geometry) => geometry
     None => {
-      let result = @state_layout.layout(view, limits~)
+      let result = @state_layout.layout(view, limits~, grid_policy~)
       guard result.geometry is Some(geometry) else {
         return @render.Rendered::failed("image/svg+xml", result.diagnostics[:])
       }
@@ -89,8 +96,9 @@ pub fn render_state(
   id_prefix? : String,
   limits~ : @state_layout.Limits = @state_layout.Limits::new(),
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> @render.Rendered {
-  paint_state(view, theme, mode, id_prefix, limits, connectors~)
+  paint_state(view, theme, mode, id_prefix, limits, connectors~, grid_policy~)
 }
 
 ///|

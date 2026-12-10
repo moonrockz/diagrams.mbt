@@ -3,6 +3,7 @@ import {
   "moonrockz/diagrams-mermaid/limits",
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/flowchart" @model,
   "moonrockz/diagrams-mermaid/flowchart-ast" @flow_ast,
   "moonrockz/diagrams-mermaid/swimlane-ast" @ast,

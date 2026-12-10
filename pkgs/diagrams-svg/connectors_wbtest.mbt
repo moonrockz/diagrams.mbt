@@ -556,3 +556,20 @@ test "maximum integer work limits cannot wrap their counters" {
     assert_eq(work.crossings, maximum)
   }
 }
+
+///|
+test "gap crossings cut underpass mask without adding bridge arches" {
+  let diagnostics : Array[@diagrams.Diagnostic] = []
+  let result = finalize_connectors(
+    crossing_fixture(),
+    ConnectorOptions::new(crossing=Gap),
+    diagnostics,
+  )
+  assert_eq(diagnostics.length(), 0)
+  let svg = @writer.to_string(result.unwrap())
+  let paths = inspect_connectors(svg)
+  assert_eq(paths.length(), 2)
+  assert_true(svg.contains("<mask "))
+  assert_true(paths.iter().any(p => p.mask is Some(_)))
+  assert_true(paths.iter().all(p => p.path == p.route))
+}

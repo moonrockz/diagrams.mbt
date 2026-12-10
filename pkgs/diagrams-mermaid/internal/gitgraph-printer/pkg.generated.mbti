@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/gitgraph-printer"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/gitgraph-ast",
+  "moonrockz/diagrams-mermaid/limits",
+}
+
+// Values
+pub fn print(@gitgraph-ast.Document, limits? : @limits.GitGraphLimits) -> Result[String, ReadOnlyArray[@diagrams.Diagnostic]]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

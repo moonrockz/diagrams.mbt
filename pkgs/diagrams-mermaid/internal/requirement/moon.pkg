@@ -1,0 +1,9 @@
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+  "moonrockz/diagrams/requirement" @requirement_model,
+  "moonrockz/diagrams-mermaid/internal/metadata",
+  "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/requirement-ast" @requirement_ast,
+}

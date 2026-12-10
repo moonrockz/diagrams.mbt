@@ -1,0 +1,113 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/er"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn validate(ErDiagram, entities_limit? : Int32, relationships_limit? : Int32, work_limit? : Int32) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Attribute {
+  type_name : String
+  name : String
+  keys : ReadOnlyArray[KeyKind]
+  comment : String?
+}
+pub fn Attribute::equal(Self, Self) -> Bool
+pub fn Attribute::new(String, String, keys? : ArrayView[KeyKind], comment? : String) -> Self
+pub fn Attribute::not_equal(Self, Self) -> Bool
+pub fn Attribute::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Cardinality {
+  ZeroOrOne
+  ExactlyOne
+  ZeroOrMore
+  OneOrMore
+}
+pub fn Cardinality::equal(Self, Self) -> Bool
+pub fn Cardinality::left_token(Self) -> String
+pub fn Cardinality::not_equal(Self, Self) -> Bool
+pub fn Cardinality::right_token(Self) -> String
+pub fn Cardinality::short_label(Self) -> String
+pub fn Cardinality::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Entity {
+  id : String
+  label : String?
+  attributes : ReadOnlyArray[Attribute]
+  placement : @grid.CellPlacement?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Entity::display_name(Self) -> String
+pub fn Entity::equal(Self, Self) -> Bool
+pub fn Entity::new(String, label? : String, attributes? : ArrayView[Attribute], placement? : @grid.CellPlacement, origin? : @flowchart.SourceBinding) -> Self
+pub fn Entity::not_equal(Self, Self) -> Bool
+pub fn Entity::to_repr(Self) -> @debug.Repr
+pub fn Entity::with_attributes(Self, ArrayView[Attribute]) -> Self
+pub fn Entity::with_label(Self, String?) -> Self
+pub fn Entity::with_placement(Self, @grid.CellPlacement?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct ErDiagram {
+  id : String
+  direction : @flowchart.Direction
+  entities : ReadOnlyArray[Entity]
+  relationships : ReadOnlyArray[Relationship]
+  title : String?
+  accessibility_title : String?
+  accessibility_description : String?
+  grid : @grid.GridSpec?
+}
+pub fn ErDiagram::equal(Self, Self) -> Bool
+pub fn ErDiagram::new(String, ArrayView[Entity], ArrayView[Relationship], direction? : @flowchart.Direction, title? : String, accessibility_title? : String, accessibility_description? : String, grid? : @grid.GridSpec) -> Self
+pub fn ErDiagram::not_equal(Self, Self) -> Bool
+pub fn ErDiagram::to_repr(Self) -> @debug.Repr
+pub fn ErDiagram::with_entities(Self, ArrayView[Entity]) -> Self
+pub fn ErDiagram::with_grid(Self, @grid.GridSpec?) -> Self
+pub fn ErDiagram::with_relationships(Self, ArrayView[Relationship]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KeyKind {
+  PK
+  FK
+  UK
+  Other(String)
+}
+pub fn KeyKind::equal(Self, Self) -> Bool
+pub fn KeyKind::not_equal(Self, Self) -> Bool
+pub fn KeyKind::parse(String) -> Self
+pub fn KeyKind::to_repr(Self) -> @debug.Repr
+pub fn KeyKind::token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Relationship {
+  id : String
+  left : String
+  right : String
+  left_cardinality : Cardinality
+  right_cardinality : Cardinality
+  identifying : Bool
+  label : String
+  origin : @flowchart.SourceBinding?
+}
+pub fn Relationship::equal(Self, Self) -> Bool
+pub fn Relationship::new(String, String, String, left_cardinality? : Cardinality, right_cardinality? : Cardinality, identifying? : Bool, label? : String, origin? : @flowchart.SourceBinding) -> Self
+pub fn Relationship::not_equal(Self, Self) -> Bool
+pub fn Relationship::to_repr(Self) -> @debug.Repr
+pub fn Relationship::with_label(Self, String) -> Self
+
+// Type aliases
+
+// Traits

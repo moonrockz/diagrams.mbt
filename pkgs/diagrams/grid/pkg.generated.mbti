@@ -1,0 +1,123 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/grid"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn validate(GridSpec, known_targets? : ArrayView[String], limits? : Limits) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+pub fn validate_placement(String, CellPlacement, limits? : Limits) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct CellPlacement {
+  row : Int32?
+  column : Int32?
+  horizontal_align : HorizontalAlign?
+  vertical_align : VerticalAlign?
+}
+pub fn CellPlacement::equal(Self, Self) -> Bool
+pub fn CellPlacement::is_empty(Self) -> Bool
+pub fn CellPlacement::merge(Self, Self) -> Self
+pub fn CellPlacement::new(row? : Int32, column? : Int32, horizontal_align? : HorizontalAlign, vertical_align? : VerticalAlign) -> Self
+pub fn CellPlacement::not_equal(Self, Self) -> Bool
+pub fn CellPlacement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GridCurve {
+  Linear
+  Rounded
+}
+pub fn GridCurve::equal(Self, Self) -> Bool
+pub fn GridCurve::not_equal(Self, Self) -> Bool
+pub fn GridCurve::parse(String) -> Self?
+pub fn GridCurve::to_repr(Self) -> @debug.Repr
+pub fn GridCurve::token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GridPolicy {
+  Auto
+  Ignore
+  Force(GridSpec)
+}
+pub fn GridPolicy::equal(Self, Self) -> Bool
+pub fn GridPolicy::not_equal(Self, Self) -> Bool
+pub fn GridPolicy::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct GridSpec {
+  columns : Int32?
+  column_gap : Double?
+  row_gap : Double?
+  curve : GridCurve?
+  edge_corner_radius : Double?
+  line_hops : LineHopMode?
+  placements : ReadOnlyArray[(String, CellPlacement)]
+}
+pub fn GridSpec::equal(Self, Self) -> Bool
+pub fn GridSpec::new(columns? : Int32, column_gap? : Double, row_gap? : Double, curve? : GridCurve, edge_corner_radius? : Double, line_hops? : LineHopMode, placements? : ArrayView[(String, CellPlacement)]) -> Self
+pub fn GridSpec::not_equal(Self, Self) -> Bool
+pub fn GridSpec::placement(Self, String) -> CellPlacement?
+pub fn GridSpec::to_repr(Self) -> @debug.Repr
+pub fn GridSpec::with_placements(Self, ArrayView[(String, CellPlacement)]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HorizontalAlign {
+  Start
+  Center
+  End
+}
+pub fn HorizontalAlign::equal(Self, Self) -> Bool
+pub fn HorizontalAlign::not_equal(Self, Self) -> Bool
+pub fn HorizontalAlign::parse(String) -> Self?
+pub fn HorizontalAlign::to_repr(Self) -> @debug.Repr
+pub fn HorizontalAlign::token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Limits {
+  cells : Int32
+  max_row : Int32
+  max_column : Int32
+  depth : Int32
+  work : Int32
+  diagnostics : Int32
+}
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::new(cells? : Int32, max_row? : Int32, max_column? : Int32, depth? : Int32, work? : Int32, diagnostics? : Int32) -> Self
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LineHopMode {
+  Arc
+  Gap
+  Off
+}
+pub fn LineHopMode::equal(Self, Self) -> Bool
+pub fn LineHopMode::not_equal(Self, Self) -> Bool
+pub fn LineHopMode::parse(String) -> Self?
+pub fn LineHopMode::to_repr(Self) -> @debug.Repr
+pub fn LineHopMode::token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VerticalAlign {
+  Start
+  Center
+  End
+}
+pub fn VerticalAlign::equal(Self, Self) -> Bool
+pub fn VerticalAlign::not_equal(Self, Self) -> Bool
+pub fn VerticalAlign::parse(String) -> Self?
+pub fn VerticalAlign::to_repr(Self) -> @debug.Repr
+pub fn VerticalAlign::token(Self) -> String
+
+// Type aliases
+
+// Traits

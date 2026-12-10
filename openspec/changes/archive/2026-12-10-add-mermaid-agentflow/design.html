@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-mermaid-agentflow: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+.meta { color: var(--muted); }
+.toc, pre { background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left; }
+</style>
+</head>
+<body>
+<main>
+<h1>add-mermaid-agentflow: design</h1>
+<p class="meta">OpenSpec change | 2026-12-10 | Approved | <a href="proposal.md">proposal.md</a> | <a href="tasks.md">tasks.md</a></p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a>. Mermaid 12 adds <code>agentflow</code> for AI workflows with nested <code>flow ... end</code> containers, external protocol <code>connector</code> nodes, typed semantic steps and <code>@{ ... }</code> metadata. This change adds a dedicated model family, lossless CST/AST, cursor observation, projection, animation and SVG layout with day-1 Grid Layout support.</p>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong> Dedicated immutable <code>agentflow</code> domain model; lossless CST/AST and canonical printer; full <code>observation::Tree</code> cursor/walk/fold, <code>projection</code> and <code>animation</code> integration; deterministic layered and grid SVG rendering.</p>
+<p><strong>Non-goals:</strong> Executing agent prompts, invoking MCP/HTTP endpoints or evaluating decision conditions.</p>
+
+<h2 id="decisions">Decisions</h2>
+<h3 id="af-1">AF-1. Dedicated AgentFlow family (Owner)</h3>
+<p>Define <code>moonrockz/diagrams/agentflow</code> (<code>contract</code> tier) rather than lowering into <code>flowchart</code>. Typed <code>Flow</code>, <code>Step</code>, <code>StepKind::{Input, Task, Tool, Decision, RefDoc, Unsupported}</code>, <code>Connector</code> and <code>EdgeKind::{Sequence, Branch, ConnectorBinding}</code> remain directly inspectable through <code>observation::Cursor</code> and <code>projection</code>.</p>
+
+<h3 id="af-2">AF-2. Token-list lossless CST and typed AST (Call)</h3>
+<p>Follow the <code>state-cst</code> / <code>architecture-cst</code> pattern in <code>diagrams-mermaid/agentflow-cst</code> and <code>agentflow-ast</code> with UTF-16 half-open spans, bounded YAML metadata parsing for <code>@{ ... }</code> and front matter, and idempotent canonical printing.</p>
+
+<h3 id="af-3">AF-3. Layered and GridLayout SVG adaptation (Call)</h3>
+<p>Adapt <code>AgentFlow</code> onto <code>swimlane-layout</code> (default layered mode) and <code>grid-layout</code> (under <code>GridPolicy</code>) via <code>moonrockz/diagrams-svg/agentflow-layout</code> (<code>geometry</code> tier). Map semantic step roles to distinct vector shapes (<code>Input -> lean-r</code>, <code>Task -> rounded</code>, <code>Tool -> subroutine</code>, <code>Decision -> diamond</code>, <code>RefDoc -> doc</code>, <code>Connector -> stadium</code>) and connector bindings to dotted unheaded links.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Arbitrary metadata keys inside <code>@{ ... }</code> blocks vary across Mermaid 12.x updates.</td><td>Retain all key-value pairs as canonical strings while extracting known semantic keys (<code>shape</code>, <code>model</code>, <code>instruction</code>, <code>trigger</code>, <code>protocol</code>, <code>url</code>, <code>row</code>, <code>column</code>).</td></tr>
+<tr><td>Unclosed <code>flow</code> blocks in malformed input.</td><td>Report a diagnostic pointing to the opening <code>flow</code> span and preserve the complete lossless CST.</td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

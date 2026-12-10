@@ -1,12 +1,12 @@
 name = "moonrockz/diagrams-npm"
 
-version = "0.7.0"
+version = "0.8.0"
 
 import {
-  "moonrockz/diagrams@0.7.0",
-  "moonrockz/diagrams-mermaid@0.7.0",
-  "moonrockz/diagrams-svg@0.7.0",
-  "moonrockz/diagrams-tests@0.7.0",
+  "moonrockz/diagrams@0.8.0",
+  "moonrockz/diagrams-mermaid@0.8.0",
+  "moonrockz/diagrams-svg@0.8.0",
+  "moonrockz/diagrams-tests@0.8.0",
   "moonbitlang/async@0.22.11",
 }
 

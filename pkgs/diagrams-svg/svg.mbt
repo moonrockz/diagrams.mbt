@@ -847,6 +847,11 @@ pub struct SvgRenderer {
   bpmn_policy : @bpmn.GeometryPolicy
   bpmn_limits : @bpmn_layout.Limits
   architecture_limits : @architecture_layout.Limits
+  agentflow_limits : @agentflow_layout.Limits
+  er_limits : @er_layout.Limits
+  requirement_limits : @requirement_layout.Limits
+  gitgraph_limits : @gitgraph_layout.Limits
+  c4_limits : @c4_layout.Limits
   swimlane_limits : @swimlane_layout.Limits
   state_limits : @state_layout.Limits
   flowchart_limits : @flowchart_layout.Limits
@@ -855,6 +860,7 @@ pub struct SvgRenderer {
   /// Supplied trace evidence for regex and EBNF static highlights. It is part
   /// of canonical output; no provider is invoked.
   connectors : ConnectorOptions
+  grid_policy : @grid.GridPolicy
   trace : TraceHighlight?
 }
 
@@ -866,6 +872,11 @@ pub fn SvgRenderer::new(
   bpmn_policy~ : @bpmn.GeometryPolicy = PreferDi,
   bpmn_limits~ : @bpmn_layout.Limits = @bpmn_layout.Limits::new(),
   architecture_limits~ : @architecture_layout.Limits = @architecture_layout.Limits::new(),
+  agentflow_limits~ : @agentflow_layout.Limits = @agentflow_layout.Limits::new(),
+  er_limits~ : @er_layout.Limits = @er_layout.Limits::new(),
+  requirement_limits~ : @requirement_layout.Limits = @requirement_layout.Limits::new(),
+  gitgraph_limits~ : @gitgraph_layout.Limits = @gitgraph_layout.Limits::new(),
+  c4_limits~ : @c4_layout.Limits = @c4_layout.Limits::new(),
   swimlane_limits~ : @swimlane_layout.Limits = @swimlane_layout.Limits::new(),
   state_limits~ : @state_layout.Limits = @state_layout.Limits::new(),
   flowchart_limits~ : @flowchart_layout.Limits = @flowchart_layout.Limits::new(),
@@ -873,6 +884,7 @@ pub fn SvgRenderer::new(
   data_tree_limits~ : @data_tree_layout.Limits = @data_tree_layout.Limits::new(),
   trace? : TraceHighlight,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> SvgRenderer {
   {
     theme,
@@ -881,6 +893,11 @@ pub fn SvgRenderer::new(
     bpmn_policy,
     bpmn_limits,
     architecture_limits,
+    agentflow_limits,
+    er_limits,
+    requirement_limits,
+    gitgraph_limits,
+    c4_limits,
     swimlane_limits,
     flowchart_limits,
     state_limits,
@@ -888,6 +905,7 @@ pub fn SvgRenderer::new(
     data_tree_limits,
     trace,
     connectors,
+    grid_policy,
   }
 }
 
@@ -934,6 +952,55 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.architecture_limits,
         connectors=self.connectors,
       )
+    AgentFlow(view) =>
+      paint_agentflow(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.agentflow_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+      )
+    Er(view) =>
+      paint_er(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.er_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+      )
+    Requirement(view) =>
+      paint_requirement(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.requirement_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+      )
+    GitGraph(view) =>
+      paint_gitgraph(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.gitgraph_limits,
+        connectors=self.connectors,
+      )
+    C4(view) =>
+      paint_c4(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.c4_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+      )
     Swimlane(s) =>
       paint_swimlane(
         s,
@@ -951,6 +1018,7 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.id_prefix,
         self.state_limits,
         connectors=self.connectors,
+        grid_policy=self.grid_policy,
       )
     Flowchart(view) =>
       paint_flowchart(
@@ -960,6 +1028,7 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.id_prefix,
         self.flowchart_limits,
         connectors=self.connectors,
+        grid_policy=self.grid_policy,
       )
     Regex(_) | Ebnf(_) => paint_railroad(diagram, self).rendered
     DataTree(tree) =>
@@ -1011,6 +1080,7 @@ fn SvgRenderer::paint_with(
         self.state_limits,
         connectors=self.connectors,
         overrides~,
+        grid_policy=self.grid_policy,
       )
     Flowchart(view) =>
       paint_flowchart(
@@ -1021,6 +1091,7 @@ fn SvgRenderer::paint_with(
         self.flowchart_limits,
         connectors=self.connectors,
         overrides~,
+        grid_policy=self.grid_policy,
       )
     Sequence(sequence) => {
       let (svg, diagnostics) = paint(
@@ -1057,6 +1128,60 @@ fn SvgRenderer::paint_with(
         self.architecture_limits,
         connectors=self.connectors,
         overrides~,
+      )
+    AgentFlow(view) =>
+      paint_agentflow(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.agentflow_limits,
+        connectors=self.connectors,
+        overrides~,
+        grid_policy=self.grid_policy,
+      )
+    Er(view) =>
+      paint_er(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.er_limits,
+        connectors=self.connectors,
+        overrides~,
+        grid_policy=self.grid_policy,
+      )
+    Requirement(view) =>
+      paint_requirement(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.requirement_limits,
+        connectors=self.connectors,
+        overrides~,
+        grid_policy=self.grid_policy,
+      )
+    GitGraph(view) =>
+      paint_gitgraph(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.gitgraph_limits,
+        connectors=self.connectors,
+        overrides~,
+      )
+    C4(view) =>
+      paint_c4(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.c4_limits,
+        connectors=self.connectors,
+        overrides~,
+        grid_policy=self.grid_policy,
       )
     Regex(_) | Ebnf(_) => paint_railroad(diagram, self, overrides~).rendered
     DataTree(tree) =>

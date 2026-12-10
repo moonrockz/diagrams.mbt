@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-mermaid-gitgraph: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+.meta { color: var(--muted); }
+.toc, pre { background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left; }
+</style>
+</head>
+<body>
+<main>
+<h1>add-mermaid-gitgraph: design</h1>
+<p class="meta">OpenSpec change | 2026-12-10 | Approved | <a href="proposal.md">proposal.md</a> | <a href="tasks.md">tasks.md</a></p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a>. Mermaid <code>gitGraph</code> represents Git workflows as an imperative sequence of <code>commit</code>, <code>branch</code>, <code>checkout</code>/<code>switch</code>, <code>merge</code>, and <code>cherry-pick</code> commands executed sequentially against an implicit <code>main</code> branch.</p>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong> Lossless CST and imperative command AST; deterministic pure Git-DAG converter; immutable <code>gitgraph</code> model with branch containment in <code>observation::Tree</code>; dedicated parallel-rail timeline layout supporting <code>LR</code>, <code>TB</code>, and <code>BT</code> orientations, commit markers, tag badges, and themed SVG output.</p>
+<p><strong>Non-goals:</strong> Invoking real Git repositories or computing cryptographic SHA-1/SHA-256 commit hashes.</p>
+
+<h2 id="decisions">Decisions</h2>
+<h3 id="gg-1">GG-1. Deterministic imperative-to-DAG conversion (Call)</h3>
+<p>The AST preserves the exact authored command stream (<code>Commit</code>, <code>Branch</code>, <code>Checkout</code>, <code>Merge</code>, <code>CherryPick</code>) for lossless editing and printing. The converter executes a pure bounded state machine tracking active branch, branch HEADs, deterministic auto-IDs (<code>0-c0</code>, <code>1-c1</code>, ...), branch ordering, and parent/merge/cherry-pick edges, emitting diagnostics on unknown branch or commit references.</p>
+
+<h3 id="gg-2">GG-2. Dedicated parallel-rail timeline SVG renderer (Call)</h3>
+<p><code>moonrockz/diagrams-svg/gitgraph-layout</code> computes parallel branch rails ordered by <code>Branch.order</code> (then creation order) and monotonic commit slots along the primary timeline axis (<code>LR</code> horizontal left-to-right, <code>TB</code> vertical top-to-bottom, <code>BT</code> vertical bottom-to-top). <code>pkgs/diagrams-svg/gitgraph.mbt</code> paints themed branch rails, branch pills, commit circles/reverse-X/highlight-squares, tag badges, commit labels, and orthogonal/curved branch/merge/cherry-pick connectors with full scene bindings.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Merging or checking out an undeclared branch, or cherry-picking an unknown commit ID.</td><td>Emit structured error diagnostics (<code>mermaid/gitgraph/unknown-branch</code>, <code>mermaid/gitgraph/unknown-commit</code>) without crashing.</td></tr>
+<tr><td><code>BT</code> vertical orientation reversing time direction.</td><td>Compute commit positions from bottom to top while preserving deterministic connector endpoints and tag/label placement without overlap.</td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

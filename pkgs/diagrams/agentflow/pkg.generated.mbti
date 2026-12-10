@@ -1,0 +1,139 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/agentflow"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn validate(AgentFlow, nodes_limit? : Int32, edges_limit? : Int32, depth_limit? : Int32, work_limit? : Int32) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct AgentFlow {
+  id : String
+  direction : @flowchart.Direction
+  flows : ReadOnlyArray[Flow]
+  steps : ReadOnlyArray[Step]
+  connectors : ReadOnlyArray[Connector]
+  edges : ReadOnlyArray[Edge]
+  title : String?
+  accessibility_title : String?
+  accessibility_description : String?
+  grid : @grid.GridSpec?
+}
+pub fn AgentFlow::equal(Self, Self) -> Bool
+pub fn AgentFlow::new(String, ArrayView[Step], ArrayView[Edge], flows? : ArrayView[Flow], connectors? : ArrayView[Connector], direction? : @flowchart.Direction, title? : String, accessibility_title? : String, accessibility_description? : String, grid? : @grid.GridSpec) -> Self
+pub fn AgentFlow::not_equal(Self, Self) -> Bool
+pub fn AgentFlow::to_repr(Self) -> @debug.Repr
+pub fn AgentFlow::with_connectors(Self, ArrayView[Connector]) -> Self
+pub fn AgentFlow::with_edges(Self, ArrayView[Edge]) -> Self
+pub fn AgentFlow::with_flows(Self, ArrayView[Flow]) -> Self
+pub fn AgentFlow::with_grid(Self, @grid.GridSpec?) -> Self
+pub fn AgentFlow::with_steps(Self, ArrayView[Step]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Connector {
+  id : String
+  label : String
+  protocol : String?
+  url : String?
+  metadata : ReadOnlyArray[(String, String)]
+  placement : @grid.CellPlacement?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Connector::equal(Self, Self) -> Bool
+pub fn Connector::new(String, label? : String, protocol? : String, url? : String, metadata? : ArrayView[(String, String)], placement? : @grid.CellPlacement, origin? : @flowchart.SourceBinding) -> Self
+pub fn Connector::not_equal(Self, Self) -> Bool
+pub fn Connector::to_repr(Self) -> @debug.Repr
+pub fn Connector::with_label(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Edge {
+  id : String
+  source : String
+  target : String
+  label : String
+  kind : EdgeKind
+  origin : @flowchart.SourceBinding?
+}
+pub fn Edge::equal(Self, Self) -> Bool
+pub fn Edge::new(String, String, String, label? : String, kind? : EdgeKind, origin? : @flowchart.SourceBinding) -> Self
+pub fn Edge::not_equal(Self, Self) -> Bool
+pub fn Edge::to_repr(Self) -> @debug.Repr
+pub fn Edge::with_label(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EdgeKind {
+  Sequence
+  Branch
+  ConnectorBinding
+}
+pub fn EdgeKind::equal(Self, Self) -> Bool
+pub fn EdgeKind::not_equal(Self, Self) -> Bool
+pub fn EdgeKind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Flow {
+  id : String
+  label : String
+  parent : String?
+  model : String?
+  instruction : String?
+  metadata : ReadOnlyArray[(String, String)]
+  expanded : Bool
+  placement : @grid.CellPlacement?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Flow::equal(Self, Self) -> Bool
+pub fn Flow::new(String, label? : String, parent? : String, model? : String, instruction? : String, metadata? : ArrayView[(String, String)], expanded? : Bool, placement? : @grid.CellPlacement, origin? : @flowchart.SourceBinding) -> Self
+pub fn Flow::not_equal(Self, Self) -> Bool
+pub fn Flow::to_repr(Self) -> @debug.Repr
+pub fn Flow::with_expanded(Self, Bool) -> Self
+pub fn Flow::with_label(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Step {
+  id : String
+  label : String
+  kind : StepKind
+  flow : String?
+  model : String?
+  instruction : String?
+  trigger : String?
+  metadata : ReadOnlyArray[(String, String)]
+  placement : @grid.CellPlacement?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Step::equal(Self, Self) -> Bool
+pub fn Step::new(String, label? : String, kind? : StepKind, flow? : String, model? : String, instruction? : String, trigger? : String, metadata? : ArrayView[(String, String)], placement? : @grid.CellPlacement, origin? : @flowchart.SourceBinding) -> Self
+pub fn Step::not_equal(Self, Self) -> Bool
+pub fn Step::to_repr(Self) -> @debug.Repr
+pub fn Step::with_kind(Self, StepKind) -> Self
+pub fn Step::with_label(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StepKind {
+  Input
+  Task
+  Tool
+  Decision
+  RefDoc
+  Unsupported(String)
+}
+pub fn StepKind::equal(Self, Self) -> Bool
+pub fn StepKind::not_equal(Self, Self) -> Bool
+pub fn StepKind::parse(String) -> Self
+pub fn StepKind::to_repr(Self) -> @debug.Repr
+pub fn StepKind::token(Self) -> String
+
+// Type aliases
+
+// Traits

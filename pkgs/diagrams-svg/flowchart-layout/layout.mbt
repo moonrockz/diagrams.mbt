@@ -106,6 +106,7 @@ pub fn layout(
   ordered_scopes~ : ArrayView[(String, @model.Direction)] = [],
   region_directions~ : ArrayView[(String, @model.Direction)] = [],
   scope_padding~ : Double = 0.0,
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> Result {
   fn failed(code : String, message : String) -> Result {
     {
@@ -522,15 +523,45 @@ pub fn layout(
     work=limits.work,
     output_units=limits.output_units,
   )
-  let initial = @geometry.layout(
-    vector,
-    limits=geometry_limits,
-    flowchart=true,
-    ordered_scopes=ordered_scopes.map(p => (p.0, vector_direction(p.1))),
-    scope_padding~,
-    region_directions=region_directions.map(p => (p.0, vector_direction(p.1))),
-    direction_hints~,
-  )
+  let active_grid : @grid.GridSpec? = match grid_policy {
+    Auto => view.grid
+    Ignore => None
+    Force(spec) => Some(spec)
+  }
+  let initial = match active_grid {
+    Some(spec) => {
+      let placements : Array[(String, @grid.CellPlacement)] = []
+      for n in view.nodes {
+        if n.placement is Some(p) {
+          placements.push((n.id, p))
+        }
+      }
+      for g in view.groups {
+        if g.placement is Some(p) {
+          placements.push((g.id, p))
+        }
+      }
+      @geometry.layout_grid(
+        vector,
+        spec,
+        placements=placements[:],
+        limits=geometry_limits,
+        flowchart=true,
+      )
+    }
+    None =>
+      @geometry.layout(
+        vector,
+        limits=geometry_limits,
+        flowchart=true,
+        ordered_scopes=ordered_scopes.map(p => (p.0, vector_direction(p.1))),
+        scope_padding~,
+        region_directions=region_directions.map(p => {
+          (p.0, vector_direction(p.1))
+        }),
+        direction_hints~,
+      )
+  }
   let mut overlay_applied = false
   let framed = match initial.geometry {
     Some(drawing) => {

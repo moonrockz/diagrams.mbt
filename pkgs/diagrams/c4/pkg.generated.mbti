@@ -1,0 +1,183 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/c4"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+}
+
+// Values
+pub let diagnostic_codes : ReadOnlyArray[String]
+
+pub fn validate(C4Diagram, nodes_limit? : Int32, relationships_limit? : Int32, depth_limit? : Int32, work_limit? : Int32) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Boundary {
+  id : String
+  label : String
+  kind : BoundaryKind
+  boundary_type : String?
+  parent : String?
+  tags : String?
+  link : String?
+  sprite : String?
+  expanded : Bool
+  origin : @flowchart.SourceBinding?
+}
+pub fn Boundary::equal(Self, Self) -> Bool
+pub fn Boundary::new(String, label? : String, kind? : BoundaryKind, boundary_type? : String, parent? : String, tags? : String, link? : String, sprite? : String, expanded? : Bool, origin? : @flowchart.SourceBinding) -> Self
+pub fn Boundary::not_equal(Self, Self) -> Bool
+pub fn Boundary::to_repr(Self) -> @debug.Repr
+pub fn Boundary::with_expanded(Self, Bool) -> Self
+pub fn Boundary::with_label(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BoundaryKind {
+  Enterprise
+  System
+  Container
+  DeploymentNode
+  Boundary
+}
+pub fn BoundaryKind::equal(Self, Self) -> Bool
+pub fn BoundaryKind::not_equal(Self, Self) -> Bool
+pub fn BoundaryKind::stereotype(Self) -> String
+pub fn BoundaryKind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct C4Diagram {
+  id : String
+  kind : C4Kind
+  boundaries : ReadOnlyArray[Boundary]
+  elements : ReadOnlyArray[Element]
+  relationships : ReadOnlyArray[Relationship]
+  layout_hint : LayoutHint?
+  title : String?
+  accessibility_title : String?
+  accessibility_description : String?
+  grid : @grid.GridSpec?
+}
+pub fn C4Diagram::equal(Self, Self) -> Bool
+pub fn C4Diagram::new(String, C4Kind, ArrayView[Element], ArrayView[Relationship], boundaries? : ArrayView[Boundary], layout_hint? : LayoutHint, title? : String, accessibility_title? : String, accessibility_description? : String, grid? : @grid.GridSpec) -> Self
+pub fn C4Diagram::not_equal(Self, Self) -> Bool
+pub fn C4Diagram::to_repr(Self) -> @debug.Repr
+pub fn C4Diagram::with_boundaries(Self, ArrayView[Boundary]) -> Self
+pub fn C4Diagram::with_elements(Self, ArrayView[Element]) -> Self
+pub fn C4Diagram::with_relationships(Self, ArrayView[Relationship]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum C4Kind {
+  Context
+  Container
+  Component
+  Dynamic
+  Deployment
+}
+pub fn C4Kind::equal(Self, Self) -> Bool
+pub fn C4Kind::header(Self) -> String
+pub fn C4Kind::not_equal(Self, Self) -> Bool
+pub fn C4Kind::parse(String) -> Self?
+pub fn C4Kind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DirectionHint {
+  Auto
+  Up
+  Down
+  Left
+  Right
+}
+pub fn DirectionHint::equal(Self, Self) -> Bool
+pub fn DirectionHint::not_equal(Self, Self) -> Bool
+pub fn DirectionHint::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Element {
+  id : String
+  label : String
+  kind : ElementKind
+  external : Bool
+  technology : String?
+  description : String?
+  parent : String?
+  tags : String?
+  link : String?
+  sprite : String?
+  placement : @grid.CellPlacement?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Element::equal(Self, Self) -> Bool
+pub fn Element::new(String, label? : String, kind? : ElementKind, external? : Bool, technology? : String, description? : String, parent? : String, tags? : String, link? : String, sprite? : String, placement? : @grid.CellPlacement, origin? : @flowchart.SourceBinding) -> Self
+pub fn Element::not_equal(Self, Self) -> Bool
+pub fn Element::to_repr(Self) -> @debug.Repr
+pub fn Element::with_label(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ElementKind {
+  Person
+  System
+  SystemDb
+  SystemQueue
+  Container
+  ContainerDb
+  ContainerQueue
+  Component
+  ComponentDb
+  ComponentQueue
+  DeploymentNode
+}
+pub fn ElementKind::equal(Self, Self) -> Bool
+pub fn ElementKind::not_equal(Self, Self) -> Bool
+pub fn ElementKind::stereotype(Self, Bool) -> String
+pub fn ElementKind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct LayoutHint {
+  shapes_in_row : Int32?
+  boundaries_in_row : Int32?
+}
+pub fn LayoutHint::equal(Self, Self) -> Bool
+pub fn LayoutHint::new(shapes_in_row? : Int32, boundaries_in_row? : Int32) -> Self
+pub fn LayoutHint::not_equal(Self, Self) -> Bool
+pub fn LayoutHint::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Relationship {
+  id : String
+  source : String
+  target : String
+  label : String
+  technology : String?
+  description : String?
+  kind : RelationshipKind
+  direction_hint : DirectionHint
+  index : String?
+  tags : String?
+  link : String?
+  origin : @flowchart.SourceBinding?
+}
+pub fn Relationship::equal(Self, Self) -> Bool
+pub fn Relationship::new(String, String, String, label? : String, technology? : String, description? : String, kind? : RelationshipKind, direction_hint? : DirectionHint, index? : String, tags? : String, link? : String, origin? : @flowchart.SourceBinding) -> Self
+pub fn Relationship::not_equal(Self, Self) -> Bool
+pub fn Relationship::to_repr(Self) -> @debug.Repr
+pub fn Relationship::with_label(Self, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RelationshipKind {
+  Rel
+  BiRel
+  RelBack
+  RelIndex
+}
+pub fn RelationshipKind::equal(Self, Self) -> Bool
+pub fn RelationshipKind::not_equal(Self, Self) -> Bool
+pub fn RelationshipKind::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

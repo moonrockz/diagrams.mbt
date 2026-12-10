@@ -3,6 +3,8 @@ package "moonrockz/diagrams-mermaid/internal/metadata"
 
 import {
   "moonbitlang/core/json",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
 }
 
 // Values
@@ -10,9 +12,20 @@ pub fn canonical_json(@json.Json, depth_limit? : Int32, work_limit? : Int32, out
 
 pub fn canonical_yaml(@json.Json, depth_limit? : Int32, work_limit? : Int32, output_limit? : Int32) -> String?
 
+pub fn extract_inline_placement(String, ReadOnlyArray[(String, @json.Json)], limits? : @grid.Limits) -> (@grid.CellPlacement?, ReadOnlyArray[@diagrams.Diagnostic])
+
+pub fn parse_front_matter_grid(String, depth_limit? : Int32, work_limit? : Int32, limits? : @grid.Limits) -> GridMetadataResult
+
+pub fn parse_inline_grid_placement(String, String, limits? : @grid.Limits) -> (@grid.CellPlacement?, ReadOnlyArray[@diagrams.Diagnostic])
+
 // Errors
 
 // Types and methods
+pub struct GridMetadataResult {
+  spec : @grid.GridSpec?
+  has_non_grid_config : Bool
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
 
 // Type aliases
 
