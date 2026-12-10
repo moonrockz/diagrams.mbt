@@ -41,6 +41,10 @@ export declare namespace DiagramsMermaid {
     readonly architecture?: Architecture.Architecture;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
   }
+  interface C4Conversion {
+    readonly c4?: C4.C4Diagram;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
   interface DiagramPrintResult {
     readonly output?: string;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
@@ -65,6 +69,7 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Er"; readonly value: ErCst.Node }
     | { readonly kind: "Requirement"; readonly value: RequirementCst.Node }
     | { readonly kind: "GitGraph"; readonly value: GitgraphCst.Node }
+    | { readonly kind: "C4"; readonly value: C4Cst.Node }
     | { readonly kind: "Unsupported"; readonly value: string };
   interface ErConversion {
     readonly er?: Er.ErDiagram;
@@ -88,7 +93,8 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "AgentFlow"; readonly value: AgentflowAst.Diagram }
     | { readonly kind: "Er"; readonly value: ErAst.Document }
     | { readonly kind: "Requirement"; readonly value: RequirementAst.Document }
-    | { readonly kind: "GitGraph"; readonly value: GitgraphAst.Document };
+    | { readonly kind: "GitGraph"; readonly value: GitgraphAst.Document }
+    | { readonly kind: "C4"; readonly value: C4Ast.Document };
   interface ReadResult {
     readonly tree: Cst.Node;
     readonly ast?: Ast.Diagram;
@@ -271,6 +277,44 @@ export declare namespace Ast {
     | { readonly kind: "Box"; readonly value: Box };
 }
 
+/** The types of `moonrockz/diagrams-mermaid/c4-ast`. */
+export declare namespace C4Ast {
+  interface Document {
+    readonly frontMatter?: string;
+    readonly header: string;
+    readonly kind: C4.C4Kind;
+    readonly headerSpan?: Diagrams.Span;
+    readonly statements: readonly Statement[];
+  }
+  interface MacroArg {
+    readonly name?: string;
+    readonly value: string;
+  }
+  type Statement =
+    | { readonly kind: "MacroCall"; readonly values: readonly [string, readonly MacroArg[], Diagrams.Span] }
+    | { readonly kind: "BoundaryOpen"; readonly values: readonly [string, readonly MacroArg[], Diagrams.Span] }
+    | { readonly kind: "BoundaryClose"; readonly value: Diagrams.Span }
+    | { readonly kind: "Title"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "AccTitle"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "AccDescr"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "Directive"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "Comment"; readonly values: readonly [string, Diagrams.Span] }
+    | { readonly kind: "Error"; readonly values: readonly [string, Diagrams.Span] };
+}
+
+/** The types of `moonrockz/diagrams-mermaid/c4-cst`. */
+export declare namespace C4Cst {
+  interface Node {
+    readonly children: readonly Token[];
+  }
+  interface Token {
+    readonly kind: TokenKind;
+    readonly text: string;
+    readonly offset: number;
+  }
+  type TokenKind = "Header" | "Statement" | "Comment" | "Directive" | "FrontMatter" | "Whitespace" | "Error";
+}
+
 /** The types of `moonrockz/diagrams-mermaid/cst`. */
 export declare namespace Cst {
   type Element =
@@ -393,6 +437,15 @@ export declare namespace Limits {
     readonly nodes: number;
     readonly edges: number;
     readonly alignments: number;
+    readonly depth: number;
+    readonly diagnostics: number;
+    readonly work: number;
+  }
+  interface C4Limits {
+    readonly source: number;
+    readonly output: number;
+    readonly nodes: number;
+    readonly relationships: number;
     readonly depth: number;
     readonly diagnostics: number;
     readonly work: number;
@@ -949,6 +1002,71 @@ export declare namespace Bpmn {
   type ViewKind = "Process" | "Collaboration";
 }
 
+/** The types of `moonrockz/diagrams/c4`. */
+export declare namespace C4 {
+  interface Boundary {
+    readonly id: string;
+    readonly label: string;
+    readonly kind: BoundaryKind;
+    readonly boundaryType?: string;
+    readonly parent?: string;
+    readonly tags?: string;
+    readonly link?: string;
+    readonly sprite?: string;
+    readonly expanded: boolean;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  type BoundaryKind = "Enterprise" | "System" | "Container" | "DeploymentNode" | "Boundary";
+  interface C4Diagram {
+    readonly id: string;
+    readonly kind: C4Kind;
+    readonly boundaries: readonly Boundary[];
+    readonly elements: readonly Element[];
+    readonly relationships: readonly Relationship[];
+    readonly layoutHint?: LayoutHint;
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+    readonly grid?: Grid.GridSpec;
+  }
+  type C4Kind = "Context" | "Container" | "Component" | "Dynamic" | "Deployment";
+  type DirectionHint = "Auto" | "Up" | "Down" | "Left" | "Right";
+  interface Element {
+    readonly id: string;
+    readonly label: string;
+    readonly kind: ElementKind;
+    readonly external: boolean;
+    readonly technology?: string;
+    readonly description?: string;
+    readonly parent?: string;
+    readonly tags?: string;
+    readonly link?: string;
+    readonly sprite?: string;
+    readonly placement?: Grid.CellPlacement;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  type ElementKind = "Person" | "System" | "SystemDb" | "SystemQueue" | "Container" | "ContainerDb" | "ContainerQueue" | "Component" | "ComponentDb" | "ComponentQueue" | "DeploymentNode";
+  interface LayoutHint {
+    readonly shapesInRow?: number;
+    readonly boundariesInRow?: number;
+  }
+  interface Relationship {
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+    readonly label: string;
+    readonly technology?: string;
+    readonly description?: string;
+    readonly kind: RelationshipKind;
+    readonly directionHint: DirectionHint;
+    readonly index?: string;
+    readonly tags?: string;
+    readonly link?: string;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  type RelationshipKind = "Rel" | "BiRel" | "RelBack" | "RelIndex";
+}
+
 /** The types of `moonrockz/diagrams/data-tree`. */
 export declare namespace DataTree {
   interface DataTree {
@@ -1274,6 +1392,11 @@ export declare namespace Observation {
     | { readonly kind: "Diagram"; readonly value: string }
     | { readonly kind: "Node"; readonly value: Bpmn.Node }
     | { readonly kind: "Flow"; readonly value: Bpmn.Flow };
+  type C4Element =
+    | { readonly kind: "Diagram"; readonly value: string }
+    | { readonly kind: "Boundary"; readonly value: C4.Boundary }
+    | { readonly kind: "Element"; readonly value: C4.Element }
+    | { readonly kind: "Relationship"; readonly value: C4.Relationship };
   type Control = "Continue" | "SkipChildren" | "Stop";
   type DataTreeElement =
     | { readonly kind: "Diagram"; readonly value: string }
@@ -1296,6 +1419,7 @@ export declare namespace Observation {
     | { readonly kind: "Er"; readonly value: ErElement }
     | { readonly kind: "Requirement"; readonly value: RequirementElement }
     | { readonly kind: "GitGraph"; readonly value: GitGraphElement }
+    | { readonly kind: "C4"; readonly value: C4Element }
     | { readonly kind: "Regex"; readonly value: RegexElement }
     | { readonly kind: "Ebnf"; readonly value: EbnfElement }
     | { readonly kind: "DataTree"; readonly value: DataTreeElement };
@@ -1441,6 +1565,7 @@ export declare namespace Render {
     | { readonly kind: "Er"; readonly value: Er.ErDiagram }
     | { readonly kind: "Requirement"; readonly value: Requirement.RequirementDiagram }
     | { readonly kind: "GitGraph"; readonly value: Gitgraph.GitGraph }
+    | { readonly kind: "C4"; readonly value: C4.C4Diagram }
     | { readonly kind: "Regex"; readonly value: Regex.Regex }
     | { readonly kind: "Ebnf"; readonly value: Ebnf.Grammar }
     | { readonly kind: "DataTree"; readonly value: DataTree.DataTree };
@@ -1758,6 +1883,7 @@ export interface ReadDiagramOptions {
   readonly erLimits?: Partial<Limits.ErLimits>;
   readonly requirementLimits?: Partial<Limits.RequirementLimits>;
   readonly gitgraphLimits?: Partial<Limits.GitGraphLimits>;
+  readonly c4Limits?: Partial<Limits.C4Limits>;
 }
 
 /** Calls `moonrockz/diagrams-mermaid.read_diagram`. */
@@ -1776,6 +1902,7 @@ export interface PrintDiagramOptions {
   readonly erLimits?: Partial<Limits.ErLimits>;
   readonly requirementLimits?: Partial<Limits.RequirementLimits>;
   readonly gitgraphLimits?: Partial<Limits.GitGraphLimits>;
+  readonly c4Limits?: Partial<Limits.C4Limits>;
 }
 
 /** Calls `moonrockz/diagrams-mermaid.print_diagram`. */
@@ -1863,6 +1990,15 @@ export interface ToGitgraphOptions {
 
 /** Calls `moonrockz/diagrams-mermaid.to_gitgraph`. */
 export declare function toGitgraph(document: GitgraphAst.Document, options?: ToGitgraphOptions): DiagramsMermaid.GitGraphConversion;
+
+/** The options of `toC4`. */
+export interface ToC4Options {
+  readonly limits?: Partial<Limits.C4Limits>;
+  readonly id?: string;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_c4`. */
+export declare function toC4(document: C4Ast.Document, options?: ToC4Options): DiagramsMermaid.C4Conversion;
 
 /** Calls `moonrockz/diagrams-mermaid.to_diagram`. */
 export declare function toDiagram(source: string): DiagramsMermaid.DiagramResult;

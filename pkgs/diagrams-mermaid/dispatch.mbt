@@ -12,6 +12,7 @@ pub(all) enum ParsedDiagram {
   Er(@er_ast.Document)
   Requirement(@requirement_ast.Document)
   GitGraph(@gitgraph_ast.Document)
+  C4(@c4_ast.Document)
 }
 
 ///|
@@ -27,6 +28,7 @@ pub(all) enum DiagramTree {
   Er(@er_cst.Node)
   Requirement(@requirement_cst.Node)
   GitGraph(@gitgraph_cst.Node)
+  C4(@c4_cst.Node)
   Unsupported(String)
 }
 
@@ -43,6 +45,7 @@ pub fn DiagramTree::text(self : DiagramTree) -> String {
     Er(tree) => tree.text()
     Requirement(tree) => tree.text()
     GitGraph(tree) => tree.text()
+    C4(tree) => tree.text()
     Unsupported(source) => source
   }
 }
@@ -73,6 +76,7 @@ pub fn read_diagram(
   er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
   requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
   gitgraph_limits~ : @limits.GitGraphLimits = @limits.GitGraphLimits::new(),
+  c4_limits~ : @limits.C4Limits = @limits.C4Limits::new(),
 ) -> DiagramReadResult {
   if source.length() >
     limits.source
@@ -82,7 +86,8 @@ pub fn read_diagram(
     .max(agentflow_limits.source)
     .max(er_limits.source)
     .max(requirement_limits.source)
-    .max(gitgraph_limits.source) {
+    .max(gitgraph_limits.source)
+    .max(c4_limits.source) {
     return {
       tree: Unsupported(source),
       ast: None,
@@ -206,6 +211,20 @@ pub fn read_diagram(
         diagnostics: result.diagnostics,
       }
     }
+    if ["C4Context", "C4Container", "C4Component", "C4Dynamic", "C4Deployment"]
+      .iter()
+      .any(header => {
+        text == header ||
+        text.has_prefix(header + " ") ||
+        text.has_prefix(header + "\t")
+      }) {
+      let result = @c4_syntax.parse_ast(source, limits=c4_limits)
+      return {
+        tree: C4(result.cst),
+        ast: result.document.map(doc => C4(doc)),
+        diagnostics: result.diagnostics,
+      }
+    }
     if text.has_prefix("architecture-beta") &&
       (
         text.length() == 17 ||
@@ -301,6 +320,7 @@ pub fn print_diagram(
   er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
   requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
   gitgraph_limits~ : @limits.GitGraphLimits = @limits.GitGraphLimits::new(),
+  c4_limits~ : @limits.C4Limits = @limits.C4Limits::new(),
 ) -> DiagramPrintResult {
   match diagram {
     State(ast) => {
@@ -335,6 +355,11 @@ pub fn print_diagram(
       }
     GitGraph(ast) =>
       match @gitgraph_printer.print(ast, limits=gitgraph_limits) {
+        Ok(out) => { output: Some(out), diagnostics: [], }
+        Err(diags) => { output: None, diagnostics: diags, }
+      }
+    C4(ast) =>
+      match @c4_printer.print(ast, limits=c4_limits) {
         Ok(out) => { output: Some(out), diagnostics: [], }
         Err(diags) => { output: None, diagnostics: diags, }
       }
@@ -520,4 +545,14 @@ pub fn to_gitgraph(
 ) -> GitGraphConversion {
   let converted = @gitgraph_conversion.convert(diagram, limits~, id~)
   { gitgraph: converted.diagram, diagnostics: converted.diagnostics, }
+}
+
+///|
+pub fn to_c4(
+  diagram : @c4_ast.Document,
+  limits~ : @limits.C4Limits = @limits.C4Limits::new(),
+  id~ : String = "c4",
+) -> C4Conversion {
+  let converted = @c4_conversion.convert(diagram, limits~, id~)
+  { c4: converted.diagram, diagnostics: converted.diagnostics, }
 }

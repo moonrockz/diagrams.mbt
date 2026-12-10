@@ -48,6 +48,7 @@ pub(all) enum OccurrenceKind {
   Er(@er.Relationship)
   Requirement(@requirement.Relationship)
   GitGraph(@gitgraph.Edge)
+  C4(@c4.Relationship)
   /// A drawn railroad connector with its structural role.
   Railroad(@railroad_trace.ConnectorRole)
   /// A drawn connector from a data row to its nested container.
@@ -149,6 +150,8 @@ pub(all) enum NodeKind {
   RequirementNode
   RequirementElement
   GitGraphCommit
+  C4Boundary
+  C4Element
   /// An entry, exit or junction point of a railroad.
   RailroadPoint
   /// One structured-data value.
@@ -180,6 +183,7 @@ pub(all) enum EdgeKind {
   ErRelationship
   RequirementRelationship
   GitGraphEdge
+  C4Relationship
   Undirected
   /// A drawn railroad connector or a term traversal, in drawing direction.
   Railroad

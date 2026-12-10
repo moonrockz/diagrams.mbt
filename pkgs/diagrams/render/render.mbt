@@ -12,6 +12,7 @@ pub(all) enum Diagram {
   Er(@er.ErDiagram)
   Requirement(@requirement.RequirementDiagram)
   GitGraph(@gitgraph.GitGraph)
+  C4(@c4.C4Diagram)
   Regex(@regex.Regex)
   Ebnf(@ebnf.Grammar)
   DataTree(@data_tree.DataTree)
@@ -37,6 +38,7 @@ pub fn Diagram::kind_name(self : Diagram) -> String {
     Er(_) => "er"
     Requirement(_) => "requirement"
     GitGraph(_) => "gitgraph"
+    C4(_) => "c4"
     Regex(_) => "regex"
     Ebnf(_) => "ebnf"
     DataTree(_) => "data-tree"

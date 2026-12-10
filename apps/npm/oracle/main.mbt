@@ -130,6 +130,11 @@ fn convert(ast : @mermaid.ParsedDiagram) -> (String, Json) {
           @mermaid.to_gitgraph(d),
         ),
       )
+    C4(d) =>
+      (
+        "toC4",
+        @codec.encode__diagrams_mermaid__c4_conversion(@mermaid.to_c4(d)),
+      )
     Flowchart(d) =>
       (
         "toFlowchart",

@@ -214,6 +214,19 @@ fn baseline_family(
     Requirement(Element(_)) => Some(Backend)
     GitGraph(Branch(_)) => Some(Cloud)
     GitGraph(Commit(_)) => Some(Backend)
+    C4(Boundary(_)) => Some(External)
+    C4(Element(e)) =>
+      if e.external {
+        Some(External)
+      } else {
+        match e.kind {
+          Person => Some(Frontend)
+          SystemDb | ContainerDb | ComponentDb => Some(Database)
+          SystemQueue | ContainerQueue | ComponentQueue => Some(MessageBus)
+          DeploymentNode => Some(Cloud)
+          System | Container | Component => Some(Backend)
+        }
+      }
     Sequence(Participant(participant)) => {
       // The painter cycles plain participants through families in the model
       // order of the diagram that it lays out, not in containment order.

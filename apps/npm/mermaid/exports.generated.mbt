@@ -85,6 +85,12 @@ pub fn to_gitgraph(document : String, options : String) -> String {
 }
 
 ///|
+#export_name("toC4")
+pub fn to_c4(document : String, options : String) -> String {
+  @codec.mermaid__to_c4(document, options)
+}
+
+///|
 #export_name("toDiagram")
 pub fn to_diagram(source : String) -> String {
   @codec.mermaid__to_diagram(source)

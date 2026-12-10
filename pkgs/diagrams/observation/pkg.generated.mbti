@@ -7,6 +7,7 @@ import {
   "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/bpmn",
+  "moonrockz/diagrams/c4",
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
   "moonrockz/diagrams/er",
@@ -67,6 +68,19 @@ pub fn BpmnElement::not_equal(Self, Self) -> Bool
 pub fn BpmnElement::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) enum C4Element {
+  Diagram(String)
+  Boundary(@c4.Boundary)
+  Element(@c4.Element)
+  Relationship(@c4.Relationship)
+}
+pub fn C4Element::equal(Self, Self) -> Bool
+pub fn C4Element::id(Self) -> String?
+pub fn C4Element::kind_name(Self) -> String
+pub fn C4Element::not_equal(Self, Self) -> Bool
+pub fn C4Element::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Control {
   Continue
   SkipChildren
@@ -123,6 +137,7 @@ pub(all) enum Element {
   Er(ErElement)
   Requirement(RequirementElement)
   GitGraph(GitGraphElement)
+  C4(C4Element)
   Regex(RegexElement)
   Ebnf(EbnfElement)
   DataTree(DataTreeElement)
@@ -311,6 +326,7 @@ pub struct Tree {
 pub fn Tree::agentflow(@agentflow.AgentFlow, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::architecture(@architecture.Architecture, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::bpmn(@bpmn.Bpmn, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::c4(@c4.C4Diagram, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::children(Self, Int32) -> ReadOnlyArray[Int32]
 pub fn Tree::cursor(Self, observations_limit? : Int32, visits_limit? : Int32, depth_limit? : Int32) -> Cursor
 pub fn Tree::data_tree(@data-tree.DataTree, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]

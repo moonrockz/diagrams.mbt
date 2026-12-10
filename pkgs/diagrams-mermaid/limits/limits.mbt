@@ -270,3 +270,35 @@ pub extend GitGraphLimits with Eq::{equal, not_equal}
 
 ///|
 pub extend GitGraphLimits with @debug.Debug::{to_repr}
+
+///|
+/// The resource limits for Mermaid C4 sources.
+#derive(Eq, Debug)
+pub struct C4Limits {
+  source : Int32
+  output : Int32
+  nodes : Int32
+  relationships : Int32
+  depth : Int32
+  diagnostics : Int32
+  work : Int32
+}
+
+///|
+pub fn C4Limits::new(
+  source~ : Int32 = 16777216,
+  output~ : Int32 = 16777216,
+  nodes~ : Int32 = 10000,
+  relationships~ : Int32 = 50000,
+  depth~ : Int32 = 256,
+  diagnostics~ : Int32 = 256,
+  work~ : Int32 = 1000000,
+) -> C4Limits {
+  { source, output, nodes, relationships, depth, diagnostics, work, }
+}
+
+///|
+pub extend C4Limits with Eq::{equal, not_equal}
+
+///|
+pub extend C4Limits with @debug.Debug::{to_repr}

@@ -1,0 +1,5 @@
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/c4-ast" @c4_ast,
+  "moonrockz/diagrams-mermaid/limits",
+}

@@ -851,6 +851,7 @@ pub struct SvgRenderer {
   er_limits : @er_layout.Limits
   requirement_limits : @requirement_layout.Limits
   gitgraph_limits : @gitgraph_layout.Limits
+  c4_limits : @c4_layout.Limits
   swimlane_limits : @swimlane_layout.Limits
   state_limits : @state_layout.Limits
   flowchart_limits : @flowchart_layout.Limits
@@ -875,6 +876,7 @@ pub fn SvgRenderer::new(
   er_limits~ : @er_layout.Limits = @er_layout.Limits::new(),
   requirement_limits~ : @requirement_layout.Limits = @requirement_layout.Limits::new(),
   gitgraph_limits~ : @gitgraph_layout.Limits = @gitgraph_layout.Limits::new(),
+  c4_limits~ : @c4_layout.Limits = @c4_layout.Limits::new(),
   swimlane_limits~ : @swimlane_layout.Limits = @swimlane_layout.Limits::new(),
   state_limits~ : @state_layout.Limits = @state_layout.Limits::new(),
   flowchart_limits~ : @flowchart_layout.Limits = @flowchart_layout.Limits::new(),
@@ -895,6 +897,7 @@ pub fn SvgRenderer::new(
     er_limits,
     requirement_limits,
     gitgraph_limits,
+    c4_limits,
     swimlane_limits,
     flowchart_limits,
     state_limits,
@@ -987,6 +990,16 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.id_prefix,
         self.gitgraph_limits,
         connectors=self.connectors,
+      )
+    C4(view) =>
+      paint_c4(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.c4_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
       )
     Swimlane(s) =>
       paint_swimlane(
@@ -1158,6 +1171,17 @@ fn SvgRenderer::paint_with(
         self.gitgraph_limits,
         connectors=self.connectors,
         overrides~,
+      )
+    C4(view) =>
+      paint_c4(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.c4_limits,
+        connectors=self.connectors,
+        overrides~,
+        grid_policy=self.grid_policy,
       )
     Regex(_) | Ebnf(_) => paint_railroad(diagram, self, overrides~).rendered
     DataTree(tree) =>

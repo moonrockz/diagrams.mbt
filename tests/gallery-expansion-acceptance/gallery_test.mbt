@@ -51,6 +51,7 @@ fn gallery_model(example : GalleryCase) -> @render.Diagram raise {
         )
       GitGraph(ast) =>
         GitGraph(@mermaid.to_gitgraph(ast, id=example.id).gitgraph.unwrap())
+      C4(ast) => C4(@mermaid.to_c4(ast, id=example.id).c4.unwrap())
       Swimlane(ast) =>
         Swimlane(@mermaid.to_swimlane(ast, id=example.id).swimlane.unwrap())
       Flowchart(ast) =>

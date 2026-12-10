@@ -77,6 +77,7 @@ fn layout_input(
     Requirement(view) =>
       Requirement(requirement_layout(view, tree, entries, findings))
     GitGraph(view) => GitGraph(gitgraph_layout(view, tree, entries, findings))
+    C4(view) => C4(c4_layout(view, tree, entries, findings))
     Regex(_) | Ebnf(_) | DataTree(_) => {
       for entry in entries {
         reject(findings, tree, entry.0, entry.1)
@@ -641,4 +642,48 @@ fn gitgraph_layout(
     }
   }
   view.with_branches(branches[:]).with_commits(commits[:])
+}
+
+///|
+fn c4_layout(
+  view : @c4.C4Diagram,
+  tree : @observation.Tree,
+  entries : Array[(Int32, Merged)],
+  findings : Array[@diagrams.Diagnostic],
+) -> @c4.C4Diagram {
+  let boundaries = view.boundaries.iter().to_array()
+  let elements = view.elements.iter().to_array()
+  let relationships = view.relationships.iter().to_array()
+  for entry in entries {
+    let (i, m) = entry
+    let slot = tree.slot(i)
+    match tree.element(i).unwrap() {
+      C4(Boundary(_)) => {
+        reject(findings, tree, i, m, label=true, collapsed=true)
+        if m.label is Some(text) {
+          boundaries[slot] = boundaries[slot].with_label(text)
+        }
+        if m.collapsed is Some(flag) {
+          boundaries[slot] = boundaries[slot].with_expanded(!flag)
+        }
+      }
+      C4(Element(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          elements[slot] = elements[slot].with_label(text)
+        }
+      }
+      C4(Relationship(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          relationships[slot] = relationships[slot].with_label(text)
+        }
+      }
+      _ => reject(findings, tree, i, m)
+    }
+  }
+  view
+  .with_boundaries(boundaries[:])
+  .with_elements(elements[:])
+  .with_relationships(relationships[:])
 }

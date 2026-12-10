@@ -123,6 +123,13 @@ pub fn to_diagram(source : String) -> DiagramResult {
       }
       converted.gitgraph.map(model => @render.Diagram::GitGraph(model))
     }
+    C4(ast) => {
+      let converted = to_c4(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.c4.map(model => @render.Diagram::C4(model))
+    }
     Sequence(ast) => {
       let converted = to_sequence(ast)
       for d in converted.diagnostics {

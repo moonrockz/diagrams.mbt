@@ -121,3 +121,17 @@ pub extend GitGraphConversion with Eq::{equal, not_equal}
 
 ///|
 pub extend GitGraphConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_c4`.
+#derive(Eq, Debug)
+pub struct C4Conversion {
+  c4 : @c4_model.C4Diagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend C4Conversion with Eq::{equal, not_equal}
+
+///|
+pub extend C4Conversion with @debug.Debug::{to_repr}

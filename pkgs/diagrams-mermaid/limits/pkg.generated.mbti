@@ -43,6 +43,21 @@ pub fn ArchitectureLimits::not_equal(Self, Self) -> Bool
 pub fn ArchitectureLimits::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub struct C4Limits {
+  source : Int32
+  output : Int32
+  nodes : Int32
+  relationships : Int32
+  depth : Int32
+  diagnostics : Int32
+  work : Int32
+}
+pub fn C4Limits::equal(Self, Self) -> Bool
+pub fn C4Limits::new(source? : Int32, output? : Int32, nodes? : Int32, relationships? : Int32, depth? : Int32, diagnostics? : Int32, work? : Int32) -> Self
+pub fn C4Limits::not_equal(Self, Self) -> Bool
+pub fn C4Limits::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub struct ErLimits {
   source : Int32
   output : Int32

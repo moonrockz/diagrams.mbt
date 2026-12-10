@@ -221,7 +221,8 @@ pub fn PlaybackPlan::illustrative(
       | AgentFlow(_)
       | Er(_)
       | Requirement(_)
-      | GitGraph(_) => true
+      | GitGraph(_)
+      | C4(_) => true
       Railroad(_) | DataConnector | Visit(_) => true
       Bpmn(kind) => selected_kinds.contains(kind)
     }

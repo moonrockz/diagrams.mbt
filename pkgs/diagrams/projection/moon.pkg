@@ -13,6 +13,7 @@ import {
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/gitgraph",
+  "moonrockz/diagrams/c4",
 }
 
 import {

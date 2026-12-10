@@ -9,6 +9,8 @@ import {
   "moonrockz/diagrams-mermaid/architecture-ast",
   "moonrockz/diagrams-mermaid/architecture-cst",
   "moonrockz/diagrams-mermaid/ast",
+  "moonrockz/diagrams-mermaid/c4-ast",
+  "moonrockz/diagrams-mermaid/c4-cst",
   "moonrockz/diagrams-mermaid/cst",
   "moonrockz/diagrams-mermaid/er-ast",
   "moonrockz/diagrams-mermaid/er-cst",
@@ -27,6 +29,7 @@ import {
   "moonrockz/diagrams-svg",
   "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/c4",
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/gitgraph",
@@ -56,11 +59,11 @@ pub let flowchart_diagnostic_codes : ReadOnlyArray[String]
 
 pub fn print(@ast.Diagram) -> String
 
-pub fn print_diagram(ParsedDiagram, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits, er_limits? : @limits.ErLimits, requirement_limits? : @limits.RequirementLimits, gitgraph_limits? : @limits.GitGraphLimits) -> DiagramPrintResult
+pub fn print_diagram(ParsedDiagram, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits, er_limits? : @limits.ErLimits, requirement_limits? : @limits.RequirementLimits, gitgraph_limits? : @limits.GitGraphLimits, c4_limits? : @limits.C4Limits) -> DiagramPrintResult
 
 pub fn read(String) -> ReadResult
 
-pub fn read_diagram(String, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits, er_limits? : @limits.ErLimits, requirement_limits? : @limits.RequirementLimits, gitgraph_limits? : @limits.GitGraphLimits) -> DiagramReadResult
+pub fn read_diagram(String, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits, er_limits? : @limits.ErLimits, requirement_limits? : @limits.RequirementLimits, gitgraph_limits? : @limits.GitGraphLimits, c4_limits? : @limits.C4Limits) -> DiagramReadResult
 
 pub fn render_svg(String, renderer? : @diagrams-svg.SvgRenderer) -> @render.Rendered
 
@@ -77,6 +80,8 @@ pub let swimlane_print_diagnostic_codes : ReadOnlyArray[String]
 pub fn to_agentflow(@agentflow-ast.Diagram, limits? : @limits.AgentFlowLimits, id? : String) -> AgentFlowConversion
 
 pub fn to_architecture(@architecture-ast.Diagram, limits? : @limits.ArchitectureLimits, id? : String) -> ArchitectureConversion
+
+pub fn to_c4(@c4-ast.Document, limits? : @limits.C4Limits, id? : String) -> C4Conversion
 
 pub fn to_diagram(String) -> DiagramResult
 
@@ -120,6 +125,15 @@ pub struct ArchitectureConversion {
 }
 
 #derive(Eq, @debug.Debug)
+pub struct C4Conversion {
+  c4 : @c4.C4Diagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn C4Conversion::equal(Self, Self) -> Bool
+pub fn C4Conversion::not_equal(Self, Self) -> Bool
+pub fn C4Conversion::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub struct DiagramPrintResult {
   output : String?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
@@ -155,6 +169,7 @@ pub(all) enum DiagramTree {
   Er(@er-cst.Node)
   Requirement(@requirement-cst.Node)
   GitGraph(@gitgraph-cst.Node)
+  C4(@c4-cst.Node)
   Unsupported(String)
 }
 pub fn DiagramTree::equal(Self, Self) -> Bool
@@ -201,6 +216,7 @@ pub(all) enum ParsedDiagram {
   Er(@er-ast.Document)
   Requirement(@requirement-ast.Document)
   GitGraph(@gitgraph-ast.Document)
+  C4(@c4-ast.Document)
 }
 pub fn ParsedDiagram::equal(Self, Self) -> Bool
 pub fn ParsedDiagram::not_equal(Self, Self) -> Bool

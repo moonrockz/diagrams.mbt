@@ -13,6 +13,7 @@ pub(all) enum Element {
   Er(ErElement)
   Requirement(RequirementElement)
   GitGraph(GitGraphElement)
+  C4(C4Element)
   Regex(RegexElement)
   Ebnf(EbnfElement)
   DataTree(DataTreeElement)
@@ -39,6 +40,7 @@ pub fn Element::family(self : Element) -> String {
     Er(_) => "er"
     Requirement(_) => "requirement"
     GitGraph(_) => "gitgraph"
+    C4(_) => "c4"
     Regex(_) => "regex"
     Ebnf(_) => "ebnf"
     DataTree(_) => "data-tree"
@@ -59,6 +61,7 @@ pub fn Element::kind_name(self : Element) -> String {
     Er(e) => e.kind_name()
     Requirement(e) => e.kind_name()
     GitGraph(e) => e.kind_name()
+    C4(e) => e.kind_name()
     Regex(e) => e.kind_name()
     Ebnf(e) => e.kind_name()
     DataTree(e) => e.kind_name()
@@ -81,6 +84,7 @@ pub fn Element::id(self : Element) -> String? {
     Er(e) => e.id()
     Requirement(e) => e.id()
     GitGraph(e) => e.id()
+    C4(e) => e.id()
     Regex(e) => e.id()
     Ebnf(e) => e.id()
     DataTree(e) => e.id()
@@ -605,6 +609,7 @@ pub fn Tree::of(
     Er(view) => Tree::er(view, limits~, revision~)
     Requirement(view) => Tree::requirement(view, limits~, revision~)
     GitGraph(view) => Tree::gitgraph(view, limits~, revision~)
+    C4(view) => Tree::c4(view, limits~, revision~)
     Regex(view) => Tree::regex(view, limits~, revision~)
     Ebnf(view) => Tree::ebnf(view, limits~, revision~)
     DataTree(view) => Tree::data_tree(view, limits~, revision~)

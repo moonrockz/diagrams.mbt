@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/c4-syntax"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/c4-ast",
+  "moonrockz/diagrams-mermaid/c4-cst",
+  "moonrockz/diagrams-mermaid/limits",
+}
+
+// Values
+pub fn parse_ast(String, limits? : @limits.C4Limits) -> ParseAstResult
+
+pub fn parse_cst(String, limits? : @limits.C4Limits) -> ParseCstResult
+
+// Errors
+
+// Types and methods
+pub struct ParseAstResult {
+  document : @c4-ast.Document?
+  cst : @c4-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub struct ParseCstResult {
+  cst : @c4-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-mermaid-c4: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+.meta { color: var(--muted); }
+.toc, pre { background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left; }
+</style>
+</head>
+<body>
+<main>
+<h1>add-mermaid-c4: design</h1>
+<p class="meta">OpenSpec change | 2026-12-10 | Approved | <a href="proposal.md">proposal.md</a> | <a href="tasks.md">tasks.md</a></p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a>. All five Mermaid C4 diagram types share one macro grammar with positional and <code>$key="value"</code> named arguments, nested <code>*_Boundary(...) { ... }</code> and <code>Deployment_Node(...) { ... }</code> containers, typed elements (<code>Person</code>, <code>System</code>, <code>Container</code>, <code>Component</code>, <code>Db</code>, <code>Queue</code>, <code>Node</code>, plus <code>_Ext</code> variants), and directional or indexed relationships.</p>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong> One unified <code>moonrockz/diagrams/c4</code> domain model; lossless CST and macro AST with canonical printing; full <code>observation::Tree</code> boundary hierarchy, <code>projection</code> and <code>animation</code> support; deterministic nested-boundary and card SVG rendering with inert handling of presentation directives and unknown sprites.</p>
+<p><strong>Non-goals:</strong> Executing PlantUML C4 preprocessor includes or fetching external sprite URLs over the network.</p>
+
+<h2 id="decisions">Decisions</h2>
+<h3 id="c4-1">C4-1. Unified C4Diagram model with C4Kind discriminator (Call)</h3>
+<p>Model all five views in a single <code>C4Diagram</code> struct parameterized by <code>C4Kind::{Context, Container, Component, Dynamic, Deployment}</code>. This avoids duplicating five nearly identical boundary/element/relationship schemas while preserving exact view semantics (such as automatic sequential numbering for <code>C4Dynamic</code> relationships).</p>
+
+<h3 id="c4-2">C4-2. Macro parser with positional and named $key="value" arguments (Call)</h3>
+<p>Parse C4 macro calls into a typed <code>c4-ast</code> holding positional and named arguments while preserving every character in <code>c4-cst</code>. Keep <code>UpdateElementStyle</code> and <code>UpdateRelStyle</code> inert for security/theme integrity while honoring <code>UpdateLayoutConfig($c4ShapeInRow, $c4BoundaryInRow)</code> as a layout hint.</p>
+
+<h3 id="c4-3">C4-3. Nested boundary and card SVG layout (Call)</h3>
+<p>Adapt <code>C4Diagram</code> via <code>moonrockz/diagrams-svg/c4-layout</code> onto nested <code>flowchart-layout</code> groups and semantic C4 card shapes (Person/External/System/Container/Component/Database cylinder/Queue/Deployment node), formatting C4 stereotypes (<code>[Person]</code>, <code>[Container: Go]</code>), descriptions, numbered dynamic indices, and optional <code>GridLayout</code> under <code>GridPolicy</code>.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Unknown <code>$sprite</code> values referencing external icon sets.</td><td>Keep sprite metadata as inert data and fall back cleanly to built-in vector card shapes without network access.</td></tr>
+<tr><td>Deeply nested deployment nodes or boundaries.</td><td>Enforce bounded recursion/depth checks in both converter and model validator.</td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

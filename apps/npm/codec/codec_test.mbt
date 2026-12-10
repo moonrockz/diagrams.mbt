@@ -141,6 +141,13 @@ fn conversions(ast : @mermaid.ParsedDiagram, tree : Json) -> (String, String) {
           ),
         ),
       )
+    C4(d) =>
+      (
+        @codec.mermaid__to_c4(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__c4_conversion(@mermaid.to_c4(d)),
+        ),
+      )
     Flowchart(d) =>
       (
         @codec.mermaid__to_flowchart(value, "{}"),

@@ -25,7 +25,8 @@ fn render_mermaid(
     | AgentFlow(_)
     | Er(_)
     | Requirement(_)
-    | GitGraph(_) => true
+    | GitGraph(_)
+    | C4(_) => true
     _ => false
   }
   if !native_kind {
@@ -83,6 +84,11 @@ fn render_mermaid(
       let result = @native_mermaid.to_gitgraph(ast)
       diagnostics.append(result.diagnostics)
       result.gitgraph.map(model => @render.Diagram::GitGraph(model))
+    }
+    Some(C4(ast)) => {
+      let result = @native_mermaid.to_c4(ast)
+      diagnostics.append(result.diagnostics)
+      result.c4.map(model => @render.Diagram::C4(model))
     }
     _ => None
   }

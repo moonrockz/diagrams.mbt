@@ -61,6 +61,10 @@ export function toGitgraph(document, options) {
   return call(core.toGitgraph(structured(document, "document"), structured(options ?? {}, "options")));
 }
 
+export function toC4(document, options) {
+  return call(core.toC4(structured(document, "document"), structured(options ?? {}, "options")));
+}
+
 export function toDiagram(source) {
   return call(core.toDiagram(text(source, "source")));
 }

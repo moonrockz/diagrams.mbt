@@ -85,6 +85,11 @@ fn gif_visit_indices(nodes : Array[SvgXmlNode]) -> Map[String, Int32] {
         add(GitGraph(id), index)
       }
     }
+    if gif_class(node, "c4-node") || gif_class(node, "c4-group") {
+      if gif_attr(node, "data-c4-id") is Some(id) {
+        add(C4(id), index)
+      }
+    }
     if gif_class(node, "architecture-service") ||
       gif_class(node, "architecture-junction") ||
       gif_class(node, "architecture-group") {

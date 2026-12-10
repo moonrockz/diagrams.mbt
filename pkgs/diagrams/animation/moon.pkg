@@ -10,6 +10,7 @@ import {
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/gitgraph",
+  "moonrockz/diagrams/c4",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/regex",
