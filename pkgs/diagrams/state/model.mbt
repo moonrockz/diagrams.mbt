@@ -38,6 +38,7 @@ pub struct State {
   expanded : Bool
   direction : @flowchart.Direction?
   origin : @flowchart.SourceBinding?
+  placement : @grid.CellPlacement?
 }
 
 ///|
@@ -50,6 +51,7 @@ pub fn State::new(
   expanded~ : Bool = true,
   direction? : @flowchart.Direction,
   origin? : @flowchart.SourceBinding,
+  placement? : @grid.CellPlacement,
 ) -> State {
   {
     id,
@@ -60,6 +62,7 @@ pub fn State::new(
     expanded,
     direction,
     origin,
+    placement,
   }
 }
 
@@ -194,6 +197,7 @@ pub struct StateDiagram {
   title : String?
   accessibility_title : String?
   accessibility_description : String?
+  grid : @grid.GridSpec?
 }
 
 ///|
@@ -207,6 +211,7 @@ pub fn StateDiagram::new(
   title? : String,
   accessibility_title? : String,
   accessibility_description? : String,
+  grid? : @grid.GridSpec,
 ) -> StateDiagram {
   let membership : Map[String, Array[String]] = Map([])
   for state in states {
@@ -237,12 +242,29 @@ pub fn StateDiagram::new(
     title,
     accessibility_title,
     accessibility_description,
+    grid,
   }
+}
+
+///|
+pub fn StateDiagram::with_grid(
+  self : StateDiagram,
+  grid : @grid.GridSpec?,
+) -> StateDiagram {
+  { ..self, grid, }
 }
 
 ///|
 pub fn State::with_label(self : State, label : String) -> State {
   { ..self, label, }
+}
+
+///|
+pub fn State::with_placement(
+  self : State,
+  placement : @grid.CellPlacement?,
+) -> State {
+  { ..self, placement, }
 }
 
 ///|

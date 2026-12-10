@@ -12,6 +12,7 @@ import {
   "moonrockz/diagrams/ebnf" @diagrams_ebnf,
   "moonrockz/diagrams/regex" @diagrams_regex,
   "moonrockz/diagrams/flowchart" @diagrams_flowchart,
+  "moonrockz/diagrams/grid" @diagrams_grid,
   "moonrockz/diagrams/icons" @diagrams_icons,
   "moonrockz/diagrams/render" @diagrams_render,
   "moonrockz/diagrams/sequence" @diagrams_sequence,

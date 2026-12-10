@@ -2,6 +2,7 @@ import {
   "moonrockz/diagrams-svg/internal/support",
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/flowchart" @model,
   "moonrockz/diagrams/swimlane" @vector,
   "moonrockz/diagrams-svg/swimlane-layout" @geometry,

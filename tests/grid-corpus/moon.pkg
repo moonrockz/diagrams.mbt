@@ -1,0 +1,6 @@
+import {
+  "moonrockz/diagrams/grid",
+  "moonrockz/diagrams-mermaid" @mermaid,
+  "moonrockz/diagrams-svg" @svg,
+  "moonrockz/diagrams-svg/grid-layout" @grid_layout,
+} for "test"

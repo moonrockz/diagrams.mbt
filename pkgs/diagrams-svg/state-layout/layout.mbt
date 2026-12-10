@@ -68,6 +68,7 @@ pub struct Result {
 pub fn layout(
   view : @model.StateDiagram,
   limits~ : Limits = Limits::new(),
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> Result {
   let findings = @model.validate(
     view,
@@ -236,7 +237,13 @@ pub fn layout(
         "\n" + s.descriptions.join("\n")
       })
     nodes.push(
-      @flowchart.Node::new(s.id, label~, shape~, groups=path(s.region)[:]),
+      @flowchart.Node::new(
+        s.id,
+        label~,
+        shape~,
+        groups=path(s.region)[:],
+        placement?=s.placement,
+      ),
     )
   }
   let edges = view.transitions.map(e => {
@@ -285,6 +292,7 @@ pub fn layout(
     accessibility_description=view.accessibility_description.unwrap_or(
       "State structure and supplied scenarios. Guards, actions and history remain descriptive data.",
     ),
+    grid?=view.grid,
   )
   let result = @graph.layout(
     graph,
@@ -300,6 +308,7 @@ pub fn layout(
         )
       })[:],
     scope_padding=padding,
+    grid_policy~,
     limits=@graph.Limits::new(
       nodes=limits.nodes,
       edges=limits.edges,

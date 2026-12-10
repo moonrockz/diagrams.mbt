@@ -175,6 +175,7 @@ fn connector_inventory() -> Array[Json] {
       }
       let api_crossing = match crossing {
         Bridge => "Bridge"
+        Gap => "Gap"
         Plain => "Plain"
       }
       let description = "Same Mermaid source. ConnectorStyle::" +

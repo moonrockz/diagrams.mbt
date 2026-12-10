@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
   "moonrockz/diagrams-svg/theme",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/swimlane",
 }
 
@@ -14,6 +15,8 @@ pub fn attachment_profile(String, Double, Double, Int32, Double) -> AttachmentPr
 pub fn check(Geometry, @theme.Palette, work_limit? : Int32, intentional_containment? : ArrayView[(String, String)], boundary_attachments? : ArrayView[(String, String)]) -> ReadOnlyArray[Finding]
 
 pub fn layout(@swimlane.Swimlane, limits? : Limits, flowchart? : Bool, ordered_scopes? : ArrayView[(String, @swimlane.Direction)], region_directions? : ArrayView[(String, @swimlane.Direction)], scope_padding? : Double, direction_hints? : ArrayView[(String, @swimlane.Direction)]) -> Result
+
+pub fn layout_grid(@swimlane.Swimlane, @grid.GridSpec, placements? : ArrayView[(String, @grid.CellPlacement)], limits? : Limits, flowchart? : Bool) -> Result
 
 pub fn outline(String, Rect) -> ReadOnlyArray[Point]
 

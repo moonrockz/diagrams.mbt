@@ -24,6 +24,7 @@ import {
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/icons",
   "moonrockz/diagrams/observation",
   "moonrockz/diagrams/projection",
@@ -44,6 +45,20 @@ pub fn decode__diagrams_architecture__axis(@json.Json, Path) -> @architecture.Ax
 pub fn decode__diagrams_architecture__endpoint(@json.Json, Path) -> @architecture.Endpoint raise DecodeError
 
 pub fn decode__diagrams_architecture__side(@json.Json, Path) -> @architecture.Side raise DecodeError
+
+pub fn decode__diagrams_grid__cell_placement(@json.Json, Path) -> @grid.CellPlacement raise DecodeError
+
+pub fn decode__diagrams_grid__grid_curve(@json.Json, Path) -> @grid.GridCurve raise DecodeError
+
+pub fn decode__diagrams_grid__grid_policy(@json.Json, Path) -> @grid.GridPolicy raise DecodeError
+
+pub fn decode__diagrams_grid__grid_spec(@json.Json, Path) -> @grid.GridSpec raise DecodeError
+
+pub fn decode__diagrams_grid__horizontal_align(@json.Json, Path) -> @grid.HorizontalAlign raise DecodeError
+
+pub fn decode__diagrams_grid__line_hop_mode(@json.Json, Path) -> @grid.LineHopMode raise DecodeError
+
+pub fn decode__diagrams_grid__vertical_align(@json.Json, Path) -> @grid.VerticalAlign raise DecodeError
 
 pub fn decode__diagrams_mermaid__parsed_diagram(@json.Json, Path) -> @diagrams-mermaid.ParsedDiagram raise DecodeError
 
@@ -284,6 +299,18 @@ pub fn encode__diagrams_flowchart__render_properties(@flowchart.RenderProperties
 pub fn encode__diagrams_flowchart__role(@flowchart.Role) -> @json.Json
 
 pub fn encode__diagrams_flowchart__source_binding(@flowchart.SourceBinding) -> @json.Json
+
+pub fn encode__diagrams_grid__cell_placement(@grid.CellPlacement) -> @json.Json
+
+pub fn encode__diagrams_grid__grid_curve(@grid.GridCurve) -> @json.Json
+
+pub fn encode__diagrams_grid__grid_spec(@grid.GridSpec) -> @json.Json
+
+pub fn encode__diagrams_grid__horizontal_align(@grid.HorizontalAlign) -> @json.Json
+
+pub fn encode__diagrams_grid__line_hop_mode(@grid.LineHopMode) -> @json.Json
+
+pub fn encode__diagrams_grid__vertical_align(@grid.VerticalAlign) -> @json.Json
 
 pub fn encode__diagrams_icons__reference(@icons.Reference) -> @json.Json
 

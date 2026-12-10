@@ -855,6 +855,7 @@ pub struct SvgRenderer {
   /// Supplied trace evidence for regex and EBNF static highlights. It is part
   /// of canonical output; no provider is invoked.
   connectors : ConnectorOptions
+  grid_policy : @grid.GridPolicy
   trace : TraceHighlight?
 }
 
@@ -873,6 +874,7 @@ pub fn SvgRenderer::new(
   data_tree_limits~ : @data_tree_layout.Limits = @data_tree_layout.Limits::new(),
   trace? : TraceHighlight,
   connectors~ : ConnectorOptions = ConnectorOptions::new(),
+  grid_policy~ : @grid.GridPolicy = Auto,
 ) -> SvgRenderer {
   {
     theme,
@@ -888,6 +890,7 @@ pub fn SvgRenderer::new(
     data_tree_limits,
     trace,
     connectors,
+    grid_policy,
   }
 }
 
@@ -951,6 +954,7 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.id_prefix,
         self.state_limits,
         connectors=self.connectors,
+        grid_policy=self.grid_policy,
       )
     Flowchart(view) =>
       paint_flowchart(
@@ -960,6 +964,7 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.id_prefix,
         self.flowchart_limits,
         connectors=self.connectors,
+        grid_policy=self.grid_policy,
       )
     Regex(_) | Ebnf(_) => paint_railroad(diagram, self).rendered
     DataTree(tree) =>
@@ -1011,6 +1016,7 @@ fn SvgRenderer::paint_with(
         self.state_limits,
         connectors=self.connectors,
         overrides~,
+        grid_policy=self.grid_policy,
       )
     Flowchart(view) =>
       paint_flowchart(
@@ -1021,6 +1027,7 @@ fn SvgRenderer::paint_with(
         self.flowchart_limits,
         connectors=self.connectors,
         overrides~,
+        grid_policy=self.grid_policy,
       )
     Sequence(sequence) => {
       let (svg, diagnostics) = paint(

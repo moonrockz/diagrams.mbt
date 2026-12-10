@@ -130,6 +130,8 @@ pub fn to_state(
       }
     }
   }
+  let mut grid_spec : @grid.GridSpec? = None
+  let mut has_non_grid_front_matter = false
   if diagram.front_matter is Some(front) {
     work += front.length()
     for line in front.split("\n") {
@@ -137,6 +139,23 @@ pub fn to_state(
       if text.has_prefix("title:") {
         title = Some(@syntax.trim(text[6:].to_owned()))
       }
+    }
+    let parsed_grid = @metadata.parse_front_matter_grid(
+      front,
+      depth_limit=limits.depth,
+      work_limit=limits.work,
+    )
+    grid_spec = parsed_grid.spec
+    has_non_grid_front_matter = parsed_grid.has_non_grid_config
+    for d in parsed_grid.diagnostics {
+      if diagnostics.length() >= limits.diagnostics {
+        exhausted = true
+        diagnostics[diagnostics.length() - 1] = @diagrams.Diagnostic::error(
+          "state/diagnostic-limit", "Conversion diagnostic budget exhausted",
+        )
+        break
+      }
+      diagnostics.push(d)
     }
   }
   for statement in diagram.statements {
@@ -432,7 +451,11 @@ pub fn to_state(
     )
     exhausted = true
   }
-  if diagram.front_matter != None || !diagram.directives.is_empty() {
+  if (
+      diagram.front_matter != None &&
+      (grid_spec == None || has_non_grid_front_matter)
+    ) ||
+    !diagram.directives.is_empty() {
     if diagnostics.length() >= limits.diagnostics {
       exhausted = true
       diagnostics[diagnostics.length() - 1] = @diagrams.Diagnostic::error(
@@ -473,6 +496,13 @@ pub fn to_state(
       )
     }
   }
+  if grid_spec is Some(spec) {
+    for i in 0..<states.length() {
+      if spec.placement(states[i].id) is Some(p) {
+        states[i] = states[i].with_placement(Some(p))
+      }
+    }
+  }
   let model = @model.StateDiagram::new(
     id,
     states,
@@ -483,6 +513,7 @@ pub fn to_state(
     title?,
     accessibility_title?,
     accessibility_description?,
+    grid?=grid_spec,
   )
   for
     d in @model.validate(

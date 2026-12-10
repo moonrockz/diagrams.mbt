@@ -1,0 +1,157 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-svg/grid-layout"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
+}
+
+// Values
+pub fn check(Geometry, work_limit? : Int32) -> ReadOnlyArray[Finding]
+
+pub fn layout(Scene, limits? : Limits) -> Result
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Edge {
+  id : String
+  source : String
+  target : String
+  start_marker : Bool
+  end_marker : Bool
+  label_width : Double
+  label_height : Double
+}
+pub fn Edge::equal(Self, Self) -> Bool
+pub fn Edge::new(String, String, String, start_marker? : Bool, end_marker? : Bool, label_width? : Double, label_height? : Double) -> Self
+pub fn Edge::not_equal(Self, Self) -> Bool
+pub fn Edge::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Finding {
+  rule : String
+  identities : ReadOnlyArray[String]
+  message : String
+}
+pub fn Finding::equal(Self, Self) -> Bool
+pub fn Finding::not_equal(Self, Self) -> Bool
+pub fn Finding::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Geometry {
+  items : ReadOnlyArray[PlacedItem]
+  edges : ReadOnlyArray[RoutedEdge]
+  width : Int32
+  height : Int32
+}
+pub fn Geometry::equal(Self, Self) -> Bool
+pub fn Geometry::item(Self, String) -> PlacedItem?
+pub fn Geometry::not_equal(Self, Self) -> Bool
+pub fn Geometry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Item {
+  id : String
+  width : Double
+  height : Double
+  placement : @grid.CellPlacement?
+  heading_height : Double
+  padding : Double
+  children : ReadOnlyArray[Item]
+  child_spec : @grid.GridSpec?
+}
+pub fn Item::equal(Self, Self) -> Bool
+pub fn Item::new(String, Double, Double, placement? : @grid.CellPlacement, heading_height? : Double, padding? : Double, children? : ArrayView[Self], child_spec? : @grid.GridSpec) -> Self
+pub fn Item::not_equal(Self, Self) -> Bool
+pub fn Item::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Limits {
+  cells : Int32
+  max_row : Int32
+  max_column : Int32
+  depth : Int32
+  work : Int32
+  width : Int32
+  height : Int32
+  minimum_approach : Double
+}
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::new(cells? : Int32, max_row? : Int32, max_column? : Int32, depth? : Int32, work? : Int32, width? : Int32, height? : Int32, minimum_approach? : Double) -> Self
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::to_repr(Self) -> @debug.Repr
+pub fn Limits::with_minimum_approach(Self, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct PlacedItem {
+  id : String
+  row : Int32
+  column : Int32
+  stack_index : Int32
+  parent : String?
+  box : Rect
+  is_container : Bool
+}
+pub fn PlacedItem::equal(Self, Self) -> Bool
+pub fn PlacedItem::not_equal(Self, Self) -> Bool
+pub fn PlacedItem::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Point {
+  x : Double
+  y : Double
+}
+pub fn Point::equal(Self, Self) -> Bool
+pub fn Point::not_equal(Self, Self) -> Bool
+pub fn Point::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rect {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+pub fn Rect::equal(Self, Self) -> Bool
+pub fn Rect::not_equal(Self, Self) -> Bool
+pub fn Rect::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Result {
+  geometry : Geometry?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn Result::equal(Self, Self) -> Bool
+pub fn Result::not_equal(Self, Self) -> Bool
+pub fn Result::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct RoutedEdge {
+  id : String
+  source : String
+  target : String
+  points : ReadOnlyArray[Point]
+  label_box : Rect?
+}
+pub fn RoutedEdge::equal(Self, Self) -> Bool
+pub fn RoutedEdge::not_equal(Self, Self) -> Bool
+pub fn RoutedEdge::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Scene {
+  spec : @grid.GridSpec
+  items : ReadOnlyArray[Item]
+  edges : ReadOnlyArray[Edge]
+  margin : Double
+}
+pub fn Scene::equal(Self, Self) -> Bool
+pub fn Scene::new(@grid.GridSpec, ArrayView[Item], edges? : ArrayView[Edge], margin? : Double) -> Self
+pub fn Scene::not_equal(Self, Self) -> Bool
+pub fn Scene::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

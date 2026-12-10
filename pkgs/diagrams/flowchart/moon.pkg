@@ -1,6 +1,7 @@
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
 }
 
 import {

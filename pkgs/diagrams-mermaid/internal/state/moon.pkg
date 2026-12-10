@@ -1,6 +1,8 @@
 import {
+  "moonrockz/diagrams-mermaid/internal/metadata",
   "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams",
+  "moonrockz/diagrams/grid",
   "moonrockz/diagrams/state" @model,
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams-mermaid/state-ast" @ast,

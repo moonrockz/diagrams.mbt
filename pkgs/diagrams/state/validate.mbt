@@ -257,6 +257,30 @@ pub fn validate(
       }
     }
   }
+  if model.grid is Some(spec) {
+    let targets = model.states.map(s => s.id)
+    let grid_limits = @grid.Limits::new(
+      cells=nodes_limit,
+      depth=depth_limit,
+      work=work_limit,
+      diagnostics=diagnostics_limit,
+    )
+    for
+      diag in @grid.validate(spec, known_targets=targets[:], limits=grid_limits) {
+      if out.length() < diagnostics_limit {
+        out.push(diag)
+      }
+    }
+  }
+  for s in model.states {
+    if s.placement is Some(p) {
+      for diag in @grid.validate_placement(s.id, p) {
+        if out.length() < diagnostics_limit {
+          out.push(diag)
+        }
+      }
+    }
+  }
   ReadOnlyArray::from_array(out)
 }
 

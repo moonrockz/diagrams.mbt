@@ -792,6 +792,7 @@ export declare namespace Flowchart {
     readonly title?: string;
     readonly accessibilityTitle?: string;
     readonly accessibilityDescription?: string;
+    readonly grid?: Grid.GridSpec;
   }
   interface Group {
     readonly id: string;
@@ -800,6 +801,7 @@ export declare namespace Flowchart {
     readonly lane?: string;
     readonly direction?: Direction;
     readonly expanded: boolean;
+    readonly placement?: Grid.CellPlacement;
   }
   type LabelKind = "Text" | "Markdown" | "Html";
   interface Lane {
@@ -822,6 +824,7 @@ export declare namespace Flowchart {
     readonly role: Role;
     readonly regions: readonly string[];
     readonly origin?: SourceBinding;
+    readonly placement?: Grid.CellPlacement;
   }
   interface Note {
     readonly id: string;
@@ -856,6 +859,33 @@ export declare namespace Flowchart {
     readonly path: string;
     readonly span?: Diagrams.Span;
   }
+}
+
+/** The types of `moonrockz/diagrams/grid`. */
+export declare namespace Grid {
+  interface CellPlacement {
+    readonly row?: number;
+    readonly column?: number;
+    readonly horizontalAlign?: HorizontalAlign;
+    readonly verticalAlign?: VerticalAlign;
+  }
+  type GridCurve = "Linear" | "Rounded";
+  type GridPolicy =
+    | { readonly kind: "Auto" }
+    | { readonly kind: "Ignore" }
+    | { readonly kind: "Force"; readonly value: GridSpec };
+  interface GridSpec {
+    readonly columns?: number;
+    readonly columnGap?: number;
+    readonly rowGap?: number;
+    readonly curve?: GridCurve;
+    readonly edgeCornerRadius?: number;
+    readonly lineHops?: LineHopMode;
+    readonly placements: readonly (readonly [string, CellPlacement])[];
+  }
+  type HorizontalAlign = "Start" | "Center" | "End";
+  type LineHopMode = "Arc" | "Gap" | "Off";
+  type VerticalAlign = "Start" | "Center" | "End";
 }
 
 /** The types of `moonrockz/diagrams/icons`. */
@@ -1169,6 +1199,7 @@ export declare namespace State {
     readonly expanded: boolean;
     readonly direction?: Flowchart.Direction;
     readonly origin?: Flowchart.SourceBinding;
+    readonly placement?: Grid.CellPlacement;
   }
   interface StateDiagram {
     readonly id: string;
@@ -1180,6 +1211,7 @@ export declare namespace State {
     readonly title?: string;
     readonly accessibilityTitle?: string;
     readonly accessibilityDescription?: string;
+    readonly grid?: Grid.GridSpec;
   }
   interface Transition {
     readonly id: string;
@@ -1338,6 +1370,7 @@ export declare function toDiagram(source: string): DiagramsMermaid.DiagramResult
 export interface RenderSvgOptions {
   readonly mode?: DiagramsSvg.Mode;
   readonly idPrefix?: string;
+  readonly gridPolicy?: Grid.GridPolicy;
 }
 
 /** Calls `moonrockz/diagrams-npm/facade.render_svg`. */

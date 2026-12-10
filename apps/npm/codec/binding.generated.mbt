@@ -2605,6 +2605,9 @@ pub fn encode__diagrams_flowchart__flowchart(value : @diagrams_flowchart.Flowcha
   if value.accessibility_description is Some(v) {
     props["accessibilityDescription"] = encode_string(v)
   }
+  if value.grid is Some(v) {
+    props["grid"] = encode__diagrams_grid__grid_spec(v)
+  }
   Json::object(props)
 }
 
@@ -2623,6 +2626,9 @@ pub fn encode__diagrams_flowchart__group(value : @diagrams_flowchart.Group) -> J
     props["direction"] = encode__diagrams_flowchart__direction(v)
   }
   props["expanded"] = encode_bool(value.expanded)
+  if value.placement is Some(v) {
+    props["placement"] = encode__diagrams_grid__cell_placement(v)
+  }
   Json::object(props)
 }
 
@@ -2686,6 +2692,9 @@ pub fn encode__diagrams_flowchart__node(value : @diagrams_flowchart.Node) -> Jso
   props["regions"] = encode_array(value.regions.iter(), x0 => encode_string(x0))
   if value.origin is Some(v) {
     props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  if value.placement is Some(v) {
+    props["placement"] = encode__diagrams_grid__cell_placement(v)
   }
   Json::object(props)
 }
@@ -2781,6 +2790,155 @@ pub fn encode__diagrams_flowchart__source_binding(value : @diagrams_flowchart.So
     props["span"] = encode__diagrams__span(v)
   }
   Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_grid__cell_placement(value : @diagrams_grid.CellPlacement) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.row is Some(v) {
+    props["row"] = encode_int(v)
+  }
+  if value.column is Some(v) {
+    props["column"] = encode_int(v)
+  }
+  if value.horizontal_align is Some(v) {
+    props["horizontalAlign"] = encode__diagrams_grid__horizontal_align(v)
+  }
+  if value.vertical_align is Some(v) {
+    props["verticalAlign"] = encode__diagrams_grid__vertical_align(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_grid__cell_placement(json : Json, path : Path) -> @diagrams_grid.CellPlacement raise DecodeError {
+  let props = object(json, path, ["row", "column", "horizontalAlign", "verticalAlign"])
+  @diagrams_grid.CellPlacement::new(row?=(match optional(props, "row") { None => None; Some(v) => Some(decode_int(v, Field(path, "row"))) }), column?=(match optional(props, "column") { None => None; Some(v) => Some(decode_int(v, Field(path, "column"))) }), horizontal_align?=(match optional(props, "horizontalAlign") { None => None; Some(v) => Some(decode__diagrams_grid__horizontal_align(v, Field(path, "horizontalAlign"))) }), vertical_align?=(match optional(props, "verticalAlign") { None => None; Some(v) => Some(decode__diagrams_grid__vertical_align(v, Field(path, "verticalAlign"))) }))
+}
+
+///|
+pub fn encode__diagrams_grid__grid_curve(value : @diagrams_grid.GridCurve) -> Json {
+  match value {
+    Linear => Json::string("Linear")
+    Rounded => Json::string("Rounded")
+  }
+}
+
+///|
+pub fn decode__diagrams_grid__grid_curve(json : Json, path : Path) -> @diagrams_grid.GridCurve raise DecodeError {
+  match tag(json, path, ["Linear", "Rounded"]) {
+    "Linear" => Linear
+    "Rounded" => Rounded
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn decode__diagrams_grid__grid_policy(json : Json, path : Path) -> @diagrams_grid.GridPolicy raise DecodeError {
+  let (kind, props) = kind(json, path, ["Auto", "Ignore", "Force"])
+  match kind {
+    "Auto" => {
+      ignore(object(json, path, ["kind"]))
+      Auto
+    }
+    "Ignore" => {
+      ignore(object(json, path, ["kind"]))
+      Ignore
+    }
+    "Force" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Force(decode__diagrams_grid__grid_spec(required(props, "value", path), Field(path, "value")))
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_grid__grid_spec(value : @diagrams_grid.GridSpec) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.columns is Some(v) {
+    props["columns"] = encode_int(v)
+  }
+  if value.column_gap is Some(v) {
+    props["columnGap"] = encode_double(v)
+  }
+  if value.row_gap is Some(v) {
+    props["rowGap"] = encode_double(v)
+  }
+  if value.curve is Some(v) {
+    props["curve"] = encode__diagrams_grid__grid_curve(v)
+  }
+  if value.edge_corner_radius is Some(v) {
+    props["edgeCornerRadius"] = encode_double(v)
+  }
+  if value.line_hops is Some(v) {
+    props["lineHops"] = encode__diagrams_grid__line_hop_mode(v)
+  }
+  props["placements"] = encode_array(value.placements.iter(), x0 => { let (t1_0, t1_1) = x0; Json::array([encode_string(t1_0), encode__diagrams_grid__cell_placement(t1_1)]) })
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_grid__grid_spec(json : Json, path : Path) -> @diagrams_grid.GridSpec raise DecodeError {
+  let props = object(json, path, ["columns", "columnGap", "rowGap", "curve", "edgeCornerRadius", "lineHops", "placements"])
+  @diagrams_grid.GridSpec::new(columns?=(match optional(props, "columns") { None => None; Some(v) => Some(decode_int(v, Field(path, "columns"))) }), column_gap?=(match optional(props, "columnGap") { None => None; Some(v) => Some(decode_double(v, Field(path, "columnGap"))) }), row_gap?=(match optional(props, "rowGap") { None => None; Some(v) => Some(decode_double(v, Field(path, "rowGap"))) }), curve?=(match optional(props, "curve") { None => None; Some(v) => Some(decode__diagrams_grid__grid_curve(v, Field(path, "curve"))) }), edge_corner_radius?=(match optional(props, "edgeCornerRadius") { None => None; Some(v) => Some(decode_double(v, Field(path, "edgeCornerRadius"))) }), line_hops?=(match optional(props, "lineHops") { None => None; Some(v) => Some(decode__diagrams_grid__line_hop_mode(v, Field(path, "lineHops"))) }), placements?=(match optional(props, "placements") { None => None; Some(v) => Some(decode_array(v, Field(path, "placements"), (j0, p0) => { let t1 = tuple(j0, p0, 2); (decode_string(t1[0], Index(p0, 0)), decode__diagrams_grid__cell_placement(t1[1], Index(p0, 1))) })[:]) }))
+}
+
+///|
+pub fn encode__diagrams_grid__horizontal_align(value : @diagrams_grid.HorizontalAlign) -> Json {
+  match value {
+    Start => Json::string("Start")
+    Center => Json::string("Center")
+    End => Json::string("End")
+  }
+}
+
+///|
+pub fn decode__diagrams_grid__horizontal_align(json : Json, path : Path) -> @diagrams_grid.HorizontalAlign raise DecodeError {
+  match tag(json, path, ["Start", "Center", "End"]) {
+    "Start" => Start
+    "Center" => Center
+    "End" => End
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_grid__line_hop_mode(value : @diagrams_grid.LineHopMode) -> Json {
+  match value {
+    Arc => Json::string("Arc")
+    Gap => Json::string("Gap")
+    Off => Json::string("Off")
+  }
+}
+
+///|
+pub fn decode__diagrams_grid__line_hop_mode(json : Json, path : Path) -> @diagrams_grid.LineHopMode raise DecodeError {
+  match tag(json, path, ["Arc", "Gap", "Off"]) {
+    "Arc" => Arc
+    "Gap" => Gap
+    "Off" => Off
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_grid__vertical_align(value : @diagrams_grid.VerticalAlign) -> Json {
+  match value {
+    Start => Json::string("Start")
+    Center => Json::string("Center")
+    End => Json::string("End")
+  }
+}
+
+///|
+pub fn decode__diagrams_grid__vertical_align(json : Json, path : Path) -> @diagrams_grid.VerticalAlign raise DecodeError {
+  match tag(json, path, ["Start", "Center", "End"]) {
+    "Start" => Start
+    "Center" => Center
+    "End" => End
+    _ => abort("unreachable")
+  }
 }
 
 ///|
@@ -3891,6 +4049,9 @@ pub fn encode__diagrams_state__state(value : @diagrams_state.State) -> Json {
   if value.origin is Some(v) {
     props["origin"] = encode__diagrams_flowchart__source_binding(v)
   }
+  if value.placement is Some(v) {
+    props["placement"] = encode__diagrams_grid__cell_placement(v)
+  }
   Json::object(props)
 }
 
@@ -3911,6 +4072,9 @@ pub fn encode__diagrams_state__state_diagram(value : @diagrams_state.StateDiagra
   }
   if value.accessibility_description is Some(v) {
     props["accessibilityDescription"] = encode_string(v)
+  }
+  if value.grid is Some(v) {
+    props["grid"] = encode__diagrams_grid__grid_spec(v)
   }
   Json::object(props)
 }
@@ -4211,10 +4375,11 @@ pub fn mermaid__to_diagram(arg0 : String) -> String {
 ///|
 pub fn mermaid__render_svg(arg0 : String, opts : String) -> String {
   try {
-    let props = options(opts, Root("options"), ["mode", "idPrefix"])
+    let props = options(opts, Root("options"), ["mode", "idPrefix", "gridPolicy"])
     let o_mode = (match optional(props, "mode") { None => None; Some(v) => Some(decode__diagrams_svg__mode(v, Field(Root("options"), "mode"))) })
     let o_id_prefix = (match optional(props, "idPrefix") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "idPrefix"))) })
-    ok(encode__diagrams_render__rendered(@diagrams_npm_facade.render_svg(arg0, mode?=o_mode, id_prefix?=o_id_prefix)))
+    let o_grid_policy = (match optional(props, "gridPolicy") { None => None; Some(v) => Some(decode__diagrams_grid__grid_policy(v, Field(Root("options"), "gridPolicy"))) })
+    ok(encode__diagrams_render__rendered(@diagrams_npm_facade.render_svg(arg0, mode?=o_mode, id_prefix?=o_id_prefix, grid_policy?=o_grid_policy)))
   } catch {
     error => input_error(error)
   }

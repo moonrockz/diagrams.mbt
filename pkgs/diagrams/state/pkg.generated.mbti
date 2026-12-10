@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
   "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
 }
 
 // Values
@@ -87,14 +88,16 @@ pub struct State {
   expanded : Bool
   direction : @flowchart.Direction?
   origin : @flowchart.SourceBinding?
+  placement : @grid.CellPlacement?
 }
 pub fn State::equal(Self, Self) -> Bool
-pub fn State::new(String, label? : String, region? : String, role? : Role, descriptions? : ArrayView[String], expanded? : Bool, direction? : @flowchart.Direction, origin? : @flowchart.SourceBinding) -> Self
+pub fn State::new(String, label? : String, region? : String, role? : Role, descriptions? : ArrayView[String], expanded? : Bool, direction? : @flowchart.Direction, origin? : @flowchart.SourceBinding, placement? : @grid.CellPlacement) -> Self
 pub fn State::not_equal(Self, Self) -> Bool
 pub fn State::to_repr(Self) -> @debug.Repr
 pub fn State::with_descriptions(Self, ArrayView[String]) -> Self
 pub fn State::with_expanded(Self, Bool) -> Self
 pub fn State::with_label(Self, String) -> Self
+pub fn State::with_placement(Self, @grid.CellPlacement?) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct StateDiagram {
@@ -107,12 +110,14 @@ pub struct StateDiagram {
   title : String?
   accessibility_title : String?
   accessibility_description : String?
+  grid : @grid.GridSpec?
 }
 pub fn StateDiagram::equal(Self, Self) -> Bool
-pub fn StateDiagram::new(String, ArrayView[State], ArrayView[Transition], regions? : ArrayView[Region], notes? : ArrayView[Note], direction? : @flowchart.Direction, title? : String, accessibility_title? : String, accessibility_description? : String) -> Self
+pub fn StateDiagram::new(String, ArrayView[State], ArrayView[Transition], regions? : ArrayView[Region], notes? : ArrayView[Note], direction? : @flowchart.Direction, title? : String, accessibility_title? : String, accessibility_description? : String, grid? : @grid.GridSpec) -> Self
 pub fn StateDiagram::not_equal(Self, Self) -> Bool
 pub fn StateDiagram::to_repr(Self) -> @debug.Repr
 pub fn StateDiagram::with_direction(Self, @flowchart.Direction) -> Self
+pub fn StateDiagram::with_grid(Self, @grid.GridSpec?) -> Self
 pub fn StateDiagram::with_notes(Self, ArrayView[Note]) -> Self
 pub fn StateDiagram::with_states(Self, ArrayView[State]) -> Self
 pub fn StateDiagram::with_transitions(Self, ArrayView[Transition]) -> Self

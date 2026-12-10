@@ -239,6 +239,7 @@ pub struct Group {
   lane : String?
   direction : Direction?
   expanded : Bool
+  placement : @grid.CellPlacement?
 }
 
 ///|
@@ -249,8 +250,9 @@ pub fn Group::new(
   lane? : String,
   direction? : Direction,
   expanded~ : Bool = true,
+  placement? : @grid.CellPlacement,
 ) -> Group {
-  { id, label, parent, lane, direction, expanded, }
+  { id, label, parent, lane, direction, expanded, placement, }
 }
 
 ///|
@@ -267,6 +269,7 @@ pub struct Node {
   role : Role
   regions : ReadOnlyArray[String]
   origin : SourceBinding?
+  placement : @grid.CellPlacement?
 }
 
 ///|
@@ -282,6 +285,7 @@ pub fn Node::new(
   role~ : Role = Generic,
   regions~ : ArrayView[String] = [],
   origin? : SourceBinding,
+  placement? : @grid.CellPlacement,
 ) -> Node {
   {
     id,
@@ -295,6 +299,7 @@ pub fn Node::new(
     role,
     regions: ReadOnlyArray::from_array(regions),
     origin,
+    placement,
   }
 }
 
@@ -373,6 +378,7 @@ pub struct Flowchart {
   title : String?
   accessibility_title : String?
   accessibility_description : String?
+  grid : @grid.GridSpec?
 }
 
 ///|
@@ -388,6 +394,7 @@ pub fn Flowchart::new(
   accessibility_description? : String,
   notes~ : ArrayView[Note] = [],
   regions~ : ArrayView[Region] = [],
+  grid? : @grid.GridSpec,
 ) -> Flowchart {
   {
     notes: ReadOnlyArray::from_array(notes),
@@ -401,7 +408,16 @@ pub fn Flowchart::new(
     title,
     accessibility_title,
     accessibility_description,
+    grid,
   }
+}
+
+///|
+pub fn Flowchart::with_grid(
+  self : Flowchart,
+  grid : @grid.GridSpec?,
+) -> Flowchart {
+  { ..self, grid, }
 }
 
 ///|
@@ -897,6 +913,44 @@ pub fn validate(
         "invalid-length",
         "Connection length must be positive: " + edge.id,
       )
+    }
+  }
+  if model.grid is Some(spec) {
+    let targets : Array[String] = []
+    for n in model.nodes {
+      targets.push(n.id)
+    }
+    for g in model.groups {
+      targets.push(g.id)
+    }
+    let grid_limits = @grid.Limits::new(
+      cells=nodes_limit,
+      depth=depth_limit,
+      work=work_limit,
+    )
+    for
+      diag in @grid.validate(spec, known_targets=targets[:], limits=grid_limits) {
+      if out.length() < 256 {
+        out.push(diag)
+      }
+    }
+  }
+  for n in model.nodes {
+    if n.placement is Some(p) {
+      for diag in @grid.validate_placement(n.id, p) {
+        if out.length() < 256 {
+          out.push(diag)
+        }
+      }
+    }
+  }
+  for g in model.groups {
+    if g.placement is Some(p) {
+      for diag in @grid.validate_placement(g.id, p) {
+        if out.length() < 256 {
+          out.push(diag)
+        }
+      }
     }
   }
   ReadOnlyArray::from_array(out[:])
