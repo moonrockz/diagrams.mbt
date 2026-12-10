@@ -9,8 +9,10 @@ import {
   "moonrockz/diagrams/bpmn",
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
+  "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/regex",
+  "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
   "moonrockz/diagrams/swimlane",
@@ -30,6 +32,8 @@ pub(all) enum Diagram {
   Flowchart(@flowchart.Flowchart)
   Architecture(@architecture.Architecture)
   AgentFlow(@agentflow.AgentFlow)
+  Er(@er.ErDiagram)
+  Requirement(@requirement.RequirementDiagram)
   Regex(@regex.Regex)
   Ebnf(@ebnf.Grammar)
   DataTree(@data-tree.DataTree)

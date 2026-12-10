@@ -20,6 +20,8 @@ impl @render.Renderer for Count with fn render(_, diagram) {
     | Flowchart(_)
     | Architecture(_)
     | AgentFlow(_)
+    | Er(_)
+    | Requirement(_)
     | Regex(_)
     | Ebnf(_)
     | DataTree(_) => @render.Rendered::unsupported("text/plain", diagram)

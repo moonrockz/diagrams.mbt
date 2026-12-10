@@ -9,6 +9,8 @@ pub(all) enum ParsedDiagram {
   Zenuml(@zenuml_ast.Diagram)
   Architecture(@architecture_ast.Diagram)
   AgentFlow(@agentflow_ast.Diagram)
+  Er(@er_ast.Document)
+  Requirement(@requirement_ast.Document)
 }
 
 ///|
@@ -21,6 +23,8 @@ pub(all) enum DiagramTree {
   Zenuml(@zenuml_cst.Node)
   Architecture(@architecture_cst.Node)
   AgentFlow(@agentflow_cst.Node)
+  Er(@er_cst.Node)
+  Requirement(@requirement_cst.Node)
   Unsupported(String)
 }
 
@@ -34,6 +38,8 @@ pub fn DiagramTree::text(self : DiagramTree) -> String {
     Zenuml(tree) => tree.text()
     Architecture(tree) => tree.text()
     AgentFlow(tree) => tree.text()
+    Er(tree) => tree.text()
+    Requirement(tree) => tree.text()
     Unsupported(source) => source
   }
 }
@@ -61,13 +67,17 @@ pub fn read_diagram(
   architecture_limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
   state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
   agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
+  er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
+  requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
 ) -> DiagramReadResult {
   if source.length() >
     limits.source
     .max(zenuml_limits.source)
     .max(architecture_limits.source)
     .max(state_limits.source)
-    .max(agentflow_limits.source) {
+    .max(agentflow_limits.source)
+    .max(er_limits.source)
+    .max(requirement_limits.source) {
     return {
       tree: Unsupported(source),
       ast: None,
@@ -154,6 +164,29 @@ pub fn read_diagram(
       return {
         tree: AgentFlow(result.tree),
         ast: result.ast.map(ast => AgentFlow(ast)),
+        diagnostics: result.diagnostics,
+      }
+    }
+    if text == "erDiagram" ||
+      text.has_prefix("erDiagram ") ||
+      text.has_prefix("erDiagram\t") {
+      let result = @er_syntax.parse_ast(source, limits=er_limits)
+      return {
+        tree: Er(result.cst),
+        ast: result.document.map(doc => Er(doc)),
+        diagnostics: result.diagnostics,
+      }
+    }
+    if text == "requirementDiagram" ||
+      text.has_prefix("requirementDiagram ") ||
+      text.has_prefix("requirementDiagram\t") {
+      let result = @requirement_syntax.parse_ast(
+        source,
+        limits=requirement_limits,
+      )
+      return {
+        tree: Requirement(result.cst),
+        ast: result.document.map(doc => Requirement(doc)),
         diagnostics: result.diagnostics,
       }
     }
@@ -249,6 +282,8 @@ pub fn print_diagram(
   architecture_limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
   state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
   agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
+  er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
+  requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
 ) -> DiagramPrintResult {
   match diagram {
     State(ast) => {
@@ -271,6 +306,16 @@ pub fn print_diagram(
       let result = @agentflow_printer.print(ast, limits=agentflow_limits)
       { output: result.output, diagnostics: result.diagnostics, }
     }
+    Er(ast) =>
+      match @er_printer.print(ast, limits=er_limits) {
+        Ok(out) => { output: Some(out), diagnostics: [], }
+        Err(diags) => { output: None, diagnostics: diags, }
+      }
+    Requirement(ast) =>
+      match @requirement_printer.print(ast, limits=requirement_limits) {
+        Ok(out) => { output: Some(out), diagnostics: [], }
+        Err(diags) => { output: None, diagnostics: diags, }
+      }
     Sequence(ast) => {
       let output = print(ast)
       if output.length() > limits.output {
@@ -424,3 +469,23 @@ pub let agentflow_diagnostic_codes : ReadOnlyArray[String] = @agentflow_syntax.d
 
 ///|
 pub let agentflow_conversion_diagnostic_codes : ReadOnlyArray[String] = @agentflow_conversion.diagnostic_codes
+
+///|
+pub fn to_er(
+  diagram : @er_ast.Document,
+  limits~ : @limits.ErLimits = @limits.ErLimits::new(),
+  id~ : String = "er",
+) -> ErConversion {
+  let converted = @er_conversion.convert(diagram, limits~, id~)
+  { er: converted.diagram, diagnostics: converted.diagnostics, }
+}
+
+///|
+pub fn to_requirement(
+  diagram : @requirement_ast.Document,
+  limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
+  id~ : String = "requirement",
+) -> RequirementConversion {
+  let converted = @requirement_conversion.convert(diagram, limits~, id~)
+  { requirement: converted.diagram, diagnostics: converted.diagnostics, }
+}

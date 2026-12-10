@@ -16,6 +16,8 @@ pub fn extract_inline_placement(String, ReadOnlyArray[(String, @json.Json)], lim
 
 pub fn parse_front_matter_grid(String, depth_limit? : Int32, work_limit? : Int32, limits? : @grid.Limits) -> GridMetadataResult
 
+pub fn parse_inline_grid_placement(String, String, limits? : @grid.Limits) -> (@grid.CellPlacement?, ReadOnlyArray[@diagrams.Diagnostic])
+
 // Errors
 
 // Types and methods

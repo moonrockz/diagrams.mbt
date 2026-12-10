@@ -43,6 +43,34 @@ pub fn ArchitectureLimits::not_equal(Self, Self) -> Bool
 pub fn ArchitectureLimits::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub struct ErLimits {
+  source : Int32
+  output : Int32
+  entities : Int32
+  relationships : Int32
+  diagnostics : Int32
+  work : Int32
+}
+pub fn ErLimits::equal(Self, Self) -> Bool
+pub fn ErLimits::new(source? : Int32, output? : Int32, entities? : Int32, relationships? : Int32, diagnostics? : Int32, work? : Int32) -> Self
+pub fn ErLimits::not_equal(Self, Self) -> Bool
+pub fn ErLimits::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct RequirementLimits {
+  source : Int32
+  output : Int32
+  nodes : Int32
+  relationships : Int32
+  diagnostics : Int32
+  work : Int32
+}
+pub fn RequirementLimits::equal(Self, Self) -> Bool
+pub fn RequirementLimits::new(source? : Int32, output? : Int32, nodes? : Int32, relationships? : Int32, diagnostics? : Int32, work? : Int32) -> Self
+pub fn RequirementLimits::not_equal(Self, Self) -> Bool
+pub fn RequirementLimits::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub struct StateLimits {
   source : Int32
   output : Int32

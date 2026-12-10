@@ -49,6 +49,14 @@
         },
         {
           "package": "moonrockz/diagrams-mermaid",
+          "name": "to_er"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
+          "name": "to_requirement"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
           "name": "to_diagram"
         },
         {

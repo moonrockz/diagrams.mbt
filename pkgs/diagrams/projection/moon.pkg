@@ -10,6 +10,8 @@ import {
   "moonrockz/diagrams/bpmn",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/agentflow",
+  "moonrockz/diagrams/er",
+  "moonrockz/diagrams/requirement",
 }
 
 import {

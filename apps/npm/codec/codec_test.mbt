@@ -116,6 +116,22 @@ fn conversions(ast : @mermaid.ParsedDiagram, tree : Json) -> (String, String) {
           ),
         ),
       )
+    Er(d) =>
+      (
+        @codec.mermaid__to_er(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__er_conversion(@mermaid.to_er(d)),
+        ),
+      )
+    Requirement(d) =>
+      (
+        @codec.mermaid__to_requirement(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__requirement_conversion(
+            @mermaid.to_requirement(d),
+          ),
+        ),
+      )
     Flowchart(d) =>
       (
         @codec.mermaid__to_flowchart(value, "{}"),

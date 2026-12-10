@@ -79,3 +79,31 @@ pub extend AgentFlowConversion with Eq::{equal, not_equal}
 
 ///|
 pub extend AgentFlowConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_er`.
+#derive(Eq, Debug)
+pub struct ErConversion {
+  er : @er_model.ErDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend ErConversion with Eq::{equal, not_equal}
+
+///|
+pub extend ErConversion with @debug.Debug::{to_repr}
+
+///|
+/// The result of `to_requirement`.
+#derive(Eq, Debug)
+pub struct RequirementConversion {
+  requirement : @requirement_model.RequirementDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend RequirementConversion with Eq::{equal, not_equal}
+
+///|
+pub extend RequirementConversion with @debug.Debug::{to_repr}

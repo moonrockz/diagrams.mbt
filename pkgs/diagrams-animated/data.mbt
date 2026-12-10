@@ -138,6 +138,8 @@ fn playback_data(
             match binding.occurrence.kind {
               Architecture(c) => c.label.unwrap_or("")
               AgentFlow(e) => e.label
+              Er(r) => r.label
+              Requirement(r) => r.kind.token()
               State(c) => c.label
               Flowchart(c) => c.label
               _ =>
@@ -173,6 +175,10 @@ fn playback_data(
               "architecture"
             } else if binding.occurrence.kind is AgentFlow(_) {
               "agentflow"
+            } else if binding.occurrence.kind is Er(_) {
+              "er"
+            } else if binding.occurrence.kind is Requirement(_) {
+              "requirement"
             } else if binding.occurrence.kind is Flowchart(_) {
               "flowchart"
             } else if binding.occurrence.swimlane_connection is Some(_) {
@@ -193,6 +199,8 @@ fn playback_data(
           match binding.occurrence {
             { kind: Architecture(c), .. } => budget.str(c.id)
             { kind: AgentFlow(e), .. } => budget.str(e.id)
+            { kind: Er(r), .. } => budget.str(r.id)
+            { kind: Requirement(r), .. } => budget.str(r.id)
             { kind: State(c), .. } => budget.str(c.id)
             { kind: Flowchart(c), .. } => budget.str(c.id)
             { swimlane_connection: Some(c), .. } => budget.str(c.id)
@@ -219,6 +227,8 @@ fn playback_data(
       ArchitectureService | ArchitectureJunction | ArchitectureGroup =>
         "architecture"
       AgentFlowFlow | AgentFlowStep | AgentFlowConnector => "agentflow"
+      ErEntity => "er"
+      RequirementNode | RequirementElement => "requirement"
       Message => "message"
       RailroadPoint => "point"
       DataValue => "data"
@@ -284,6 +294,8 @@ fn playback_data(
       FlowchartFlow => "flowchart"
       ArchitectureFlow => "architecture"
       AgentFlowEdge => "agentflow"
+      ErRelationship => "er"
+      RequirementRelationship => "requirement"
       Undirected => "undirected"
       Railroad => "railroad"
       Containment => "containment"
@@ -362,6 +374,18 @@ fn playback_data(
         budget.object([
           ("endpoint", budget.str(binding.endpoint)),
           ("kind", budget.str("agentflow")),
+          ("id", budget.str(id)),
+        ])
+      Er(id) =>
+        budget.object([
+          ("endpoint", budget.str(binding.endpoint)),
+          ("kind", budget.str("er")),
+          ("id", budget.str(id)),
+        ])
+      Requirement(id) =>
+        budget.object([
+          ("endpoint", budget.str(binding.endpoint)),
+          ("kind", budget.str("requirement")),
           ("id", budget.str(id)),
         ])
       Flowchart(id) =>

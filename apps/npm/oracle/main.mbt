@@ -111,6 +111,18 @@ fn convert(ast : @mermaid.ParsedDiagram) -> (String, Json) {
           @mermaid.to_agentflow(d),
         ),
       )
+    Er(d) =>
+      (
+        "toEr",
+        @codec.encode__diagrams_mermaid__er_conversion(@mermaid.to_er(d)),
+      )
+    Requirement(d) =>
+      (
+        "toRequirement",
+        @codec.encode__diagrams_mermaid__requirement_conversion(
+          @mermaid.to_requirement(d),
+        ),
+      )
     Flowchart(d) =>
       (
         "toFlowchart",

@@ -1,0 +1,76 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-svg/er-layout"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-svg/flowchart-layout",
+  "moonrockz/diagrams-svg/swimlane-layout",
+  "moonrockz/diagrams-svg/theme",
+  "moonrockz/diagrams/er",
+  "moonrockz/diagrams/grid",
+}
+
+// Values
+pub fn check(Geometry, @theme.Palette, work_limit? : Int32) -> ReadOnlyArray[@swimlane-layout.Finding]
+
+pub fn layout(@er.ErDiagram, limits? : Limits, grid_policy? : @grid.GridPolicy) -> Result
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Connection {
+  relationship : @er.Relationship
+  source : String
+  target : String
+  line : ReadOnlyArray[@swimlane-layout.Point]
+  label : @swimlane-layout.Label?
+}
+pub fn Connection::equal(Self, Self) -> Bool
+pub fn Connection::not_equal(Self, Self) -> Bool
+pub fn Connection::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Geometry {
+  view : @er.ErDiagram
+  shapes : ReadOnlyArray[@swimlane-layout.Shape]
+  connections : ReadOnlyArray[Connection]
+  width : Int32
+  height : Int32
+  // private fields
+}
+pub fn Geometry::drawing(Self) -> @flowchart-layout.Geometry
+pub fn Geometry::drawing_result(Self) -> @swimlane-layout.Result
+pub fn Geometry::equal(Self, Self) -> Bool
+pub fn Geometry::not_equal(Self, Self) -> Bool
+pub fn Geometry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Limits {
+  entities : Int32
+  relationships : Int32
+  work : Int32
+  output_units : Int32
+  width : Int32
+  height : Int32
+  minimum_approach : Double
+}
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::new(entities? : Int32, relationships? : Int32, work? : Int32, output_units? : Int32, width? : Int32, height? : Int32, minimum_approach? : Double) -> Self
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::to_repr(Self) -> @debug.Repr
+pub fn Limits::with_minimum_approach(Self, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Result {
+  geometry : Geometry?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn Result::equal(Self, Self) -> Bool
+pub fn Result::not_equal(Self, Self) -> Bool
+pub fn Result::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

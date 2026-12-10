@@ -166,6 +166,48 @@ pub fn extract_inline_placement(
 }
 
 ///|
+/// Parse an inline `@{ ... }` metadata block and extract grid placement fields.
+pub fn parse_inline_grid_placement(
+  target : String,
+  raw : String,
+  limits~ : @grid.Limits = @grid.Limits::new(),
+) -> (@grid.CellPlacement?, ReadOnlyArray[@diagrams.Diagnostic]) {
+  let trimmed = raw.trim(chars=" \t\r\n").to_owned()
+  let inner = if trimmed.has_prefix("@{") && trimmed.has_suffix("}") {
+    trimmed[2:trimmed.length() - 1].to_owned()
+  } else {
+    trimmed
+  }
+  let parsed : Json? = Some(
+    @yaml.loads(
+      "{" + inner + "}",
+      flavor=@yaml.Flavor::new(
+        depth=64,
+        duplicates=Reject,
+        aliases=true,
+        budget=100000,
+      ),
+    ),
+  ) catch {
+    _ => None
+  }
+  match parsed {
+    Some(Object(obj)) => {
+      let entries : Array[(String, Json)] = []
+      for kv in obj {
+        entries.push(kv)
+      }
+      extract_inline_placement(
+        target,
+        ReadOnlyArray::from_array(entries),
+        limits~,
+      )
+    }
+    _ => (None, [])
+  }
+}
+
+///|
 /// Strip leading/trailing `---` delimiters from a front-matter block.
 fn front_matter_body(front : String) -> String {
   let lines = front.split("\n").map(s => s.to_owned()).to_array()

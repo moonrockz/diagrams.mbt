@@ -7,6 +7,8 @@ import {
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/agentflow",
+  "moonrockz/diagrams/er",
+  "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/regex",

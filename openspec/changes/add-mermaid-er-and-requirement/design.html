@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-mermaid-er-and-requirement: design</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { color-scheme: light dark; --bg: #fafafa; --fg: #18212f; --muted: #526071;
+  --line: #cbd5e1; --panel: #eef2f6; --link: #075caa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --fg: #e5e7eb; --muted: #b0bdce;
+    --line: #475569; --panel: #1e293b; --link: #8cc8ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+a { color: var(--link); }
+.meta { color: var(--muted); }
+.toc, pre { background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: 1rem; }
+code { font-family: ui-monospace, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .6rem; text-align: left; }
+</style>
+</head>
+<body>
+<main>
+<h1>add-mermaid-er-and-requirement: design</h1>
+<p class="meta">OpenSpec change | 2026-12-10 | Approved | <a href="proposal.md">proposal.md</a> | <a href="tasks.md">tasks.md</a></p>
+
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#goals">Goals and non-goals</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#risks">Risks and trade-offs</a></li>
+</ul>
+</nav>
+
+<h2 id="context">Context</h2>
+<p>See <a href="proposal.md">proposal.md</a>. Mermaid <code>erDiagram</code> and <code>requirementDiagram</code> are graph-structured diagrams with rich node compartments (attribute tables for ER, SysML requirement/element metadata fields for Requirement) and domain-specific edge semantics (crow's-foot cardinalities and identifying vs non-identifying lines for ER; directional traceability verbs for Requirement).</p>
+
+<h2 id="goals">Goals and non-goals</h2>
+<p><strong>Goals:</strong> Immutable domain models for ER and Requirement; lossless CSTs, typed ASTs and canonical printers; cursor-based <code>observation::Tree</code>, <code>projection</code> and <code>animation</code> integration; deterministic layered and GridLayout SVG rendering with compartment cards and domain edge markers.</p>
+<p><strong>Non-goals:</strong> SQL DDL code generation, schema migration validation, or external SysML XMI interchange.</p>
+
+<h2 id="decisions">Decisions</h2>
+<h3 id="er-1">ER-1. Crow's-foot operator grammar and implicit entities (Call)</h3>
+<p>Parse standard Mermaid crow's-foot operators (<code>|o</code>, <code>o|</code>, <code>||</code>, <code>}o</code>, <code>o{</code>, <code>}|</code>, <code>|{</code>) paired with <code>--</code> (identifying) or <code>..</code> (non-identifying) and optional relationship labels after <code>:</code>. Entities referenced in relationships are implicitly created if not declared with an attribute block, matching Mermaid semantics.</p>
+
+<h3 id="er-2">ER-2. SysML Requirement and Element blocks (Call)</h3>
+<p>Parse <code>requirement</code>, <code>functionalRequirement</code>, <code>interfaceRequirement</code>, <code>performanceRequirement</code>, <code>physicalRequirement</code>, <code>designConstraint</code>, and <code>element</code> blocks with key-value fields (<code>id</code>, <code>text</code>, <code>risk</code>, <code>verifymethod</code>, <code>type</code>, <code>docref</code>) and both forward (<code>A - satisfies -> B</code>) and reverse (<code>A &lt;- satisfies - B</code>) relationship edges.</p>
+
+<h3 id="er-3">ER-3. Layered and GridLayout compartment SVG rendering (Call)</h3>
+<p>Adapt both families onto <code>swimlane-layout</code> and <code>grid-layout</code> (under <code>GridPolicy</code>) through dedicated <code>er-layout</code> and <code>requirement-layout</code> geometry packages. Render multi-line compartment cards displaying entity attribute rows (with PK/FK/UK tags) and SysML stereotypes/fields, and annotate ER connectors with crow's-foot cardinality notation and solid/dashed identifying lines.</p>
+
+<h2 id="risks">Risks and trade-offs</h2>
+<table>
+<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Quoted entity or requirement names containing spaces or punctuation.</td><td>Support both bare identifiers and double-quoted strings in both parsers and preserve exact tokens in the lossless CST.</td></tr>
+<tr><td>Multiple keys on a single ER attribute (for example <code>PK,FK</code>).</td><td>Parse comma-separated key lists into <code>ReadOnlyArray[KeyKind]</code> while preserving unknown keys via <code>KeyKind::Other(String)</code>.</td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

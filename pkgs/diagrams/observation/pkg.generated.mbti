@@ -9,9 +9,11 @@ import {
   "moonrockz/diagrams/bpmn",
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
+  "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
   "moonrockz/diagrams/swimlane",
@@ -117,6 +119,8 @@ pub(all) enum Element {
   Flowchart(FlowchartElement)
   Architecture(ArchitectureElement)
   AgentFlow(AgentFlowElement)
+  Er(ErElement)
+  Requirement(RequirementElement)
   Regex(RegexElement)
   Ebnf(EbnfElement)
   DataTree(DataTreeElement)
@@ -127,6 +131,19 @@ pub fn Element::id(Self) -> String?
 pub fn Element::kind_name(Self) -> String
 pub fn Element::not_equal(Self, Self) -> Bool
 pub fn Element::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ErElement {
+  Diagram(String)
+  Entity(@er.Entity)
+  Attribute(@er.Attribute)
+  Relationship(@er.Relationship)
+}
+pub fn ErElement::equal(Self, Self) -> Bool
+pub fn ErElement::id(Self) -> String?
+pub fn ErElement::kind_name(Self) -> String
+pub fn ErElement::not_equal(Self, Self) -> Bool
+pub fn ErElement::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FlowchartElement {
@@ -219,6 +236,19 @@ pub fn RegexElement::not_equal(Self, Self) -> Bool
 pub fn RegexElement::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) enum RequirementElement {
+  Diagram(String)
+  Requirement(@requirement.Requirement)
+  Element(@requirement.Element)
+  Relationship(@requirement.Relationship)
+}
+pub fn RequirementElement::equal(Self, Self) -> Bool
+pub fn RequirementElement::id(Self) -> String?
+pub fn RequirementElement::kind_name(Self) -> String
+pub fn RequirementElement::not_equal(Self, Self) -> Bool
+pub fn RequirementElement::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub(all) enum SequenceElement {
   Diagram(String?)
   Box(@sequence.BoxGroup)
@@ -272,6 +302,7 @@ pub fn Tree::data_tree(@data-tree.DataTree, limits? : IndexLimits, revision? : I
 pub fn Tree::depth(Self) -> Int32
 pub fn Tree::ebnf(@ebnf.Grammar, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::element(Self, Int32) -> Element?
+pub fn Tree::er(@er.ErDiagram, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::find(Self, String) -> ReadOnlyArray[Int32]
 pub fn Tree::flowchart(@flowchart.Flowchart, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn[S] Tree::fold(Self, S, (S, Observation) -> (S, Control) raise?, observations_limit? : Int32) -> (S, Outcome) raise?
@@ -282,6 +313,7 @@ pub fn Tree::of(@render.Diagram, limits? : IndexLimits, revision? : Int32) -> Re
 pub fn Tree::owns(Self, Handle) -> Bool
 pub fn Tree::parent(Self, Int32) -> Int32?
 pub fn Tree::regex(@regex.Regex, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
+pub fn Tree::requirement(@requirement.RequirementDiagram, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::resolve(Self, Handle) -> Element?
 pub fn Tree::revision_label(Self) -> Int32
 pub fn Tree::sequence(@sequence.Sequence, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]

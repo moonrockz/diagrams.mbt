@@ -73,6 +73,9 @@ fn layout_input(
       Architecture(architecture_layout(view, tree, entries, findings))
     AgentFlow(view) =>
       AgentFlow(agentflow_layout(view, tree, entries, findings))
+    Er(view) => Er(er_layout(view, tree, entries, findings))
+    Requirement(view) =>
+      Requirement(requirement_layout(view, tree, entries, findings))
     Regex(_) | Ebnf(_) | DataTree(_) => {
       for entry in entries {
         reject(findings, tree, entry.0, entry.1)
@@ -551,4 +554,59 @@ fn agentflow_layout(
   .with_steps(steps[:])
   .with_connectors(connectors[:])
   .with_edges(edges[:])
+}
+
+///|
+fn er_layout(
+  view : @er.ErDiagram,
+  tree : @observation.Tree,
+  entries : Array[(Int32, Merged)],
+  findings : Array[@diagrams.Diagnostic],
+) -> @er.ErDiagram {
+  let entities = view.entities.iter().to_array()
+  let relationships = view.relationships.iter().to_array()
+  for entry in entries {
+    let (i, m) = entry
+    let slot = tree.slot(i)
+    match tree.element(i).unwrap() {
+      Er(Entity(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          entities[slot] = entities[slot].with_label(Some(text))
+        }
+      }
+      Er(Relationship(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          relationships[slot] = relationships[slot].with_label(text)
+        }
+      }
+      _ => reject(findings, tree, i, m)
+    }
+  }
+  view.with_entities(entities[:]).with_relationships(relationships[:])
+}
+
+///|
+fn requirement_layout(
+  view : @requirement.RequirementDiagram,
+  tree : @observation.Tree,
+  entries : Array[(Int32, Merged)],
+  findings : Array[@diagrams.Diagnostic],
+) -> @requirement.RequirementDiagram {
+  let requirements = view.requirements.iter().to_array()
+  for entry in entries {
+    let (i, m) = entry
+    let slot = tree.slot(i)
+    match tree.element(i).unwrap() {
+      Requirement(Requirement(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          requirements[slot] = requirements[slot].with_text(Some(text))
+        }
+      }
+      _ => reject(findings, tree, i, m)
+    }
+  }
+  view.with_requirements(requirements[:])
 }

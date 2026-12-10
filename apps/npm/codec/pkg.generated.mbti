@@ -11,8 +11,12 @@ import {
   "moonrockz/diagrams-mermaid/architecture-cst",
   "moonrockz/diagrams-mermaid/ast",
   "moonrockz/diagrams-mermaid/cst",
+  "moonrockz/diagrams-mermaid/er-ast",
+  "moonrockz/diagrams-mermaid/er-cst",
   "moonrockz/diagrams-mermaid/flowchart-ast",
   "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/requirement-ast",
+  "moonrockz/diagrams-mermaid/requirement-cst",
   "moonrockz/diagrams-mermaid/state-ast",
   "moonrockz/diagrams-mermaid/state-cst",
   "moonrockz/diagrams-mermaid/swimlane-ast",
@@ -26,6 +30,7 @@ import {
   "moonrockz/diagrams/bpmn",
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
+  "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/grid",
   "moonrockz/diagrams/icons",
@@ -33,6 +38,7 @@ import {
   "moonrockz/diagrams/projection",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
   "moonrockz/diagrams/swimlane",
@@ -48,6 +54,12 @@ pub fn decode__diagrams_architecture__axis(@json.Json, Path) -> @architecture.Ax
 pub fn decode__diagrams_architecture__endpoint(@json.Json, Path) -> @architecture.Endpoint raise DecodeError
 
 pub fn decode__diagrams_architecture__side(@json.Json, Path) -> @architecture.Side raise DecodeError
+
+pub fn decode__diagrams_er__cardinality(@json.Json, Path) -> @er.Cardinality raise DecodeError
+
+pub fn decode__diagrams_er__key_kind(@json.Json, Path) -> @er.KeyKind raise DecodeError
+
+pub fn decode__diagrams_flowchart__direction(@json.Json, Path) -> @flowchart.Direction raise DecodeError
 
 pub fn decode__diagrams_grid__cell_placement(@json.Json, Path) -> @grid.CellPlacement raise DecodeError
 
@@ -113,17 +125,31 @@ pub fn decode__diagrams_mermaid_ast__statement(@json.Json, Path) -> @ast.Stateme
 
 pub fn decode__diagrams_mermaid_ast__statement_kind(@json.Json, Path) -> @ast.StatementKind raise DecodeError
 
+pub fn decode__diagrams_mermaid_er_ast__attribute_decl(@json.Json, Path) -> @er-ast.AttributeDecl raise DecodeError
+
+pub fn decode__diagrams_mermaid_er_ast__document(@json.Json, Path) -> @er-ast.Document raise DecodeError
+
+pub fn decode__diagrams_mermaid_er_ast__statement(@json.Json, Path) -> @er-ast.Statement raise DecodeError
+
 pub fn decode__diagrams_mermaid_flowchart_ast__diagram(@json.Json, Path) -> @flowchart-ast.Diagram raise DecodeError
 
 pub fn decode__diagrams_mermaid_limits__agent_flow_limits(@json.Json, Path) -> @limits.AgentFlowLimits raise DecodeError
 
 pub fn decode__diagrams_mermaid_limits__architecture_limits(@json.Json, Path) -> @limits.ArchitectureLimits raise DecodeError
 
+pub fn decode__diagrams_mermaid_limits__er_limits(@json.Json, Path) -> @limits.ErLimits raise DecodeError
+
+pub fn decode__diagrams_mermaid_limits__requirement_limits(@json.Json, Path) -> @limits.RequirementLimits raise DecodeError
+
 pub fn decode__diagrams_mermaid_limits__state_limits(@json.Json, Path) -> @limits.StateLimits raise DecodeError
 
 pub fn decode__diagrams_mermaid_limits__swimlane_limits(@json.Json, Path) -> @limits.SwimlaneLimits raise DecodeError
 
 pub fn decode__diagrams_mermaid_limits__zenuml_limits(@json.Json, Path) -> @limits.ZenumlLimits raise DecodeError
+
+pub fn decode__diagrams_mermaid_requirement_ast__document(@json.Json, Path) -> @requirement-ast.Document raise DecodeError
+
+pub fn decode__diagrams_mermaid_requirement_ast__statement(@json.Json, Path) -> @requirement-ast.Statement raise DecodeError
 
 pub fn decode__diagrams_mermaid_state_ast__diagram(@json.Json, Path) -> @state-ast.Diagram raise DecodeError
 
@@ -160,6 +186,14 @@ pub fn decode__diagrams_projection__decoration(@json.Json, Path) -> @projection.
 pub fn decode__diagrams_projection__paint(@json.Json, Path) -> @projection.Paint raise DecodeError
 
 pub fn decode__diagrams_projection__status(@json.Json, Path) -> @projection.Status raise DecodeError
+
+pub fn decode__diagrams_requirement__relationship_kind(@json.Json, Path) -> @requirement.RelationshipKind raise DecodeError
+
+pub fn decode__diagrams_requirement__requirement_kind(@json.Json, Path) -> @requirement.RequirementKind raise DecodeError
+
+pub fn decode__diagrams_requirement__risk_level(@json.Json, Path) -> @requirement.RiskLevel raise DecodeError
+
+pub fn decode__diagrams_requirement__verify_method(@json.Json, Path) -> @requirement.VerifyMethod raise DecodeError
 
 pub fn decode__diagrams_svg__mode(@json.Json, Path) -> @diagrams-svg.Mode raise DecodeError
 
@@ -293,6 +327,18 @@ pub fn encode__diagrams_ebnf__quote(@ebnf.Quote) -> @json.Json
 
 pub fn encode__diagrams_ebnf__rule(@ebnf.Rule) -> @json.Json
 
+pub fn encode__diagrams_er__attribute(@er.Attribute) -> @json.Json
+
+pub fn encode__diagrams_er__cardinality(@er.Cardinality) -> @json.Json
+
+pub fn encode__diagrams_er__entity(@er.Entity) -> @json.Json
+
+pub fn encode__diagrams_er__er_diagram(@er.ErDiagram) -> @json.Json
+
+pub fn encode__diagrams_er__key_kind(@er.KeyKind) -> @json.Json
+
+pub fn encode__diagrams_er__relationship(@er.Relationship) -> @json.Json
+
 pub fn encode__diagrams_flowchart__branch(@flowchart.Branch) -> @json.Json
 
 pub fn encode__diagrams_flowchart__connection(@flowchart.Connection) -> @json.Json
@@ -355,11 +401,15 @@ pub fn encode__diagrams_mermaid__diagram_result(@diagrams-mermaid.DiagramResult)
 
 pub fn encode__diagrams_mermaid__diagram_tree(@diagrams-mermaid.DiagramTree) -> @json.Json
 
+pub fn encode__diagrams_mermaid__er_conversion(@diagrams-mermaid.ErConversion) -> @json.Json
+
 pub fn encode__diagrams_mermaid__flowchart_conversion(@diagrams-mermaid.FlowchartConversion) -> @json.Json
 
 pub fn encode__diagrams_mermaid__parsed_diagram(@diagrams-mermaid.ParsedDiagram) -> @json.Json
 
 pub fn encode__diagrams_mermaid__read_result(@diagrams-mermaid.ReadResult) -> @json.Json
+
+pub fn encode__diagrams_mermaid__requirement_conversion(@diagrams-mermaid.RequirementConversion) -> @json.Json
 
 pub fn encode__diagrams_mermaid__sequence_conversion(@diagrams-mermaid.SequenceConversion) -> @json.Json
 
@@ -439,7 +489,29 @@ pub fn encode__diagrams_mermaid_cst__token(@cst.Token) -> @json.Json
 
 pub fn encode__diagrams_mermaid_cst__token_kind(@cst.TokenKind) -> @json.Json
 
+pub fn encode__diagrams_mermaid_er_ast__attribute_decl(@er-ast.AttributeDecl) -> @json.Json
+
+pub fn encode__diagrams_mermaid_er_ast__document(@er-ast.Document) -> @json.Json
+
+pub fn encode__diagrams_mermaid_er_ast__statement(@er-ast.Statement) -> @json.Json
+
+pub fn encode__diagrams_mermaid_er_cst__node(@er-cst.Node) -> @json.Json
+
+pub fn encode__diagrams_mermaid_er_cst__token(@er-cst.Token) -> @json.Json
+
+pub fn encode__diagrams_mermaid_er_cst__token_kind(@er-cst.TokenKind) -> @json.Json
+
 pub fn encode__diagrams_mermaid_flowchart_ast__diagram(@flowchart-ast.Diagram) -> @json.Json
+
+pub fn encode__diagrams_mermaid_requirement_ast__document(@requirement-ast.Document) -> @json.Json
+
+pub fn encode__diagrams_mermaid_requirement_ast__statement(@requirement-ast.Statement) -> @json.Json
+
+pub fn encode__diagrams_mermaid_requirement_cst__node(@requirement-cst.Node) -> @json.Json
+
+pub fn encode__diagrams_mermaid_requirement_cst__token(@requirement-cst.Token) -> @json.Json
+
+pub fn encode__diagrams_mermaid_requirement_cst__token_kind(@requirement-cst.TokenKind) -> @json.Json
 
 pub fn encode__diagrams_mermaid_state_ast__diagram(@state-ast.Diagram) -> @json.Json
 
@@ -503,6 +575,8 @@ pub fn encode__diagrams_observation__ebnf_element(@observation.EbnfElement) -> @
 
 pub fn encode__diagrams_observation__element(@observation.Element) -> @json.Json
 
+pub fn encode__diagrams_observation__er_element(@observation.ErElement) -> @json.Json
+
 pub fn encode__diagrams_observation__flowchart_element(@observation.FlowchartElement) -> @json.Json
 
 pub fn encode__diagrams_observation__observation(@observation.Observation) -> @json.Json
@@ -512,6 +586,8 @@ pub fn encode__diagrams_observation__outcome(@observation.Outcome) -> @json.Json
 pub fn encode__diagrams_observation__phase(@observation.Phase) -> @json.Json
 
 pub fn encode__diagrams_observation__regex_element(@observation.RegexElement) -> @json.Json
+
+pub fn encode__diagrams_observation__requirement_element(@observation.RequirementElement) -> @json.Json
 
 pub fn encode__diagrams_observation__sequence_element(@observation.SequenceElement) -> @json.Json
 
@@ -550,6 +626,22 @@ pub fn encode__diagrams_regex__set_item(@regex.SetItem) -> @json.Json
 pub fn encode__diagrams_render__diagram(@render.Diagram) -> @json.Json
 
 pub fn encode__diagrams_render__rendered(@render.Rendered) -> @json.Json
+
+pub fn encode__diagrams_requirement__element(@requirement.Element) -> @json.Json
+
+pub fn encode__diagrams_requirement__relationship(@requirement.Relationship) -> @json.Json
+
+pub fn encode__diagrams_requirement__relationship_kind(@requirement.RelationshipKind) -> @json.Json
+
+pub fn encode__diagrams_requirement__requirement(@requirement.Requirement) -> @json.Json
+
+pub fn encode__diagrams_requirement__requirement_diagram(@requirement.RequirementDiagram) -> @json.Json
+
+pub fn encode__diagrams_requirement__requirement_kind(@requirement.RequirementKind) -> @json.Json
+
+pub fn encode__diagrams_requirement__risk_level(@requirement.RiskLevel) -> @json.Json
+
+pub fn encode__diagrams_requirement__verify_method(@requirement.VerifyMethod) -> @json.Json
 
 pub fn encode__diagrams_sequence__autonumber(@sequence.Autonumber) -> @json.Json
 
@@ -695,7 +787,11 @@ pub fn mermaid__to_architecture(String, String) -> String
 
 pub fn mermaid__to_diagram(String) -> String
 
+pub fn mermaid__to_er(String, String) -> String
+
 pub fn mermaid__to_flowchart(String, String) -> String
+
+pub fn mermaid__to_requirement(String, String) -> String
 
 pub fn mermaid__to_sequence(String) -> String
 

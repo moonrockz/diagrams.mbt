@@ -209,6 +209,9 @@ fn baseline_family(
       }
     AgentFlow(Connector(_)) => Some(MessageBus)
     AgentFlow(Flow(_)) => Some(External)
+    Er(Entity(_)) => Some(Database)
+    Requirement(Requirement(_)) => Some(Security)
+    Requirement(Element(_)) => Some(Backend)
     Sequence(Participant(participant)) => {
       // The painter cycles plain participants through families in the model
       // order of the diagram that it lays out, not in containment order.

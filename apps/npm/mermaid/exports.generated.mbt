@@ -67,6 +67,18 @@ pub fn to_agentflow(diagram : String, options : String) -> String {
 }
 
 ///|
+#export_name("toEr")
+pub fn to_er(document : String, options : String) -> String {
+  @codec.mermaid__to_er(document, options)
+}
+
+///|
+#export_name("toRequirement")
+pub fn to_requirement(document : String, options : String) -> String {
+  @codec.mermaid__to_requirement(document, options)
+}
+
+///|
 #export_name("toDiagram")
 pub fn to_diagram(source : String) -> String {
   @codec.mermaid__to_diagram(source)

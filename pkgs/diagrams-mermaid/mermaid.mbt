@@ -102,6 +102,20 @@ pub fn to_diagram(source : String) -> DiagramResult {
       }
       converted.agentflow.map(model => @render.Diagram::AgentFlow(model))
     }
+    Er(ast) => {
+      let converted = to_er(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.er.map(model => @render.Diagram::Er(model))
+    }
+    Requirement(ast) => {
+      let converted = to_requirement(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.requirement.map(model => @render.Diagram::Requirement(model))
+    }
     Sequence(ast) => {
       let converted = to_sequence(ast)
       for d in converted.diagnostics {

@@ -9,6 +9,8 @@ pub(all) enum Diagram {
   Flowchart(@flowchart.Flowchart)
   Architecture(@architecture.Architecture)
   AgentFlow(@agentflow.AgentFlow)
+  Er(@er.ErDiagram)
+  Requirement(@requirement.RequirementDiagram)
   Regex(@regex.Regex)
   Ebnf(@ebnf.Grammar)
   DataTree(@data_tree.DataTree)
@@ -31,6 +33,8 @@ pub fn Diagram::kind_name(self : Diagram) -> String {
     Flowchart(_) => "flowchart"
     Architecture(_) => "architecture"
     AgentFlow(_) => "agentflow"
+    Er(_) => "er"
+    Requirement(_) => "requirement"
     Regex(_) => "regex"
     Ebnf(_) => "ebnf"
     DataTree(_) => "data-tree"

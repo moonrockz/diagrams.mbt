@@ -180,3 +180,63 @@ pub extend AgentFlowLimits with Eq::{equal, not_equal}
 
 ///|
 pub extend AgentFlowLimits with @debug.Debug::{to_repr}
+
+///|
+/// The resource limits for Mermaid ER (`erDiagram`) sources.
+#derive(Eq, Debug)
+pub struct ErLimits {
+  source : Int32
+  output : Int32
+  entities : Int32
+  relationships : Int32
+  diagnostics : Int32
+  work : Int32
+}
+
+///|
+pub fn ErLimits::new(
+  source~ : Int32 = 16777216,
+  output~ : Int32 = 16777216,
+  entities~ : Int32 = 10000,
+  relationships~ : Int32 = 50000,
+  diagnostics~ : Int32 = 256,
+  work~ : Int32 = 1000000,
+) -> ErLimits {
+  { source, output, entities, relationships, diagnostics, work, }
+}
+
+///|
+pub extend ErLimits with Eq::{equal, not_equal}
+
+///|
+pub extend ErLimits with @debug.Debug::{to_repr}
+
+///|
+/// The resource limits for Mermaid Requirement (`requirementDiagram`) sources.
+#derive(Eq, Debug)
+pub struct RequirementLimits {
+  source : Int32
+  output : Int32
+  nodes : Int32
+  relationships : Int32
+  diagnostics : Int32
+  work : Int32
+}
+
+///|
+pub fn RequirementLimits::new(
+  source~ : Int32 = 16777216,
+  output~ : Int32 = 16777216,
+  nodes~ : Int32 = 10000,
+  relationships~ : Int32 = 50000,
+  diagnostics~ : Int32 = 256,
+  work~ : Int32 = 1000000,
+) -> RequirementLimits {
+  { source, output, nodes, relationships, diagnostics, work, }
+}
+
+///|
+pub extend RequirementLimits with Eq::{equal, not_equal}
+
+///|
+pub extend RequirementLimits with @debug.Debug::{to_repr}

@@ -44,6 +44,11 @@ fn gallery_model(example : GalleryCase) -> @render.Diagram raise {
         )
       AgentFlow(ast) =>
         AgentFlow(@mermaid.to_agentflow(ast, id=example.id).agentflow.unwrap())
+      Er(ast) => Er(@mermaid.to_er(ast, id=example.id).er.unwrap())
+      Requirement(ast) =>
+        Requirement(
+          @mermaid.to_requirement(ast, id=example.id).requirement.unwrap(),
+        )
       Swimlane(ast) =>
         Swimlane(@mermaid.to_swimlane(ast, id=example.id).swimlane.unwrap())
       Flowchart(ast) =>

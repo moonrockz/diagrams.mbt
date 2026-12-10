@@ -10,6 +10,8 @@ pub(all) enum Element {
   Flowchart(FlowchartElement)
   Architecture(ArchitectureElement)
   AgentFlow(AgentFlowElement)
+  Er(ErElement)
+  Requirement(RequirementElement)
   Regex(RegexElement)
   Ebnf(EbnfElement)
   DataTree(DataTreeElement)
@@ -33,6 +35,8 @@ pub fn Element::family(self : Element) -> String {
     Flowchart(_) => "flowchart"
     Architecture(_) => "architecture"
     AgentFlow(_) => "agentflow"
+    Er(_) => "er"
+    Requirement(_) => "requirement"
     Regex(_) => "regex"
     Ebnf(_) => "ebnf"
     DataTree(_) => "data-tree"
@@ -50,6 +54,8 @@ pub fn Element::kind_name(self : Element) -> String {
     Flowchart(e) => e.kind_name()
     Architecture(e) => e.kind_name()
     AgentFlow(e) => e.kind_name()
+    Er(e) => e.kind_name()
+    Requirement(e) => e.kind_name()
     Regex(e) => e.kind_name()
     Ebnf(e) => e.kind_name()
     DataTree(e) => e.kind_name()
@@ -69,6 +75,8 @@ pub fn Element::id(self : Element) -> String? {
     Flowchart(e) => e.id()
     Architecture(e) => e.id()
     AgentFlow(e) => e.id()
+    Er(e) => e.id()
+    Requirement(e) => e.id()
     Regex(e) => e.id()
     Ebnf(e) => e.id()
     DataTree(e) => e.id()
@@ -590,6 +598,8 @@ pub fn Tree::of(
     Flowchart(view) => Tree::flowchart(view, limits~, revision~)
     Architecture(view) => Tree::architecture(view, limits~, revision~)
     AgentFlow(view) => Tree::agentflow(view, limits~, revision~)
+    Er(view) => Tree::er(view, limits~, revision~)
+    Requirement(view) => Tree::requirement(view, limits~, revision~)
     Regex(view) => Tree::regex(view, limits~, revision~)
     Ebnf(view) => Tree::ebnf(view, limits~, revision~)
     DataTree(view) => Tree::data_tree(view, limits~, revision~)

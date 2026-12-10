@@ -140,11 +140,29 @@ pub fn encode__diagrams_mermaid__diagram_tree(value : @diagrams_mermaid.DiagramT
       props["kind"] = Json::string("AgentFlow")
       props["value"] = encode__diagrams_mermaid_agentflow_cst__node(f0)
     }
+    Er(f0) => {
+      props["kind"] = Json::string("Er")
+      props["value"] = encode__diagrams_mermaid_er_cst__node(f0)
+    }
+    Requirement(f0) => {
+      props["kind"] = Json::string("Requirement")
+      props["value"] = encode__diagrams_mermaid_requirement_cst__node(f0)
+    }
     Unsupported(f0) => {
       props["kind"] = Json::string("Unsupported")
       props["value"] = encode_string(f0)
     }
   }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid__er_conversion(value : @diagrams_mermaid.ErConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.er is Some(v) {
+    props["er"] = encode__diagrams_er__er_diagram(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
   Json::object(props)
 }
 
@@ -190,13 +208,21 @@ pub fn encode__diagrams_mermaid__parsed_diagram(value : @diagrams_mermaid.Parsed
       props["kind"] = Json::string("AgentFlow")
       props["value"] = encode__diagrams_mermaid_agentflow_ast__diagram(f0)
     }
+    Er(f0) => {
+      props["kind"] = Json::string("Er")
+      props["value"] = encode__diagrams_mermaid_er_ast__document(f0)
+    }
+    Requirement(f0) => {
+      props["kind"] = Json::string("Requirement")
+      props["value"] = encode__diagrams_mermaid_requirement_ast__document(f0)
+    }
   }
   Json::object(props)
 }
 
 ///|
 pub fn decode__diagrams_mermaid__parsed_diagram(json : Json, path : Path) -> @diagrams_mermaid.ParsedDiagram raise DecodeError {
-  let (kind, props) = kind(json, path, ["State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow"])
+  let (kind, props) = kind(json, path, ["State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow", "Er", "Requirement"])
   match kind {
     "State" => {
       ignore(object(json, path, ["kind", "value"]))
@@ -226,6 +252,14 @@ pub fn decode__diagrams_mermaid__parsed_diagram(json : Json, path : Path) -> @di
       ignore(object(json, path, ["kind", "value"]))
       AgentFlow(decode__diagrams_mermaid_agentflow_ast__diagram(required(props, "value", path), Field(path, "value")))
     }
+    "Er" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Er(decode__diagrams_mermaid_er_ast__document(required(props, "value", path), Field(path, "value")))
+    }
+    "Requirement" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Requirement(decode__diagrams_mermaid_requirement_ast__document(required(props, "value", path), Field(path, "value")))
+    }
     _ => abort("unreachable")
   }
 }
@@ -236,6 +270,16 @@ pub fn encode__diagrams_mermaid__read_result(value : @diagrams_mermaid.ReadResul
   props["tree"] = encode__diagrams_mermaid_cst__node(value.tree)
   if value.ast is Some(v) {
     props["ast"] = encode__diagrams_mermaid_ast__diagram(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid__requirement_conversion(value : @diagrams_mermaid.RequirementConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.requirement is Some(v) {
+    props["requirement"] = encode__diagrams_requirement__requirement_diagram(v)
   }
   props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
   Json::object(props)
@@ -1222,6 +1266,168 @@ pub fn encode__diagrams_mermaid_cst__token_kind(value : @diagrams_mermaid_cst.To
 }
 
 ///|
+pub fn encode__diagrams_mermaid_er_ast__attribute_decl(value : @diagrams_mermaid_er_ast.AttributeDecl) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["typeName"] = encode_string(value.type_name)
+  props["name"] = encode_string(value.name)
+  props["keys"] = encode_array(value.keys.iter(), x0 => encode__diagrams_er__key_kind(x0))
+  if value.comment is Some(v) {
+    props["comment"] = encode_string(v)
+  }
+  props["span"] = encode__diagrams__span(value.span)
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_mermaid_er_ast__attribute_decl(json : Json, path : Path) -> @diagrams_mermaid_er_ast.AttributeDecl raise DecodeError {
+  let props = object(json, path, ["typeName", "name", "keys", "comment", "span"])
+  {
+    type_name: decode_string(required(props, "typeName", path), Field(path, "typeName")),
+    name: decode_string(required(props, "name", path), Field(path, "name")),
+    keys: ReadOnlyArray::from_array(decode_array(required(props, "keys", path), Field(path, "keys"), (j0, p0) => decode__diagrams_er__key_kind(j0, p0))),
+    comment: (match optional(props, "comment") { None => None; Some(v) => Some(decode_string(v, Field(path, "comment"))) }),
+    span: decode__diagrams__span(required(props, "span", path), Field(path, "span")),
+  }
+}
+
+///|
+pub fn encode__diagrams_mermaid_er_ast__document(value : @diagrams_mermaid_er_ast.Document) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.front_matter is Some(v) {
+    props["frontMatter"] = encode_string(v)
+  }
+  props["header"] = encode_string(value.header)
+  if value.header_span is Some(v) {
+    props["headerSpan"] = encode__diagrams__span(v)
+  }
+  props["statements"] = encode_array(value.statements.iter(), x0 => encode__diagrams_mermaid_er_ast__statement(x0))
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_mermaid_er_ast__document(json : Json, path : Path) -> @diagrams_mermaid_er_ast.Document raise DecodeError {
+  let props = object(json, path, ["frontMatter", "header", "headerSpan", "statements"])
+  @diagrams_mermaid_er_ast.Document::new(decode_array(required(props, "statements", path), Field(path, "statements"), (j0, p0) => decode__diagrams_mermaid_er_ast__statement(j0, p0))[:], header?=(match optional(props, "header") { None => None; Some(v) => Some(decode_string(v, Field(path, "header"))) }), header_span?=(match optional(props, "headerSpan") { None => None; Some(v) => Some(decode__diagrams__span(v, Field(path, "headerSpan"))) }), front_matter?=(match optional(props, "frontMatter") { None => None; Some(v) => Some(decode_string(v, Field(path, "frontMatter"))) }))
+}
+
+///|
+pub fn encode__diagrams_mermaid_er_ast__statement(value : @diagrams_mermaid_er_ast.Statement) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Direction(f0, f1) => {
+      props["kind"] = Json::string("Direction")
+      props["values"] = Json::array([encode__diagrams_flowchart__direction(f0), encode__diagrams__span(f1)])
+    }
+    EntityDecl(f0, f1, f2, f3, f4) => {
+      props["kind"] = Json::string("EntityDecl")
+      props["values"] = Json::array([encode_string(f0), (match f1 { None => Json::null(); Some(x0) => encode_string(x0) }), encode_array(f2.iter(), x0 => encode__diagrams_mermaid_er_ast__attribute_decl(x0)), (match f3 { None => Json::null(); Some(x0) => encode__diagrams_grid__cell_placement(x0) }), encode__diagrams__span(f4)])
+    }
+    RelationshipDecl(f0, f1, f2, f3, f4, f5, f6) => {
+      props["kind"] = Json::string("RelationshipDecl")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams_er__cardinality(f1), encode_bool(f2), encode__diagrams_er__cardinality(f3), encode_string(f4), encode_string(f5), encode__diagrams__span(f6)])
+    }
+    Title(f0, f1) => {
+      props["kind"] = Json::string("Title")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    AccTitle(f0, f1) => {
+      props["kind"] = Json::string("AccTitle")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    AccDescr(f0, f1) => {
+      props["kind"] = Json::string("AccDescr")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    Directive(f0, f1) => {
+      props["kind"] = Json::string("Directive")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    Comment(f0, f1) => {
+      props["kind"] = Json::string("Comment")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    Error(f0, f1) => {
+      props["kind"] = Json::string("Error")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_mermaid_er_ast__statement(json : Json, path : Path) -> @diagrams_mermaid_er_ast.Statement raise DecodeError {
+  let (kind, props) = kind(json, path, ["Direction", "EntityDecl", "RelationshipDecl", "Title", "AccTitle", "AccDescr", "Directive", "Comment", "Error"])
+  match kind {
+    "Direction" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode__diagrams_flowchart__direction(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Direction(v0, v1) }
+    }
+    "EntityDecl" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1, v2, v3, v4) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 5); (decode_string(t0[0], Index(Field(path, "values"), 0)), (match t0[1] { Null => None; j1 => Some(decode_string(j1, Index(Field(path, "values"), 1))) }), ReadOnlyArray::from_array(decode_array(t0[2], Index(Field(path, "values"), 2), (j1, p1) => decode__diagrams_mermaid_er_ast__attribute_decl(j1, p1))), (match t0[3] { Null => None; j1 => Some(decode__diagrams_grid__cell_placement(j1, Index(Field(path, "values"), 3))) }), decode__diagrams__span(t0[4], Index(Field(path, "values"), 4))) }; EntityDecl(v0, v1, v2, v3, v4) }
+    }
+    "RelationshipDecl" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1, v2, v3, v4, v5, v6) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 7); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams_er__cardinality(t0[1], Index(Field(path, "values"), 1)), decode_bool(t0[2], Index(Field(path, "values"), 2)), decode__diagrams_er__cardinality(t0[3], Index(Field(path, "values"), 3)), decode_string(t0[4], Index(Field(path, "values"), 4)), decode_string(t0[5], Index(Field(path, "values"), 5)), decode__diagrams__span(t0[6], Index(Field(path, "values"), 6))) }; RelationshipDecl(v0, v1, v2, v3, v4, v5, v6) }
+    }
+    "Title" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Title(v0, v1) }
+    }
+    "AccTitle" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; AccTitle(v0, v1) }
+    }
+    "AccDescr" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; AccDescr(v0, v1) }
+    }
+    "Directive" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Directive(v0, v1) }
+    }
+    "Comment" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Comment(v0, v1) }
+    }
+    "Error" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Error(v0, v1) }
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_mermaid_er_cst__node(value : @diagrams_mermaid_er_cst.Node) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["children"] = encode_array(value.children.iter(), x0 => encode__diagrams_mermaid_er_cst__token(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid_er_cst__token(value : @diagrams_mermaid_er_cst.Token) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["kind"] = encode__diagrams_mermaid_er_cst__token_kind(value.kind)
+  props["text"] = encode_string(value.text)
+  props["offset"] = encode_int(value.offset)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid_er_cst__token_kind(value : @diagrams_mermaid_er_cst.TokenKind) -> Json {
+  match value {
+    Header => Json::string("Header")
+    Statement => Json::string("Statement")
+    Comment => Json::string("Comment")
+    Directive => Json::string("Directive")
+    FrontMatter => Json::string("FrontMatter")
+    Whitespace => Json::string("Whitespace")
+    Error => Json::string("Error")
+  }
+}
+
+///|
 pub fn encode__diagrams_mermaid_flowchart_ast__diagram(value : @diagrams_mermaid_flowchart_ast.Diagram) -> Json {
   let props : Map[String, Json] = Map([])
   props["header"] = encode_string(value.header)
@@ -1255,6 +1461,18 @@ pub fn decode__diagrams_mermaid_limits__architecture_limits(json : Json, path : 
 }
 
 ///|
+pub fn decode__diagrams_mermaid_limits__er_limits(json : Json, path : Path) -> @diagrams_mermaid_limits.ErLimits raise DecodeError {
+  let props = object(json, path, ["source", "output", "entities", "relationships", "diagnostics", "work"])
+  @diagrams_mermaid_limits.ErLimits::new(source?=(match optional(props, "source") { None => None; Some(v) => Some(decode_int(v, Field(path, "source"))) }), output?=(match optional(props, "output") { None => None; Some(v) => Some(decode_int(v, Field(path, "output"))) }), entities?=(match optional(props, "entities") { None => None; Some(v) => Some(decode_int(v, Field(path, "entities"))) }), relationships?=(match optional(props, "relationships") { None => None; Some(v) => Some(decode_int(v, Field(path, "relationships"))) }), diagnostics?=(match optional(props, "diagnostics") { None => None; Some(v) => Some(decode_int(v, Field(path, "diagnostics"))) }), work?=(match optional(props, "work") { None => None; Some(v) => Some(decode_int(v, Field(path, "work"))) }))
+}
+
+///|
+pub fn decode__diagrams_mermaid_limits__requirement_limits(json : Json, path : Path) -> @diagrams_mermaid_limits.RequirementLimits raise DecodeError {
+  let props = object(json, path, ["source", "output", "nodes", "relationships", "diagnostics", "work"])
+  @diagrams_mermaid_limits.RequirementLimits::new(source?=(match optional(props, "source") { None => None; Some(v) => Some(decode_int(v, Field(path, "source"))) }), output?=(match optional(props, "output") { None => None; Some(v) => Some(decode_int(v, Field(path, "output"))) }), nodes?=(match optional(props, "nodes") { None => None; Some(v) => Some(decode_int(v, Field(path, "nodes"))) }), relationships?=(match optional(props, "relationships") { None => None; Some(v) => Some(decode_int(v, Field(path, "relationships"))) }), diagnostics?=(match optional(props, "diagnostics") { None => None; Some(v) => Some(decode_int(v, Field(path, "diagnostics"))) }), work?=(match optional(props, "work") { None => None; Some(v) => Some(decode_int(v, Field(path, "work"))) }))
+}
+
+///|
 pub fn decode__diagrams_mermaid_limits__state_limits(json : Json, path : Path) -> @diagrams_mermaid_limits.StateLimits raise DecodeError {
   let props = object(json, path, ["source", "output", "states", "regions", "transitions", "depth", "diagnostics", "work"])
   @diagrams_mermaid_limits.StateLimits::new(source?=(match optional(props, "source") { None => None; Some(v) => Some(decode_int(v, Field(path, "source"))) }), output?=(match optional(props, "output") { None => None; Some(v) => Some(decode_int(v, Field(path, "output"))) }), states?=(match optional(props, "states") { None => None; Some(v) => Some(decode_int(v, Field(path, "states"))) }), regions?=(match optional(props, "regions") { None => None; Some(v) => Some(decode_int(v, Field(path, "regions"))) }), transitions?=(match optional(props, "transitions") { None => None; Some(v) => Some(decode_int(v, Field(path, "transitions"))) }), depth?=(match optional(props, "depth") { None => None; Some(v) => Some(decode_int(v, Field(path, "depth"))) }), diagnostics?=(match optional(props, "diagnostics") { None => None; Some(v) => Some(decode_int(v, Field(path, "diagnostics"))) }), work?=(match optional(props, "work") { None => None; Some(v) => Some(decode_int(v, Field(path, "work"))) }))
@@ -1270,6 +1488,151 @@ pub fn decode__diagrams_mermaid_limits__swimlane_limits(json : Json, path : Path
 pub fn decode__diagrams_mermaid_limits__zenuml_limits(json : Json, path : Path) -> @diagrams_mermaid_limits.ZenumlLimits raise DecodeError {
   let props = object(json, path, ["source", "output", "participants", "events", "depth", "diagnostics", "work"])
   @diagrams_mermaid_limits.ZenumlLimits::new(source?=(match optional(props, "source") { None => None; Some(v) => Some(decode_int(v, Field(path, "source"))) }), output?=(match optional(props, "output") { None => None; Some(v) => Some(decode_int(v, Field(path, "output"))) }), participants?=(match optional(props, "participants") { None => None; Some(v) => Some(decode_int(v, Field(path, "participants"))) }), events?=(match optional(props, "events") { None => None; Some(v) => Some(decode_int(v, Field(path, "events"))) }), depth?=(match optional(props, "depth") { None => None; Some(v) => Some(decode_int(v, Field(path, "depth"))) }), diagnostics?=(match optional(props, "diagnostics") { None => None; Some(v) => Some(decode_int(v, Field(path, "diagnostics"))) }), work?=(match optional(props, "work") { None => None; Some(v) => Some(decode_int(v, Field(path, "work"))) }))
+}
+
+///|
+pub fn encode__diagrams_mermaid_requirement_ast__document(value : @diagrams_mermaid_requirement_ast.Document) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.front_matter is Some(v) {
+    props["frontMatter"] = encode_string(v)
+  }
+  props["header"] = encode_string(value.header)
+  if value.header_span is Some(v) {
+    props["headerSpan"] = encode__diagrams__span(v)
+  }
+  props["statements"] = encode_array(value.statements.iter(), x0 => encode__diagrams_mermaid_requirement_ast__statement(x0))
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_mermaid_requirement_ast__document(json : Json, path : Path) -> @diagrams_mermaid_requirement_ast.Document raise DecodeError {
+  let props = object(json, path, ["frontMatter", "header", "headerSpan", "statements"])
+  @diagrams_mermaid_requirement_ast.Document::new(decode_array(required(props, "statements", path), Field(path, "statements"), (j0, p0) => decode__diagrams_mermaid_requirement_ast__statement(j0, p0))[:], header?=(match optional(props, "header") { None => None; Some(v) => Some(decode_string(v, Field(path, "header"))) }), header_span?=(match optional(props, "headerSpan") { None => None; Some(v) => Some(decode__diagrams__span(v, Field(path, "headerSpan"))) }), front_matter?=(match optional(props, "frontMatter") { None => None; Some(v) => Some(decode_string(v, Field(path, "frontMatter"))) }))
+}
+
+///|
+pub fn encode__diagrams_mermaid_requirement_ast__statement(value : @diagrams_mermaid_requirement_ast.Statement) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Direction(f0, f1) => {
+      props["kind"] = Json::string("Direction")
+      props["values"] = Json::array([encode__diagrams_flowchart__direction(f0), encode__diagrams__span(f1)])
+    }
+    RequirementDecl(f0, f1, f2, f3, f4, f5, f6, f7) => {
+      props["kind"] = Json::string("RequirementDecl")
+      props["values"] = Json::array([encode__diagrams_requirement__requirement_kind(f0), encode_string(f1), (match f2 { None => Json::null(); Some(x0) => encode_string(x0) }), (match f3 { None => Json::null(); Some(x0) => encode_string(x0) }), (match f4 { None => Json::null(); Some(x0) => encode__diagrams_requirement__risk_level(x0) }), (match f5 { None => Json::null(); Some(x0) => encode__diagrams_requirement__verify_method(x0) }), (match f6 { None => Json::null(); Some(x0) => encode__diagrams_grid__cell_placement(x0) }), encode__diagrams__span(f7)])
+    }
+    ElementDecl(f0, f1, f2, f3, f4) => {
+      props["kind"] = Json::string("ElementDecl")
+      props["values"] = Json::array([encode_string(f0), (match f1 { None => Json::null(); Some(x0) => encode_string(x0) }), (match f2 { None => Json::null(); Some(x0) => encode_string(x0) }), (match f3 { None => Json::null(); Some(x0) => encode__diagrams_grid__cell_placement(x0) }), encode__diagrams__span(f4)])
+    }
+    RelationshipDecl(f0, f1, f2, f3) => {
+      props["kind"] = Json::string("RelationshipDecl")
+      props["values"] = Json::array([encode_string(f0), encode_string(f1), encode__diagrams_requirement__relationship_kind(f2), encode__diagrams__span(f3)])
+    }
+    Title(f0, f1) => {
+      props["kind"] = Json::string("Title")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    AccTitle(f0, f1) => {
+      props["kind"] = Json::string("AccTitle")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    AccDescr(f0, f1) => {
+      props["kind"] = Json::string("AccDescr")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    Directive(f0, f1) => {
+      props["kind"] = Json::string("Directive")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    Comment(f0, f1) => {
+      props["kind"] = Json::string("Comment")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+    Error(f0, f1) => {
+      props["kind"] = Json::string("Error")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams__span(f1)])
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_mermaid_requirement_ast__statement(json : Json, path : Path) -> @diagrams_mermaid_requirement_ast.Statement raise DecodeError {
+  let (kind, props) = kind(json, path, ["Direction", "RequirementDecl", "ElementDecl", "RelationshipDecl", "Title", "AccTitle", "AccDescr", "Directive", "Comment", "Error"])
+  match kind {
+    "Direction" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode__diagrams_flowchart__direction(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Direction(v0, v1) }
+    }
+    "RequirementDecl" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1, v2, v3, v4, v5, v6, v7) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 8); (decode__diagrams_requirement__requirement_kind(t0[0], Index(Field(path, "values"), 0)), decode_string(t0[1], Index(Field(path, "values"), 1)), (match t0[2] { Null => None; j1 => Some(decode_string(j1, Index(Field(path, "values"), 2))) }), (match t0[3] { Null => None; j1 => Some(decode_string(j1, Index(Field(path, "values"), 3))) }), (match t0[4] { Null => None; j1 => Some(decode__diagrams_requirement__risk_level(j1, Index(Field(path, "values"), 4))) }), (match t0[5] { Null => None; j1 => Some(decode__diagrams_requirement__verify_method(j1, Index(Field(path, "values"), 5))) }), (match t0[6] { Null => None; j1 => Some(decode__diagrams_grid__cell_placement(j1, Index(Field(path, "values"), 6))) }), decode__diagrams__span(t0[7], Index(Field(path, "values"), 7))) }; RequirementDecl(v0, v1, v2, v3, v4, v5, v6, v7) }
+    }
+    "ElementDecl" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1, v2, v3, v4) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 5); (decode_string(t0[0], Index(Field(path, "values"), 0)), (match t0[1] { Null => None; j1 => Some(decode_string(j1, Index(Field(path, "values"), 1))) }), (match t0[2] { Null => None; j1 => Some(decode_string(j1, Index(Field(path, "values"), 2))) }), (match t0[3] { Null => None; j1 => Some(decode__diagrams_grid__cell_placement(j1, Index(Field(path, "values"), 3))) }), decode__diagrams__span(t0[4], Index(Field(path, "values"), 4))) }; ElementDecl(v0, v1, v2, v3, v4) }
+    }
+    "RelationshipDecl" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1, v2, v3) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 4); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode_string(t0[1], Index(Field(path, "values"), 1)), decode__diagrams_requirement__relationship_kind(t0[2], Index(Field(path, "values"), 2)), decode__diagrams__span(t0[3], Index(Field(path, "values"), 3))) }; RelationshipDecl(v0, v1, v2, v3) }
+    }
+    "Title" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Title(v0, v1) }
+    }
+    "AccTitle" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; AccTitle(v0, v1) }
+    }
+    "AccDescr" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; AccDescr(v0, v1) }
+    }
+    "Directive" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Directive(v0, v1) }
+    }
+    "Comment" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Comment(v0, v1) }
+    }
+    "Error" => {
+      ignore(object(json, path, ["kind", "values"]))
+      { let (v0, v1) = { let t0 = tuple(required(props, "values", path), Field(path, "values"), 2); (decode_string(t0[0], Index(Field(path, "values"), 0)), decode__diagrams__span(t0[1], Index(Field(path, "values"), 1))) }; Error(v0, v1) }
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_mermaid_requirement_cst__node(value : @diagrams_mermaid_requirement_cst.Node) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["children"] = encode_array(value.children.iter(), x0 => encode__diagrams_mermaid_requirement_cst__token(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid_requirement_cst__token(value : @diagrams_mermaid_requirement_cst.Token) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["kind"] = encode__diagrams_mermaid_requirement_cst__token_kind(value.kind)
+  props["text"] = encode_string(value.text)
+  props["offset"] = encode_int(value.offset)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid_requirement_cst__token_kind(value : @diagrams_mermaid_requirement_cst.TokenKind) -> Json {
+  match value {
+    Header => Json::string("Header")
+    Statement => Json::string("Statement")
+    Comment => Json::string("Comment")
+    Directive => Json::string("Directive")
+    FrontMatter => Json::string("FrontMatter")
+    Whitespace => Json::string("Whitespace")
+    Error => Json::string("Error")
+  }
 }
 
 ///|
@@ -2922,6 +3285,139 @@ pub fn encode__diagrams_ebnf__rule(value : @diagrams_ebnf.Rule) -> Json {
 }
 
 ///|
+pub fn encode__diagrams_er__attribute(value : @diagrams_er.Attribute) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["typeName"] = encode_string(value.type_name)
+  props["name"] = encode_string(value.name)
+  props["keys"] = encode_array(value.keys.iter(), x0 => encode__diagrams_er__key_kind(x0))
+  if value.comment is Some(v) {
+    props["comment"] = encode_string(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_er__cardinality(value : @diagrams_er.Cardinality) -> Json {
+  match value {
+    ZeroOrOne => Json::string("ZeroOrOne")
+    ExactlyOne => Json::string("ExactlyOne")
+    ZeroOrMore => Json::string("ZeroOrMore")
+    OneOrMore => Json::string("OneOrMore")
+  }
+}
+
+///|
+pub fn decode__diagrams_er__cardinality(json : Json, path : Path) -> @diagrams_er.Cardinality raise DecodeError {
+  match tag(json, path, ["ZeroOrOne", "ExactlyOne", "ZeroOrMore", "OneOrMore"]) {
+    "ZeroOrOne" => ZeroOrOne
+    "ExactlyOne" => ExactlyOne
+    "ZeroOrMore" => ZeroOrMore
+    "OneOrMore" => OneOrMore
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_er__entity(value : @diagrams_er.Entity) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  if value.label is Some(v) {
+    props["label"] = encode_string(v)
+  }
+  props["attributes"] = encode_array(value.attributes.iter(), x0 => encode__diagrams_er__attribute(x0))
+  if value.placement is Some(v) {
+    props["placement"] = encode__diagrams_grid__cell_placement(v)
+  }
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_er__er_diagram(value : @diagrams_er.ErDiagram) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["direction"] = encode__diagrams_flowchart__direction(value.direction)
+  props["entities"] = encode_array(value.entities.iter(), x0 => encode__diagrams_er__entity(x0))
+  props["relationships"] = encode_array(value.relationships.iter(), x0 => encode__diagrams_er__relationship(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  if value.grid is Some(v) {
+    props["grid"] = encode__diagrams_grid__grid_spec(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_er__key_kind(value : @diagrams_er.KeyKind) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    PK => {
+      props["kind"] = Json::string("PK")
+    }
+    FK => {
+      props["kind"] = Json::string("FK")
+    }
+    UK => {
+      props["kind"] = Json::string("UK")
+    }
+    Other(f0) => {
+      props["kind"] = Json::string("Other")
+      props["value"] = encode_string(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_er__key_kind(json : Json, path : Path) -> @diagrams_er.KeyKind raise DecodeError {
+  let (kind, props) = kind(json, path, ["PK", "FK", "UK", "Other"])
+  match kind {
+    "PK" => {
+      ignore(object(json, path, ["kind"]))
+      PK
+    }
+    "FK" => {
+      ignore(object(json, path, ["kind"]))
+      FK
+    }
+    "UK" => {
+      ignore(object(json, path, ["kind"]))
+      UK
+    }
+    "Other" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Other(decode_string(required(props, "value", path), Field(path, "value")))
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_er__relationship(value : @diagrams_er.Relationship) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["left"] = encode_string(value.left)
+  props["right"] = encode_string(value.right)
+  props["leftCardinality"] = encode__diagrams_er__cardinality(value.left_cardinality)
+  props["rightCardinality"] = encode__diagrams_er__cardinality(value.right_cardinality)
+  props["identifying"] = encode_bool(value.identifying)
+  props["label"] = encode_string(value.label)
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_flowchart__branch(value : @diagrams_flowchart.Branch) -> Json {
   let props : Map[String, Json] = Map([])
   props["id"] = encode_string(value.id)
@@ -2979,6 +3475,17 @@ pub fn encode__diagrams_flowchart__direction(value : @diagrams_flowchart.Directi
     BT => Json::string("BT")
     LR => Json::string("LR")
     RL => Json::string("RL")
+  }
+}
+
+///|
+pub fn decode__diagrams_flowchart__direction(json : Json, path : Path) -> @diagrams_flowchart.Direction raise DecodeError {
+  match tag(json, path, ["TB", "BT", "LR", "RL"]) {
+    "TB" => TB
+    "BT" => BT
+    "LR" => LR
+    "RL" => RL
+    _ => abort("unreachable")
   }
 }
 
@@ -3527,6 +4034,14 @@ pub fn encode__diagrams_observation__element(value : @diagrams_observation.Eleme
       props["kind"] = Json::string("AgentFlow")
       props["value"] = encode__diagrams_observation__agent_flow_element(f0)
     }
+    Er(f0) => {
+      props["kind"] = Json::string("Er")
+      props["value"] = encode__diagrams_observation__er_element(f0)
+    }
+    Requirement(f0) => {
+      props["kind"] = Json::string("Requirement")
+      props["value"] = encode__diagrams_observation__requirement_element(f0)
+    }
     Regex(f0) => {
       props["kind"] = Json::string("Regex")
       props["value"] = encode__diagrams_observation__regex_element(f0)
@@ -3538,6 +4053,30 @@ pub fn encode__diagrams_observation__element(value : @diagrams_observation.Eleme
     DataTree(f0) => {
       props["kind"] = Json::string("DataTree")
       props["value"] = encode__diagrams_observation__data_tree_element(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_observation__er_element(value : @diagrams_observation.ErElement) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Diagram(f0) => {
+      props["kind"] = Json::string("Diagram")
+      props["value"] = encode_string(f0)
+    }
+    Entity(f0) => {
+      props["kind"] = Json::string("Entity")
+      props["value"] = encode__diagrams_er__entity(f0)
+    }
+    Attribute(f0) => {
+      props["kind"] = Json::string("Attribute")
+      props["value"] = encode__diagrams_er__attribute(f0)
+    }
+    Relationship(f0) => {
+      props["kind"] = Json::string("Relationship")
+      props["value"] = encode__diagrams_er__relationship(f0)
     }
   }
   Json::object(props)
@@ -3629,6 +4168,30 @@ pub fn encode__diagrams_observation__regex_element(value : @diagrams_observation
     Node(f0) => {
       props["kind"] = Json::string("Node")
       props["value"] = encode__diagrams_regex__node(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_observation__requirement_element(value : @diagrams_observation.RequirementElement) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Diagram(f0) => {
+      props["kind"] = Json::string("Diagram")
+      props["value"] = encode_string(f0)
+    }
+    Requirement(f0) => {
+      props["kind"] = Json::string("Requirement")
+      props["value"] = encode__diagrams_requirement__requirement(f0)
+    }
+    Element(f0) => {
+      props["kind"] = Json::string("Element")
+      props["value"] = encode__diagrams_requirement__element(f0)
+    }
+    Relationship(f0) => {
+      props["kind"] = Json::string("Relationship")
+      props["value"] = encode__diagrams_requirement__relationship(f0)
     }
   }
   Json::object(props)
@@ -4058,6 +4621,14 @@ pub fn encode__diagrams_render__diagram(value : @diagrams_render.Diagram) -> Jso
       props["kind"] = Json::string("AgentFlow")
       props["value"] = encode__diagrams_agentflow__agent_flow(f0)
     }
+    Er(f0) => {
+      props["kind"] = Json::string("Er")
+      props["value"] = encode__diagrams_er__er_diagram(f0)
+    }
+    Requirement(f0) => {
+      props["kind"] = Json::string("Requirement")
+      props["value"] = encode__diagrams_requirement__requirement_diagram(f0)
+    }
     Regex(f0) => {
       props["kind"] = Json::string("Regex")
       props["value"] = encode__diagrams_regex__regex(f0)
@@ -4083,6 +4654,325 @@ pub fn encode__diagrams_render__rendered(value : @diagrams_render.Rendered) -> J
   props["mediaType"] = encode_string(value.media_type)
   props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
   Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_requirement__element(value : @diagrams_requirement.Element) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["name"] = encode_string(value.name)
+  if value.element_type is Some(v) {
+    props["elementType"] = encode_string(v)
+  }
+  if value.doc_ref is Some(v) {
+    props["docRef"] = encode_string(v)
+  }
+  if value.placement is Some(v) {
+    props["placement"] = encode__diagrams_grid__cell_placement(v)
+  }
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_requirement__relationship(value : @diagrams_requirement.Relationship) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["source"] = encode_string(value.source)
+  props["target"] = encode_string(value.target)
+  props["kind"] = encode__diagrams_requirement__relationship_kind(value.kind)
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_requirement__relationship_kind(value : @diagrams_requirement.RelationshipKind) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Contains => {
+      props["kind"] = Json::string("Contains")
+    }
+    Copies => {
+      props["kind"] = Json::string("Copies")
+    }
+    Derives => {
+      props["kind"] = Json::string("Derives")
+    }
+    Satisfies => {
+      props["kind"] = Json::string("Satisfies")
+    }
+    Verifies => {
+      props["kind"] = Json::string("Verifies")
+    }
+    Refines => {
+      props["kind"] = Json::string("Refines")
+    }
+    Traces => {
+      props["kind"] = Json::string("Traces")
+    }
+    Unsupported(f0) => {
+      props["kind"] = Json::string("Unsupported")
+      props["value"] = encode_string(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_requirement__relationship_kind(json : Json, path : Path) -> @diagrams_requirement.RelationshipKind raise DecodeError {
+  let (kind, props) = kind(json, path, ["Contains", "Copies", "Derives", "Satisfies", "Verifies", "Refines", "Traces", "Unsupported"])
+  match kind {
+    "Contains" => {
+      ignore(object(json, path, ["kind"]))
+      Contains
+    }
+    "Copies" => {
+      ignore(object(json, path, ["kind"]))
+      Copies
+    }
+    "Derives" => {
+      ignore(object(json, path, ["kind"]))
+      Derives
+    }
+    "Satisfies" => {
+      ignore(object(json, path, ["kind"]))
+      Satisfies
+    }
+    "Verifies" => {
+      ignore(object(json, path, ["kind"]))
+      Verifies
+    }
+    "Refines" => {
+      ignore(object(json, path, ["kind"]))
+      Refines
+    }
+    "Traces" => {
+      ignore(object(json, path, ["kind"]))
+      Traces
+    }
+    "Unsupported" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Unsupported(decode_string(required(props, "value", path), Field(path, "value")))
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_requirement__requirement(value : @diagrams_requirement.Requirement) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["name"] = encode_string(value.name)
+  props["kind"] = encode__diagrams_requirement__requirement_kind(value.kind)
+  if value.req_id is Some(v) {
+    props["reqId"] = encode_string(v)
+  }
+  if value.text is Some(v) {
+    props["text"] = encode_string(v)
+  }
+  if value.risk is Some(v) {
+    props["risk"] = encode__diagrams_requirement__risk_level(v)
+  }
+  if value.verify_method is Some(v) {
+    props["verifyMethod"] = encode__diagrams_requirement__verify_method(v)
+  }
+  if value.placement is Some(v) {
+    props["placement"] = encode__diagrams_grid__cell_placement(v)
+  }
+  if value.origin is Some(v) {
+    props["origin"] = encode__diagrams_flowchart__source_binding(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_requirement__requirement_diagram(value : @diagrams_requirement.RequirementDiagram) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  props["direction"] = encode__diagrams_flowchart__direction(value.direction)
+  props["requirements"] = encode_array(value.requirements.iter(), x0 => encode__diagrams_requirement__requirement(x0))
+  props["elements"] = encode_array(value.elements.iter(), x0 => encode__diagrams_requirement__element(x0))
+  props["relationships"] = encode_array(value.relationships.iter(), x0 => encode__diagrams_requirement__relationship(x0))
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  if value.accessibility_title is Some(v) {
+    props["accessibilityTitle"] = encode_string(v)
+  }
+  if value.accessibility_description is Some(v) {
+    props["accessibilityDescription"] = encode_string(v)
+  }
+  if value.grid is Some(v) {
+    props["grid"] = encode__diagrams_grid__grid_spec(v)
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_requirement__requirement_kind(value : @diagrams_requirement.RequirementKind) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Requirement => {
+      props["kind"] = Json::string("Requirement")
+    }
+    Functional => {
+      props["kind"] = Json::string("Functional")
+    }
+    Interface => {
+      props["kind"] = Json::string("Interface")
+    }
+    Performance => {
+      props["kind"] = Json::string("Performance")
+    }
+    Physical => {
+      props["kind"] = Json::string("Physical")
+    }
+    DesignConstraint => {
+      props["kind"] = Json::string("DesignConstraint")
+    }
+    Unsupported(f0) => {
+      props["kind"] = Json::string("Unsupported")
+      props["value"] = encode_string(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_requirement__requirement_kind(json : Json, path : Path) -> @diagrams_requirement.RequirementKind raise DecodeError {
+  let (kind, props) = kind(json, path, ["Requirement", "Functional", "Interface", "Performance", "Physical", "DesignConstraint", "Unsupported"])
+  match kind {
+    "Requirement" => {
+      ignore(object(json, path, ["kind"]))
+      Requirement
+    }
+    "Functional" => {
+      ignore(object(json, path, ["kind"]))
+      Functional
+    }
+    "Interface" => {
+      ignore(object(json, path, ["kind"]))
+      Interface
+    }
+    "Performance" => {
+      ignore(object(json, path, ["kind"]))
+      Performance
+    }
+    "Physical" => {
+      ignore(object(json, path, ["kind"]))
+      Physical
+    }
+    "DesignConstraint" => {
+      ignore(object(json, path, ["kind"]))
+      DesignConstraint
+    }
+    "Unsupported" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Unsupported(decode_string(required(props, "value", path), Field(path, "value")))
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_requirement__risk_level(value : @diagrams_requirement.RiskLevel) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Low => {
+      props["kind"] = Json::string("Low")
+    }
+    Medium => {
+      props["kind"] = Json::string("Medium")
+    }
+    High => {
+      props["kind"] = Json::string("High")
+    }
+    Unsupported(f0) => {
+      props["kind"] = Json::string("Unsupported")
+      props["value"] = encode_string(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_requirement__risk_level(json : Json, path : Path) -> @diagrams_requirement.RiskLevel raise DecodeError {
+  let (kind, props) = kind(json, path, ["Low", "Medium", "High", "Unsupported"])
+  match kind {
+    "Low" => {
+      ignore(object(json, path, ["kind"]))
+      Low
+    }
+    "Medium" => {
+      ignore(object(json, path, ["kind"]))
+      Medium
+    }
+    "High" => {
+      ignore(object(json, path, ["kind"]))
+      High
+    }
+    "Unsupported" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Unsupported(decode_string(required(props, "value", path), Field(path, "value")))
+    }
+    _ => abort("unreachable")
+  }
+}
+
+///|
+pub fn encode__diagrams_requirement__verify_method(value : @diagrams_requirement.VerifyMethod) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Analysis => {
+      props["kind"] = Json::string("Analysis")
+    }
+    Inspection => {
+      props["kind"] = Json::string("Inspection")
+    }
+    Test => {
+      props["kind"] = Json::string("Test")
+    }
+    Demonstration => {
+      props["kind"] = Json::string("Demonstration")
+    }
+    Unsupported(f0) => {
+      props["kind"] = Json::string("Unsupported")
+      props["value"] = encode_string(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_requirement__verify_method(json : Json, path : Path) -> @diagrams_requirement.VerifyMethod raise DecodeError {
+  let (kind, props) = kind(json, path, ["Analysis", "Inspection", "Test", "Demonstration", "Unsupported"])
+  match kind {
+    "Analysis" => {
+      ignore(object(json, path, ["kind"]))
+      Analysis
+    }
+    "Inspection" => {
+      ignore(object(json, path, ["kind"]))
+      Inspection
+    }
+    "Test" => {
+      ignore(object(json, path, ["kind"]))
+      Test
+    }
+    "Demonstration" => {
+      ignore(object(json, path, ["kind"]))
+      Demonstration
+    }
+    "Unsupported" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Unsupported(decode_string(required(props, "value", path), Field(path, "value")))
+    }
+    _ => abort("unreachable")
+  }
 }
 
 ///|
@@ -4699,13 +5589,15 @@ pub fn mermaid__read(arg0 : String) -> String {
 ///|
 pub fn mermaid__read_diagram(arg0 : String, opts : String) -> String {
   try {
-    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits"])
+    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits"])
     let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__swimlane_limits(v, Field(Root("options"), "limits"))) })
     let o_zenuml_limits = (match optional(props, "zenumlLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__zenuml_limits(v, Field(Root("options"), "zenumlLimits"))) })
     let o_architecture_limits = (match optional(props, "architectureLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__architecture_limits(v, Field(Root("options"), "architectureLimits"))) })
     let o_state_limits = (match optional(props, "stateLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__state_limits(v, Field(Root("options"), "stateLimits"))) })
     let o_agentflow_limits = (match optional(props, "agentflowLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__agent_flow_limits(v, Field(Root("options"), "agentflowLimits"))) })
-    ok(encode__diagrams_mermaid__diagram_read_result(@diagrams_mermaid.read_diagram(arg0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits)))
+    let o_er_limits = (match optional(props, "erLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__er_limits(v, Field(Root("options"), "erLimits"))) })
+    let o_requirement_limits = (match optional(props, "requirementLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__requirement_limits(v, Field(Root("options"), "requirementLimits"))) })
+    ok(encode__diagrams_mermaid__diagram_read_result(@diagrams_mermaid.read_diagram(arg0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits, er_limits?=o_er_limits, requirement_limits?=o_requirement_limits)))
   } catch {
     error => input_error(error)
   }
@@ -4725,13 +5617,15 @@ pub fn mermaid__print(arg0 : String) -> String {
 pub fn mermaid__print_diagram(arg0 : String, opts : String) -> String {
   try {
     let a0 = decode__diagrams_mermaid__parsed_diagram(parse(arg0, Root("parsedDiagram")), Root("parsedDiagram"))
-    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits"])
+    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits"])
     let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__swimlane_limits(v, Field(Root("options"), "limits"))) })
     let o_zenuml_limits = (match optional(props, "zenumlLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__zenuml_limits(v, Field(Root("options"), "zenumlLimits"))) })
     let o_architecture_limits = (match optional(props, "architectureLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__architecture_limits(v, Field(Root("options"), "architectureLimits"))) })
     let o_state_limits = (match optional(props, "stateLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__state_limits(v, Field(Root("options"), "stateLimits"))) })
     let o_agentflow_limits = (match optional(props, "agentflowLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__agent_flow_limits(v, Field(Root("options"), "agentflowLimits"))) })
-    ok(encode__diagrams_mermaid__diagram_print_result(@diagrams_mermaid.print_diagram(a0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits)))
+    let o_er_limits = (match optional(props, "erLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__er_limits(v, Field(Root("options"), "erLimits"))) })
+    let o_requirement_limits = (match optional(props, "requirementLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__requirement_limits(v, Field(Root("options"), "requirementLimits"))) })
+    ok(encode__diagrams_mermaid__diagram_print_result(@diagrams_mermaid.print_diagram(a0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits, er_limits?=o_er_limits, requirement_limits?=o_requirement_limits)))
   } catch {
     error => input_error(error)
   }
@@ -4819,6 +5713,32 @@ pub fn mermaid__to_agentflow(arg0 : String, opts : String) -> String {
     let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__agent_flow_limits(v, Field(Root("options"), "limits"))) })
     let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
     ok(encode__diagrams_mermaid__agent_flow_conversion(@diagrams_mermaid.to_agentflow(a0, limits?=o_limits, id?=o_id)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__to_er(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_er_ast__document(parse(arg0, Root("document")), Root("document"))
+    let props = options(opts, Root("options"), ["limits", "id"])
+    let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__er_limits(v, Field(Root("options"), "limits"))) })
+    let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
+    ok(encode__diagrams_mermaid__er_conversion(@diagrams_mermaid.to_er(a0, limits?=o_limits, id?=o_id)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__to_requirement(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_requirement_ast__document(parse(arg0, Root("document")), Root("document"))
+    let props = options(opts, Root("options"), ["limits", "id"])
+    let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__requirement_limits(v, Field(Root("options"), "limits"))) })
+    let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
+    ok(encode__diagrams_mermaid__requirement_conversion(@diagrams_mermaid.to_requirement(a0, limits?=o_limits, id?=o_id)))
   } catch {
     error => input_error(error)
   }

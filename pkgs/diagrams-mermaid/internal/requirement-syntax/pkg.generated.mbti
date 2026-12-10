@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/internal/requirement-syntax"
+
+import {
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/requirement-ast",
+  "moonrockz/diagrams-mermaid/requirement-cst",
+}
+
+// Values
+pub fn parse_ast(String, limits? : @limits.RequirementLimits) -> ParseAstResult
+
+pub fn parse_cst(String, limits? : @limits.RequirementLimits) -> ParseCstResult
+
+// Errors
+
+// Types and methods
+pub struct ParseAstResult {
+  document : @requirement-ast.Document?
+  cst : @requirement-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+pub struct ParseCstResult {
+  cst : @requirement-cst.Node
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+// Type aliases
+
+// Traits

@@ -22,7 +22,9 @@ fn render_mermaid(
     | Architecture(_)
     | Flowchart(_)
     | State(_)
-    | AgentFlow(_) => true
+    | AgentFlow(_)
+    | Er(_)
+    | Requirement(_) => true
     _ => false
   }
   if !native_kind {
@@ -65,6 +67,16 @@ fn render_mermaid(
       let result = @native_mermaid.to_agentflow(ast)
       diagnostics.append(result.diagnostics)
       result.agentflow.map(model => @render.Diagram::AgentFlow(model))
+    }
+    Some(Er(ast)) => {
+      let result = @native_mermaid.to_er(ast)
+      diagnostics.append(result.diagnostics)
+      result.er.map(model => @render.Diagram::Er(model))
+    }
+    Some(Requirement(ast)) => {
+      let result = @native_mermaid.to_requirement(ast)
+      diagnostics.append(result.diagnostics)
+      result.requirement.map(model => @render.Diagram::Requirement(model))
     }
     _ => None
   }

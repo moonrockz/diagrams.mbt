@@ -49,6 +49,14 @@ export function toAgentflow(diagram, options) {
   return call(core.toAgentflow(structured(diagram, "diagram"), structured(options ?? {}, "options")));
 }
 
+export function toEr(document, options) {
+  return call(core.toEr(structured(document, "document"), structured(options ?? {}, "options")));
+}
+
+export function toRequirement(document, options) {
+  return call(core.toRequirement(structured(document, "document"), structured(options ?? {}, "options")));
+}
+
 export function toDiagram(source) {
   return call(core.toDiagram(text(source, "source")));
 }

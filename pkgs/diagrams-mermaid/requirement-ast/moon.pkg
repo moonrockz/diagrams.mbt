@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+  "moonrockz/diagrams/requirement",
+}

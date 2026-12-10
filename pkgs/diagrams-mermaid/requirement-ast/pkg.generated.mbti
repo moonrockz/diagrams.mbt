@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-mermaid/requirement-ast"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+  "moonrockz/diagrams/requirement",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Document {
+  front_matter : String?
+  header : String
+  header_span : @diagrams.Span?
+  statements : ReadOnlyArray[Statement]
+}
+pub fn Document::equal(Self, Self) -> Bool
+pub fn Document::new(ArrayView[Statement], header? : String, header_span? : @diagrams.Span, front_matter? : String) -> Self
+pub fn Document::not_equal(Self, Self) -> Bool
+pub fn Document::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Statement {
+  Direction(@flowchart.Direction, @diagrams.Span)
+  RequirementDecl(@requirement.RequirementKind, String, String?, String?, @requirement.RiskLevel?, @requirement.VerifyMethod?, @grid.CellPlacement?, @diagrams.Span)
+  ElementDecl(String, String?, String?, @grid.CellPlacement?, @diagrams.Span)
+  RelationshipDecl(String, String, @requirement.RelationshipKind, @diagrams.Span)
+  Title(String, @diagrams.Span)
+  AccTitle(String, @diagrams.Span)
+  AccDescr(String, @diagrams.Span)
+  Directive(String, @diagrams.Span)
+  Comment(String, @diagrams.Span)
+  Error(String, @diagrams.Span)
+}
+pub fn Statement::equal(Self, Self) -> Bool
+pub fn Statement::not_equal(Self, Self) -> Bool
+pub fn Statement::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

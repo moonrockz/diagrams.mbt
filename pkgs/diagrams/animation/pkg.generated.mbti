@@ -9,10 +9,12 @@ import {
   "moonrockz/diagrams/bpmn",
   "moonrockz/diagrams/data-tree",
   "moonrockz/diagrams/ebnf",
+  "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/railroad-trace",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
   "moonrockz/diagrams/swimlane",
@@ -57,12 +59,14 @@ pub fn Catalog::bpmn(@bpmn.Bpmn, limits? : Limits) -> CatalogResult
 pub fn Catalog::connection(Self, String) -> Occurrence?
 pub fn Catalog::data_tree(@data-tree.DataTree, limits? : Limits) -> CatalogResult
 pub fn Catalog::ebnf(@ebnf.Grammar, limits? : Limits) -> CatalogResult
+pub fn Catalog::er(@er.ErDiagram, limits? : Limits) -> CatalogResult
 pub fn Catalog::flow(Self, String) -> Occurrence?
 pub fn Catalog::flowchart(@flowchart.Flowchart, limits? : Limits) -> CatalogResult
 pub fn Catalog::motion(Self, String, Int64, Bool) -> Motion
 pub fn Catalog::occurrence(Self, String) -> Occurrence?
 pub fn Catalog::reference_target(Self, String) -> String?
 pub fn Catalog::regex(@regex.Regex, limits? : Limits) -> CatalogResult
+pub fn Catalog::requirement(@requirement.RequirementDiagram, limits? : Limits) -> CatalogResult
 pub fn Catalog::sequence(@sequence.Sequence, view_id? : String, limits? : Limits) -> CatalogResult
 pub fn Catalog::state(@state.StateDiagram, limits? : Limits) -> CatalogResult
 pub fn Catalog::swimlane(@swimlane.Swimlane, limits? : Limits) -> CatalogResult
@@ -112,6 +116,8 @@ pub(all) enum EdgeKind {
   FlowchartFlow
   ArchitectureFlow
   AgentFlowEdge
+  ErRelationship
+  RequirementRelationship
   Undirected
   Railroad
   Containment
@@ -245,6 +251,9 @@ pub(all) enum NodeKind {
   AgentFlowFlow
   AgentFlowStep
   AgentFlowConnector
+  ErEntity
+  RequirementNode
+  RequirementElement
   RailroadPoint
   DataValue
 }
@@ -281,6 +290,8 @@ pub(all) enum OccurrenceKind {
   Flowchart(@flowchart.Connection)
   Architecture(@architecture.Connection)
   AgentFlow(@agentflow.Edge)
+  Er(@er.Relationship)
+  Requirement(@requirement.Relationship)
   Railroad(@railroad-trace.ConnectorRole)
   DataConnector
   Visit(VisitKind)

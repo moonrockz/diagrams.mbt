@@ -10,8 +10,12 @@ import {
   "moonrockz/diagrams-mermaid/architecture-cst",
   "moonrockz/diagrams-mermaid/ast",
   "moonrockz/diagrams-mermaid/cst",
+  "moonrockz/diagrams-mermaid/er-ast",
+  "moonrockz/diagrams-mermaid/er-cst",
   "moonrockz/diagrams-mermaid/flowchart-ast",
   "moonrockz/diagrams-mermaid/limits",
+  "moonrockz/diagrams-mermaid/requirement-ast",
+  "moonrockz/diagrams-mermaid/requirement-cst",
   "moonrockz/diagrams-mermaid/state-ast",
   "moonrockz/diagrams-mermaid/state-cst",
   "moonrockz/diagrams-mermaid/swimlane-ast",
@@ -21,8 +25,10 @@ import {
   "moonrockz/diagrams-svg",
   "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/render",
+  "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/state",
   "moonrockz/diagrams/swimlane",
@@ -47,11 +53,11 @@ pub let flowchart_diagnostic_codes : ReadOnlyArray[String]
 
 pub fn print(@ast.Diagram) -> String
 
-pub fn print_diagram(ParsedDiagram, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits) -> DiagramPrintResult
+pub fn print_diagram(ParsedDiagram, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits, er_limits? : @limits.ErLimits, requirement_limits? : @limits.RequirementLimits) -> DiagramPrintResult
 
 pub fn read(String) -> ReadResult
 
-pub fn read_diagram(String, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits) -> DiagramReadResult
+pub fn read_diagram(String, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits, er_limits? : @limits.ErLimits, requirement_limits? : @limits.RequirementLimits) -> DiagramReadResult
 
 pub fn render_svg(String, renderer? : @diagrams-svg.SvgRenderer) -> @render.Rendered
 
@@ -71,7 +77,11 @@ pub fn to_architecture(@architecture-ast.Diagram, limits? : @limits.Architecture
 
 pub fn to_diagram(String) -> DiagramResult
 
+pub fn to_er(@er-ast.Document, limits? : @limits.ErLimits, id? : String) -> ErConversion
+
 pub fn to_flowchart(@flowchart-ast.Diagram, limits? : @limits.SwimlaneLimits, id? : String) -> FlowchartConversion
+
+pub fn to_requirement(@requirement-ast.Document, limits? : @limits.RequirementLimits, id? : String) -> RequirementConversion
 
 pub fn to_sequence(@ast.Diagram) -> SequenceConversion
 
@@ -137,12 +147,23 @@ pub(all) enum DiagramTree {
   Zenuml(@zenuml-cst.Node)
   Architecture(@architecture-cst.Node)
   AgentFlow(@agentflow-cst.Node)
+  Er(@er-cst.Node)
+  Requirement(@requirement-cst.Node)
   Unsupported(String)
 }
 pub fn DiagramTree::equal(Self, Self) -> Bool
 pub fn DiagramTree::not_equal(Self, Self) -> Bool
 pub fn DiagramTree::text(Self) -> String
 pub fn DiagramTree::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct ErConversion {
+  er : @er.ErDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn ErConversion::equal(Self, Self) -> Bool
+pub fn ErConversion::not_equal(Self, Self) -> Bool
+pub fn ErConversion::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub struct FlowchartConversion {
@@ -162,6 +183,8 @@ pub(all) enum ParsedDiagram {
   Zenuml(@zenuml-ast.Diagram)
   Architecture(@architecture-ast.Diagram)
   AgentFlow(@agentflow-ast.Diagram)
+  Er(@er-ast.Document)
+  Requirement(@requirement-ast.Document)
 }
 pub fn ParsedDiagram::equal(Self, Self) -> Bool
 pub fn ParsedDiagram::not_equal(Self, Self) -> Bool
@@ -172,6 +195,15 @@ pub struct ReadResult {
   ast : @ast.Diagram?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
 }
+
+#derive(Eq, @debug.Debug)
+pub struct RequirementConversion {
+  requirement : @requirement.RequirementDiagram?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn RequirementConversion::equal(Self, Self) -> Bool
+pub fn RequirementConversion::not_equal(Self, Self) -> Bool
+pub fn RequirementConversion::to_repr(Self) -> @debug.Repr
 
 pub struct SequenceConversion {
   sequence : @sequence.Sequence

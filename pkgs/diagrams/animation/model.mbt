@@ -45,6 +45,8 @@ pub(all) enum OccurrenceKind {
   Flowchart(@flowchart.Connection)
   Architecture(@architecture.Connection)
   AgentFlow(@agentflow.Edge)
+  Er(@er.Relationship)
+  Requirement(@requirement.Relationship)
   /// A drawn railroad connector with its structural role.
   Railroad(@railroad_trace.ConnectorRole)
   /// A drawn connector from a data row to its nested container.
@@ -142,6 +144,9 @@ pub(all) enum NodeKind {
   AgentFlowFlow
   AgentFlowStep
   AgentFlowConnector
+  ErEntity
+  RequirementNode
+  RequirementElement
   /// An entry, exit or junction point of a railroad.
   RailroadPoint
   /// One structured-data value.
@@ -170,6 +175,8 @@ pub(all) enum EdgeKind {
   FlowchartFlow
   ArchitectureFlow
   AgentFlowEdge
+  ErRelationship
+  RequirementRelationship
   Undirected
   /// A drawn railroad connector or a term traversal, in drawing direction.
   Railroad
