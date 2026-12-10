@@ -95,6 +95,13 @@ pub fn to_diagram(source : String) -> DiagramResult {
       }
       converted.architecture.map(model => @render.Diagram::Architecture(model))
     }
+    AgentFlow(ast) => {
+      let converted = to_agentflow(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.agentflow.map(model => @render.Diagram::AgentFlow(model))
+    }
     Sequence(ast) => {
       let converted = to_sequence(ast)
       for d in converted.diagnostics {

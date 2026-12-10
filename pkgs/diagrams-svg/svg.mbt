@@ -847,6 +847,7 @@ pub struct SvgRenderer {
   bpmn_policy : @bpmn.GeometryPolicy
   bpmn_limits : @bpmn_layout.Limits
   architecture_limits : @architecture_layout.Limits
+  agentflow_limits : @agentflow_layout.Limits
   swimlane_limits : @swimlane_layout.Limits
   state_limits : @state_layout.Limits
   flowchart_limits : @flowchart_layout.Limits
@@ -867,6 +868,7 @@ pub fn SvgRenderer::new(
   bpmn_policy~ : @bpmn.GeometryPolicy = PreferDi,
   bpmn_limits~ : @bpmn_layout.Limits = @bpmn_layout.Limits::new(),
   architecture_limits~ : @architecture_layout.Limits = @architecture_layout.Limits::new(),
+  agentflow_limits~ : @agentflow_layout.Limits = @agentflow_layout.Limits::new(),
   swimlane_limits~ : @swimlane_layout.Limits = @swimlane_layout.Limits::new(),
   state_limits~ : @state_layout.Limits = @state_layout.Limits::new(),
   flowchart_limits~ : @flowchart_layout.Limits = @flowchart_layout.Limits::new(),
@@ -883,6 +885,7 @@ pub fn SvgRenderer::new(
     bpmn_policy,
     bpmn_limits,
     architecture_limits,
+    agentflow_limits,
     swimlane_limits,
     flowchart_limits,
     state_limits,
@@ -936,6 +939,16 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         self.id_prefix,
         self.architecture_limits,
         connectors=self.connectors,
+      )
+    AgentFlow(view) =>
+      paint_agentflow(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.agentflow_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
       )
     Swimlane(s) =>
       paint_swimlane(
@@ -1064,6 +1077,17 @@ fn SvgRenderer::paint_with(
         self.architecture_limits,
         connectors=self.connectors,
         overrides~,
+      )
+    AgentFlow(view) =>
+      paint_agentflow(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.agentflow_limits,
+        connectors=self.connectors,
+        overrides~,
+        grid_policy=self.grid_policy,
       )
     Regex(_) | Ebnf(_) => paint_railroad(diagram, self, overrides~).rendered
     DataTree(tree) =>

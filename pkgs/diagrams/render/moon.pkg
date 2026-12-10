@@ -6,6 +6,7 @@ import {
   "moonrockz/diagrams/state",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/ebnf",
   "moonrockz/diagrams/data-tree" @data_tree,

@@ -17,6 +17,7 @@ pub(all) enum NodeBindingKind {
   Flowchart(String)
   State(String)
   Architecture(String)
+  AgentFlow(String)
   /// A railroad term group, by term identity.
   RailroadTerm(String)
   /// A data member row, by member identity.
@@ -214,6 +215,7 @@ pub fn SvgRenderer::scene(
   }
   let catalog_result = match diagram {
     Architecture(view) => @animation.Catalog::architecture(view, limits~)
+    AgentFlow(view) => @animation.Catalog::agentflow(view, limits~)
     Swimlane(view) => @animation.Catalog::swimlane(view, limits~)
     Flowchart(view) => @animation.Catalog::flowchart(view, limits~)
     State(view) => @animation.Catalog::state(view, limits~)
@@ -273,6 +275,60 @@ pub fn SvgRenderer::scene(
       }
       for node in catalog.graph.nodes {
         nodes.push({ endpoint: node.id, kind: Architecture(node.id), })
+      }
+      (rendered, false)
+    }
+    AgentFlow(view) => {
+      let result = @agentflow_layout.layout(
+        view,
+        limits=self.agentflow_limits.with_minimum_approach(
+          self.connectors.minimum_approach,
+        ),
+        grid_policy=self.grid_policy,
+      )
+      guard result.geometry is Some(geometry) else {
+        return { scene: None, diagnostics: result.diagnostics, }
+      }
+      let rendered = paint_agentflow(
+        view,
+        self.theme,
+        self.mode,
+        self.id_prefix,
+        self.agentflow_limits,
+        connectors=self.connectors,
+        grid_policy=self.grid_policy,
+        geometry~,
+      )
+      if rendered.output == None {
+        return { scene: None, diagnostics: rendered.diagnostics, }
+      }
+      let edges = Map([])
+      for edge in geometry.connections {
+        edges[edge.edge.id] = edge
+      }
+      for occurrence in catalog.occurrences {
+        guard occurrence.kind is AgentFlow(edge) &&
+          edges.get(edge.id) is Some(drawn) else {
+          return failed(
+            "animation/binding-mismatch", "An agentflow edge has no rendered path",
+          )
+        }
+        let path = StringBuilder()
+        for i, p in drawn.line {
+          path.write_string(
+            "\{if i == 0 { "M" } else { " L" }}\{@support.svg_number(p.x)} \{@support.svg_number(p.y)}",
+          )
+        }
+        let path_str = path.to_string()
+        if path_str.length() > output_units {
+          return failed(
+            "animation/scene-limit", "AgentFlow scene path exceeds output limit",
+          )
+        }
+        paths.push((occurrence, path_str))
+      }
+      for node in catalog.graph.nodes {
+        nodes.push({ endpoint: node.id, kind: AgentFlow(node.id), })
       }
       (rendered, false)
     }

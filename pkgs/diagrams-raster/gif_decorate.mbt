@@ -65,6 +65,11 @@ fn gif_visit_indices(nodes : Array[SvgXmlNode]) -> Map[String, Int32] {
         add(State(id), index)
       }
     }
+    if gif_class(node, "agentflow-node") || gif_class(node, "agentflow-group") {
+      if gif_attr(node, "data-agentflow-id") is Some(id) {
+        add(AgentFlow(id), index)
+      }
+    }
     if gif_class(node, "architecture-service") ||
       gif_class(node, "architecture-junction") ||
       gif_class(node, "architecture-group") {

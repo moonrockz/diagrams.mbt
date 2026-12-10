@@ -33,6 +33,10 @@ export declare namespace Diagrams {
 
 /** The types of `moonrockz/diagrams-mermaid`. */
 export declare namespace DiagramsMermaid {
+  interface AgentFlowConversion {
+    readonly agentflow?: Agentflow.AgentFlow;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
   interface ArchitectureConversion {
     readonly architecture?: Architecture.Architecture;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
@@ -57,6 +61,7 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Swimlane"; readonly value: SwimlaneCst.Node }
     | { readonly kind: "Zenuml"; readonly value: ZenumlCst.Node }
     | { readonly kind: "Architecture"; readonly value: ArchitectureCst.Node }
+    | { readonly kind: "AgentFlow"; readonly value: AgentflowCst.Node }
     | { readonly kind: "Unsupported"; readonly value: string };
   interface FlowchartConversion {
     readonly flowchart?: Flowchart.Flowchart;
@@ -68,7 +73,8 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Sequence"; readonly value: Ast.Diagram }
     | { readonly kind: "Swimlane"; readonly value: SwimlaneAst.Diagram }
     | { readonly kind: "Zenuml"; readonly value: ZenumlAst.Diagram }
-    | { readonly kind: "Architecture"; readonly value: ArchitectureAst.Diagram };
+    | { readonly kind: "Architecture"; readonly value: ArchitectureAst.Diagram }
+    | { readonly kind: "AgentFlow"; readonly value: AgentflowAst.Diagram };
   interface ReadResult {
     readonly tree: Cst.Node;
     readonly ast?: Ast.Diagram;
@@ -90,6 +96,52 @@ export declare namespace DiagramsMermaid {
     readonly sequence?: Sequence.Sequence;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
   }
+}
+
+/** The types of `moonrockz/diagrams-mermaid/agentflow-ast`. */
+export declare namespace AgentflowAst {
+  interface Diagram {
+    readonly header: string;
+    readonly direction?: string;
+    readonly statements: readonly Statement[];
+    readonly frontMatter?: string;
+    readonly directives: readonly string[];
+  }
+  type EdgeOp = "Sequence" | "ConnectorBinding";
+  interface MetaEntry {
+    readonly key: string;
+    readonly value: string;
+  }
+  interface Statement {
+    readonly kind: StatementKind;
+    readonly span: Diagrams.Span;
+  }
+  type StatementKind =
+    | { readonly kind: "Flow"; readonly id: string; readonly label?: string; readonly metadata: readonly MetaEntry[] }
+    | { readonly kind: "EndFlow" }
+    | { readonly kind: "Connector"; readonly id: string; readonly label?: string; readonly metadata: readonly MetaEntry[] }
+    | { readonly kind: "Step"; readonly id: string; readonly label?: string; readonly bracketKind?: string; readonly metadata: readonly MetaEntry[] }
+    | { readonly kind: "Edge"; readonly source: string; readonly target: string; readonly label?: string; readonly op: EdgeOp }
+    | { readonly kind: "Direction"; readonly value: string }
+    | { readonly kind: "Title"; readonly value: string }
+    | { readonly kind: "AccTitle"; readonly value: string }
+    | { readonly kind: "AccDescription"; readonly value: string }
+    | { readonly kind: "Presentation"; readonly value: string }
+    | { readonly kind: "Comment"; readonly value: string }
+    | { readonly kind: "Invalid"; readonly value: string };
+}
+
+/** The types of `moonrockz/diagrams-mermaid/agentflow-cst`. */
+export declare namespace AgentflowCst {
+  interface Node {
+    readonly children: readonly Token[];
+  }
+  interface Token {
+    readonly kind: TokenKind;
+    readonly text: string;
+    readonly offset: number;
+  }
+  type TokenKind = "Header" | "Statement" | "Comment" | "Directive" | "FrontMatter" | "Whitespace" | "Error";
 }
 
 /** The types of `moonrockz/diagrams-mermaid/architecture-ast`. */
@@ -232,6 +284,15 @@ export declare namespace FlowchartAst {
 
 /** The types of `moonrockz/diagrams-mermaid/limits`. */
 export declare namespace Limits {
+  interface AgentFlowLimits {
+    readonly source: number;
+    readonly output: number;
+    readonly nodes: number;
+    readonly edges: number;
+    readonly depth: number;
+    readonly diagnostics: number;
+    readonly work: number;
+  }
   interface ArchitectureLimits {
     readonly source: number;
     readonly output: number;
@@ -478,6 +539,70 @@ export declare namespace DiagramsSvg {
     | { readonly kind: "Adaptive" }
     | { readonly kind: "Fixed"; readonly value: Variant };
   type Variant = "Dark" | "Light";
+}
+
+/** The types of `moonrockz/diagrams/agentflow`. */
+export declare namespace Agentflow {
+  interface AgentFlow {
+    readonly id: string;
+    readonly direction: Flowchart.Direction;
+    readonly flows: readonly Flow[];
+    readonly steps: readonly Step[];
+    readonly connectors: readonly Connector[];
+    readonly edges: readonly Edge[];
+    readonly title?: string;
+    readonly accessibilityTitle?: string;
+    readonly accessibilityDescription?: string;
+    readonly grid?: Grid.GridSpec;
+  }
+  interface Connector {
+    readonly id: string;
+    readonly label: string;
+    readonly protocol?: string;
+    readonly url?: string;
+    readonly metadata: readonly (readonly [string, string])[];
+    readonly placement?: Grid.CellPlacement;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  interface Edge {
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+    readonly label: string;
+    readonly kind: EdgeKind;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  type EdgeKind = "Sequence" | "Branch" | "ConnectorBinding";
+  interface Flow {
+    readonly id: string;
+    readonly label: string;
+    readonly parent?: string;
+    readonly model?: string;
+    readonly instruction?: string;
+    readonly metadata: readonly (readonly [string, string])[];
+    readonly expanded: boolean;
+    readonly placement?: Grid.CellPlacement;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  interface Step {
+    readonly id: string;
+    readonly label: string;
+    readonly kind: StepKind;
+    readonly flow?: string;
+    readonly model?: string;
+    readonly instruction?: string;
+    readonly trigger?: string;
+    readonly metadata: readonly (readonly [string, string])[];
+    readonly placement?: Grid.CellPlacement;
+    readonly origin?: Flowchart.SourceBinding;
+  }
+  type StepKind =
+    | { readonly kind: "Input" }
+    | { readonly kind: "Task" }
+    | { readonly kind: "Tool" }
+    | { readonly kind: "Decision" }
+    | { readonly kind: "RefDoc" }
+    | { readonly kind: "Unsupported"; readonly value: string };
 }
 
 /** The types of `moonrockz/diagrams/architecture`. */
@@ -898,6 +1023,12 @@ export declare namespace Icons {
 
 /** The types of `moonrockz/diagrams/observation`. */
 export declare namespace Observation {
+  type AgentFlowElement =
+    | { readonly kind: "Diagram"; readonly value: string }
+    | { readonly kind: "Flow"; readonly value: Agentflow.Flow }
+    | { readonly kind: "Step"; readonly value: Agentflow.Step }
+    | { readonly kind: "Connector"; readonly value: Agentflow.Connector }
+    | { readonly kind: "Edge"; readonly value: Agentflow.Edge };
   type ArchitectureElement =
     | { readonly kind: "Diagram"; readonly value: string }
     | { readonly kind: "Group"; readonly value: Architecture.Group }
@@ -927,6 +1058,7 @@ export declare namespace Observation {
     | { readonly kind: "State"; readonly value: StateElement }
     | { readonly kind: "Flowchart"; readonly value: FlowchartElement }
     | { readonly kind: "Architecture"; readonly value: ArchitectureElement }
+    | { readonly kind: "AgentFlow"; readonly value: AgentFlowElement }
     | { readonly kind: "Regex"; readonly value: RegexElement }
     | { readonly kind: "Ebnf"; readonly value: EbnfElement }
     | { readonly kind: "DataTree"; readonly value: DataTreeElement };
@@ -1053,6 +1185,7 @@ export declare namespace Render {
     | { readonly kind: "State"; readonly value: State.StateDiagram }
     | { readonly kind: "Flowchart"; readonly value: Flowchart.Flowchart }
     | { readonly kind: "Architecture"; readonly value: Architecture.Architecture }
+    | { readonly kind: "AgentFlow"; readonly value: Agentflow.AgentFlow }
     | { readonly kind: "Regex"; readonly value: Regex.Regex }
     | { readonly kind: "Ebnf"; readonly value: Ebnf.Grammar }
     | { readonly kind: "DataTree"; readonly value: DataTree.DataTree };
@@ -1297,6 +1430,7 @@ export interface ReadDiagramOptions {
   readonly zenumlLimits?: Partial<Limits.ZenumlLimits>;
   readonly architectureLimits?: Partial<Limits.ArchitectureLimits>;
   readonly stateLimits?: Partial<Limits.StateLimits>;
+  readonly agentflowLimits?: Partial<Limits.AgentFlowLimits>;
 }
 
 /** Calls `moonrockz/diagrams-mermaid.read_diagram`. */
@@ -1311,6 +1445,7 @@ export interface PrintDiagramOptions {
   readonly zenumlLimits?: Partial<Limits.ZenumlLimits>;
   readonly architectureLimits?: Partial<Limits.ArchitectureLimits>;
   readonly stateLimits?: Partial<Limits.StateLimits>;
+  readonly agentflowLimits?: Partial<Limits.AgentFlowLimits>;
 }
 
 /** Calls `moonrockz/diagrams-mermaid.print_diagram`. */
@@ -1362,6 +1497,15 @@ export interface ToArchitectureOptions {
 
 /** Calls `moonrockz/diagrams-mermaid.to_architecture`. */
 export declare function toArchitecture(diagram: ArchitectureAst.Diagram, options?: ToArchitectureOptions): DiagramsMermaid.ArchitectureConversion;
+
+/** The options of `toAgentflow`. */
+export interface ToAgentflowOptions {
+  readonly limits?: Partial<Limits.AgentFlowLimits>;
+  readonly id?: string;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_agentflow`. */
+export declare function toAgentflow(diagram: AgentflowAst.Diagram, options?: ToAgentflowOptions): DiagramsMermaid.AgentFlowConversion;
 
 /** Calls `moonrockz/diagrams-mermaid.to_diagram`. */
 export declare function toDiagram(source: string): DiagramsMermaid.DiagramResult;

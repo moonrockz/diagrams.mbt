@@ -9,6 +9,7 @@ pub(all) enum Element {
   State(StateElement)
   Flowchart(FlowchartElement)
   Architecture(ArchitectureElement)
+  AgentFlow(AgentFlowElement)
   Regex(RegexElement)
   Ebnf(EbnfElement)
   DataTree(DataTreeElement)
@@ -31,6 +32,7 @@ pub fn Element::family(self : Element) -> String {
     State(_) => "state"
     Flowchart(_) => "flowchart"
     Architecture(_) => "architecture"
+    AgentFlow(_) => "agentflow"
     Regex(_) => "regex"
     Ebnf(_) => "ebnf"
     DataTree(_) => "data-tree"
@@ -47,6 +49,7 @@ pub fn Element::kind_name(self : Element) -> String {
     State(e) => e.kind_name()
     Flowchart(e) => e.kind_name()
     Architecture(e) => e.kind_name()
+    AgentFlow(e) => e.kind_name()
     Regex(e) => e.kind_name()
     Ebnf(e) => e.kind_name()
     DataTree(e) => e.kind_name()
@@ -65,6 +68,7 @@ pub fn Element::id(self : Element) -> String? {
     State(e) => e.id()
     Flowchart(e) => e.id()
     Architecture(e) => e.id()
+    AgentFlow(e) => e.id()
     Regex(e) => e.id()
     Ebnf(e) => e.id()
     DataTree(e) => e.id()
@@ -585,6 +589,7 @@ pub fn Tree::of(
     State(view) => Tree::state(view, limits~, revision~)
     Flowchart(view) => Tree::flowchart(view, limits~, revision~)
     Architecture(view) => Tree::architecture(view, limits~, revision~)
+    AgentFlow(view) => Tree::agentflow(view, limits~, revision~)
     Regex(view) => Tree::regex(view, limits~, revision~)
     Ebnf(view) => Tree::ebnf(view, limits~, revision~)
     DataTree(view) => Tree::data_tree(view, limits~, revision~)

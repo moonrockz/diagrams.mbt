@@ -17,7 +17,12 @@ fn render_mermaid(
 ) -> Result[@extensions.RenderOutput, @extensions.AdapterError] {
   let parsed = @native_mermaid.read_diagram(input.body)
   let native_kind = match parsed.tree {
-    Swimlane(_) | Zenuml(_) | Architecture(_) | Flowchart(_) | State(_) => true
+    Swimlane(_)
+    | Zenuml(_)
+    | Architecture(_)
+    | Flowchart(_)
+    | State(_)
+    | AgentFlow(_) => true
     _ => false
   }
   if !native_kind {
@@ -55,6 +60,11 @@ fn render_mermaid(
       let result = @native_mermaid.to_architecture(ast)
       diagnostics.append(result.diagnostics)
       result.architecture.map(model => @render.Diagram::Architecture(model))
+    }
+    Some(AgentFlow(ast)) => {
+      let result = @native_mermaid.to_agentflow(ast)
+      diagnostics.append(result.diagnostics)
+      result.agentflow.map(model => @render.Diagram::AgentFlow(model))
     }
     _ => None
   }

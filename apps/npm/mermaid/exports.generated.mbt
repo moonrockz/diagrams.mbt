@@ -61,6 +61,12 @@ pub fn to_architecture(diagram : String, options : String) -> String {
 }
 
 ///|
+#export_name("toAgentflow")
+pub fn to_agentflow(diagram : String, options : String) -> String {
+  @codec.mermaid__to_agentflow(diagram, options)
+}
+
+///|
 #export_name("toDiagram")
 pub fn to_diagram(source : String) -> String {
   @codec.mermaid__to_diagram(source)

@@ -214,7 +214,8 @@ pub fn PlaybackPlan::illustrative(
     }
     let selected = match occurrence.kind {
       SequenceMessage => true
-      Swimlane(_) | Architecture(_) | Flowchart(_) | State(_) => true
+      Swimlane(_) | Architecture(_) | Flowchart(_) | State(_) | AgentFlow(_) =>
+        true
       Railroad(_) | DataConnector | Visit(_) => true
       Bpmn(kind) => selected_kinds.contains(kind)
     }

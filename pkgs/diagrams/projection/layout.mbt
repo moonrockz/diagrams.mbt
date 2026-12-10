@@ -71,6 +71,8 @@ fn layout_input(
     Bpmn(view) => Bpmn(bpmn_layout(view, tree, entries, findings))
     Architecture(view) =>
       Architecture(architecture_layout(view, tree, entries, findings))
+    AgentFlow(view) =>
+      AgentFlow(agentflow_layout(view, tree, entries, findings))
     Regex(_) | Ebnf(_) | DataTree(_) => {
       for entry in entries {
         reject(findings, tree, entry.0, entry.1)
@@ -497,4 +499,56 @@ fn architecture_layout(
     }
   }
   view.with_services(services).with_groups(groups).with_connections(connections)
+}
+
+///|
+fn agentflow_layout(
+  view : @agentflow.AgentFlow,
+  tree : @observation.Tree,
+  entries : Array[(Int32, Merged)],
+  findings : Array[@diagrams.Diagnostic],
+) -> @agentflow.AgentFlow {
+  let flows = view.flows.iter().to_array()
+  let steps = view.steps.iter().to_array()
+  let connectors = view.connectors.iter().to_array()
+  let edges = view.edges.iter().to_array()
+  for entry in entries {
+    let (i, m) = entry
+    let slot = tree.slot(i)
+    match tree.element(i).unwrap() {
+      AgentFlow(Flow(_)) => {
+        reject(findings, tree, i, m, label=true, collapsed=true)
+        if m.label is Some(text) {
+          flows[slot] = flows[slot].with_label(text)
+        }
+        if m.collapsed is Some(flag) {
+          flows[slot] = flows[slot].with_expanded(!flag)
+        }
+      }
+      AgentFlow(Step(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          steps[slot] = steps[slot].with_label(text)
+        }
+      }
+      AgentFlow(Connector(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          connectors[slot] = connectors[slot].with_label(text)
+        }
+      }
+      AgentFlow(Edge(_)) => {
+        reject(findings, tree, i, m, label=true)
+        if m.label is Some(text) {
+          edges[slot] = edges[slot].with_label(text)
+        }
+      }
+      _ => reject(findings, tree, i, m)
+    }
+  }
+  view
+  .with_flows(flows[:])
+  .with_steps(steps[:])
+  .with_connectors(connectors[:])
+  .with_edges(edges[:])
 }

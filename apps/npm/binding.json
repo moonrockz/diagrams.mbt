@@ -45,6 +45,10 @@
         },
         {
           "package": "moonrockz/diagrams-mermaid",
+          "name": "to_agentflow"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
           "name": "to_diagram"
         },
         {

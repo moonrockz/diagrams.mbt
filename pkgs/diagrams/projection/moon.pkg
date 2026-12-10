@@ -9,6 +9,7 @@ import {
   "moonrockz/diagrams/sequence",
   "moonrockz/diagrams/bpmn",
   "moonrockz/diagrams/architecture",
+  "moonrockz/diagrams/agentflow",
 }
 
 import {

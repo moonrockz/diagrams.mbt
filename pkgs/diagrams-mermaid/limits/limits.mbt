@@ -148,3 +148,35 @@ pub extend ArchitectureLimits with Eq::{equal, not_equal}
 
 ///|
 pub extend ArchitectureLimits with @debug.Debug::{to_repr}
+
+///|
+/// The resource limits for Mermaid AgentFlow sources.
+#derive(Eq, Debug)
+pub struct AgentFlowLimits {
+  source : Int32
+  output : Int32
+  nodes : Int32
+  edges : Int32
+  depth : Int32
+  diagnostics : Int32
+  work : Int32
+}
+
+///|
+pub fn AgentFlowLimits::new(
+  source~ : Int32 = 16777216,
+  output~ : Int32 = 16777216,
+  nodes~ : Int32 = 10000,
+  edges~ : Int32 = 50000,
+  depth~ : Int32 = 256,
+  diagnostics~ : Int32 = 256,
+  work~ : Int32 = 1000000,
+) -> AgentFlowLimits {
+  { source, output, nodes, edges, depth, diagnostics, work, }
+}
+
+///|
+pub extend AgentFlowLimits with Eq::{equal, not_equal}
+
+///|
+pub extend AgentFlowLimits with @debug.Debug::{to_repr}

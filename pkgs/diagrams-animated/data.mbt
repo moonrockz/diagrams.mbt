@@ -137,6 +137,7 @@ fn playback_data(
           budget.str(
             match binding.occurrence.kind {
               Architecture(c) => c.label.unwrap_or("")
+              AgentFlow(e) => e.label
               State(c) => c.label
               Flowchart(c) => c.label
               _ =>
@@ -170,6 +171,8 @@ fn playback_data(
               "state"
             } else if binding.occurrence.kind is Architecture(_) {
               "architecture"
+            } else if binding.occurrence.kind is AgentFlow(_) {
+              "agentflow"
             } else if binding.occurrence.kind is Flowchart(_) {
               "flowchart"
             } else if binding.occurrence.swimlane_connection is Some(_) {
@@ -189,6 +192,7 @@ fn playback_data(
           "connection",
           match binding.occurrence {
             { kind: Architecture(c), .. } => budget.str(c.id)
+            { kind: AgentFlow(e), .. } => budget.str(e.id)
             { kind: State(c), .. } => budget.str(c.id)
             { kind: Flowchart(c), .. } => budget.str(c.id)
             { swimlane_connection: Some(c), .. } => budget.str(c.id)
@@ -214,6 +218,7 @@ fn playback_data(
         "flowchart"
       ArchitectureService | ArchitectureJunction | ArchitectureGroup =>
         "architecture"
+      AgentFlowFlow | AgentFlowStep | AgentFlowConnector => "agentflow"
       Message => "message"
       RailroadPoint => "point"
       DataValue => "data"
@@ -278,6 +283,7 @@ fn playback_data(
       StateTransition => "state"
       FlowchartFlow => "flowchart"
       ArchitectureFlow => "architecture"
+      AgentFlowEdge => "agentflow"
       Undirected => "undirected"
       Railroad => "railroad"
       Containment => "containment"
@@ -350,6 +356,12 @@ fn playback_data(
         budget.object([
           ("endpoint", budget.str(binding.endpoint)),
           ("kind", budget.str("architecture")),
+          ("id", budget.str(id)),
+        ])
+      AgentFlow(id) =>
+        budget.object([
+          ("endpoint", budget.str(binding.endpoint)),
+          ("kind", budget.str("agentflow")),
           ("id", budget.str(id)),
         ])
       Flowchart(id) =>

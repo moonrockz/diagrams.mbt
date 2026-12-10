@@ -65,3 +65,17 @@ pub struct StateConversion {
   state : @state_model.StateDiagram?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
 }
+
+///|
+/// The result of `to_agentflow`. `agentflow` is `None` when a finding prevents a complete model.
+#derive(Eq, Debug)
+pub struct AgentFlowConversion {
+  agentflow : @agentflow_model.AgentFlow?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+
+///|
+pub extend AgentFlowConversion with Eq::{equal, not_equal}
+
+///|
+pub extend AgentFlowConversion with @debug.Debug::{to_repr}

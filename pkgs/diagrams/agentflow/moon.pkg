@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/flowchart",
+  "moonrockz/diagrams/grid",
+}
+
+import {
+  "moonrockz/diagrams/agentflow",
+  "moonrockz/diagrams/grid",
+} for "test"

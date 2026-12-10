@@ -45,6 +45,10 @@ export function toArchitecture(diagram, options) {
   return call(core.toArchitecture(structured(diagram, "diagram"), structured(options ?? {}, "options")));
 }
 
+export function toAgentflow(diagram, options) {
+  return call(core.toAgentflow(structured(diagram, "diagram"), structured(options ?? {}, "options")));
+}
+
 export function toDiagram(source) {
   return call(core.toDiagram(text(source, "source")));
 }

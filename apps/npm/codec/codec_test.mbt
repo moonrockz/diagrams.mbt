@@ -107,6 +107,15 @@ fn conversions(ast : @mermaid.ParsedDiagram, tree : Json) -> (String, String) {
           ),
         ),
       )
+    AgentFlow(d) =>
+      (
+        @codec.mermaid__to_agentflow(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__agent_flow_conversion(
+            @mermaid.to_agentflow(d),
+          ),
+        ),
+      )
     Flowchart(d) =>
       (
         @codec.mermaid__to_flowchart(value, "{}"),

@@ -4,6 +4,7 @@ package "moonrockz/diagrams/render"
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/bpmn",
   "moonrockz/diagrams/data-tree",
@@ -28,6 +29,7 @@ pub(all) enum Diagram {
   State(@state.StateDiagram)
   Flowchart(@flowchart.Flowchart)
   Architecture(@architecture.Architecture)
+  AgentFlow(@agentflow.AgentFlow)
   Regex(@regex.Regex)
   Ebnf(@ebnf.Grammar)
   DataTree(@data-tree.DataTree)

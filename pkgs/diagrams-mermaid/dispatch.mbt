@@ -8,6 +8,7 @@ pub(all) enum ParsedDiagram {
   Swimlane(@swimlane_ast.Diagram)
   Zenuml(@zenuml_ast.Diagram)
   Architecture(@architecture_ast.Diagram)
+  AgentFlow(@agentflow_ast.Diagram)
 }
 
 ///|
@@ -19,6 +20,7 @@ pub(all) enum DiagramTree {
   Swimlane(@swimlane_cst.Node)
   Zenuml(@zenuml_cst.Node)
   Architecture(@architecture_cst.Node)
+  AgentFlow(@agentflow_cst.Node)
   Unsupported(String)
 }
 
@@ -31,6 +33,7 @@ pub fn DiagramTree::text(self : DiagramTree) -> String {
     Swimlane(tree) => tree.text()
     Zenuml(tree) => tree.text()
     Architecture(tree) => tree.text()
+    AgentFlow(tree) => tree.text()
     Unsupported(source) => source
   }
 }
@@ -57,12 +60,14 @@ pub fn read_diagram(
   zenuml_limits~ : @limits.ZenumlLimits = @limits.ZenumlLimits::new(),
   architecture_limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
   state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
+  agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
 ) -> DiagramReadResult {
   if source.length() >
     limits.source
     .max(zenuml_limits.source)
     .max(architecture_limits.source)
-    .max(state_limits.source) {
+    .max(state_limits.source)
+    .max(agentflow_limits.source) {
     return {
       tree: Unsupported(source),
       ast: None,
@@ -135,6 +140,20 @@ pub fn read_diagram(
       return {
         tree: Zenuml(result.tree),
         ast: result.ast.map(ast => Zenuml(ast)),
+        diagnostics: result.diagnostics,
+      }
+    }
+    if ["agentflow-beta", "agentflow"]
+      .iter()
+      .any(header => {
+        text == header ||
+        text.has_prefix(header + " ") ||
+        text.has_prefix(header + "\t")
+      }) {
+      let result = @agentflow_syntax.read(source, limits=agentflow_limits)
+      return {
+        tree: AgentFlow(result.tree),
+        ast: result.ast.map(ast => AgentFlow(ast)),
         diagnostics: result.diagnostics,
       }
     }
@@ -229,6 +248,7 @@ pub fn print_diagram(
   zenuml_limits~ : @limits.ZenumlLimits = @limits.ZenumlLimits::new(),
   architecture_limits~ : @limits.ArchitectureLimits = @limits.ArchitectureLimits::new(),
   state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
+  agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
 ) -> DiagramPrintResult {
   match diagram {
     State(ast) => {
@@ -245,6 +265,10 @@ pub fn print_diagram(
     }
     Architecture(ast) => {
       let result = @architecture_printer.print(ast, limits=architecture_limits)
+      { output: result.output, diagnostics: result.diagnostics, }
+    }
+    AgentFlow(ast) => {
+      let result = @agentflow_printer.print(ast, limits=agentflow_limits)
       { output: result.output, diagnostics: result.diagnostics, }
     }
     Sequence(ast) => {
@@ -384,3 +408,19 @@ pub let state_diagnostic_codes : ReadOnlyArray[String] = @state_syntax.diagnosti
 
 ///|
 pub let state_conversion_diagnostic_codes : ReadOnlyArray[String] = @state_conversion.diagnostic_codes
+
+///|
+pub fn to_agentflow(
+  diagram : @agentflow_ast.Diagram,
+  limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
+  id~ : String = "agentflow",
+) -> AgentFlowConversion {
+  let converted = @agentflow_conversion.to_agentflow(diagram, limits~, id~)
+  { agentflow: converted.agentflow, diagnostics: converted.diagnostics, }
+}
+
+///|
+pub let agentflow_diagnostic_codes : ReadOnlyArray[String] = @agentflow_syntax.diagnostic_codes
+
+///|
+pub let agentflow_conversion_diagnostic_codes : ReadOnlyArray[String] = @agentflow_conversion.diagnostic_codes

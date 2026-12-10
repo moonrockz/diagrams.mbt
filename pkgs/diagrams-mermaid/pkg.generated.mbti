@@ -4,6 +4,8 @@ package "moonrockz/diagrams-mermaid"
 import {
   "moonbitlang/core/debug",
   "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/agentflow-ast",
+  "moonrockz/diagrams-mermaid/agentflow-cst",
   "moonrockz/diagrams-mermaid/architecture-ast",
   "moonrockz/diagrams-mermaid/architecture-cst",
   "moonrockz/diagrams-mermaid/ast",
@@ -17,6 +19,7 @@ import {
   "moonrockz/diagrams-mermaid/zenuml-ast",
   "moonrockz/diagrams-mermaid/zenuml-cst",
   "moonrockz/diagrams-svg",
+  "moonrockz/diagrams/agentflow",
   "moonrockz/diagrams/architecture",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/render",
@@ -26,6 +29,10 @@ import {
 }
 
 // Values
+pub let agentflow_conversion_diagnostic_codes : ReadOnlyArray[String]
+
+pub let agentflow_diagnostic_codes : ReadOnlyArray[String]
+
 pub let architecture_conversion_diagnostic_codes : ReadOnlyArray[String]
 
 pub let architecture_diagnostic_codes : ReadOnlyArray[String]
@@ -40,11 +47,11 @@ pub let flowchart_diagnostic_codes : ReadOnlyArray[String]
 
 pub fn print(@ast.Diagram) -> String
 
-pub fn print_diagram(ParsedDiagram, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits) -> DiagramPrintResult
+pub fn print_diagram(ParsedDiagram, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits) -> DiagramPrintResult
 
 pub fn read(String) -> ReadResult
 
-pub fn read_diagram(String, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits) -> DiagramReadResult
+pub fn read_diagram(String, limits? : @limits.SwimlaneLimits, zenuml_limits? : @limits.ZenumlLimits, architecture_limits? : @limits.ArchitectureLimits, state_limits? : @limits.StateLimits, agentflow_limits? : @limits.AgentFlowLimits) -> DiagramReadResult
 
 pub fn render_svg(String, renderer? : @diagrams-svg.SvgRenderer) -> @render.Rendered
 
@@ -57,6 +64,8 @@ pub let swimlane_conversion_diagnostic_codes : ReadOnlyArray[String]
 pub let swimlane_diagnostic_codes : ReadOnlyArray[String]
 
 pub let swimlane_print_diagnostic_codes : ReadOnlyArray[String]
+
+pub fn to_agentflow(@agentflow-ast.Diagram, limits? : @limits.AgentFlowLimits, id? : String) -> AgentFlowConversion
 
 pub fn to_architecture(@architecture-ast.Diagram, limits? : @limits.ArchitectureLimits, id? : String) -> ArchitectureConversion
 
@@ -81,6 +90,15 @@ pub let zenuml_print_diagnostic_codes : ReadOnlyArray[String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct AgentFlowConversion {
+  agentflow : @agentflow.AgentFlow?
+  diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
+}
+pub fn AgentFlowConversion::equal(Self, Self) -> Bool
+pub fn AgentFlowConversion::not_equal(Self, Self) -> Bool
+pub fn AgentFlowConversion::to_repr(Self) -> @debug.Repr
+
 pub struct ArchitectureConversion {
   architecture : @architecture.Architecture?
   diagnostics : ReadOnlyArray[@diagrams.Diagnostic]
@@ -118,6 +136,7 @@ pub(all) enum DiagramTree {
   Swimlane(@swimlane-cst.Node)
   Zenuml(@zenuml-cst.Node)
   Architecture(@architecture-cst.Node)
+  AgentFlow(@agentflow-cst.Node)
   Unsupported(String)
 }
 pub fn DiagramTree::equal(Self, Self) -> Bool
@@ -142,6 +161,7 @@ pub(all) enum ParsedDiagram {
   Swimlane(@swimlane-ast.Diagram)
   Zenuml(@zenuml-ast.Diagram)
   Architecture(@architecture-ast.Diagram)
+  AgentFlow(@agentflow-ast.Diagram)
 }
 pub fn ParsedDiagram::equal(Self, Self) -> Bool
 pub fn ParsedDiagram::not_equal(Self, Self) -> Bool

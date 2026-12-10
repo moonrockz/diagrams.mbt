@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-mermaid/agentflow-ast" @ast,
+  "moonrockz/diagrams-mermaid/limits",
+}
