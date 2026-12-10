@@ -29,6 +29,9 @@ pub fn convert(
   let elements : Array[@requirement_model.Element] = []
   let relationships : Array[@requirement_model.Relationship] = []
   let known : Map[String, Bool] = Map([])
+  let deferred_rels : Array[
+    (String, String, @requirement_model.RelationshipKind, @diagrams.Span),
+  ] = []
   for stmt in document.statements {
     match stmt {
       Direction(d, _) => direction = d
@@ -73,51 +76,42 @@ pub fn convert(
           ),
         )
       }
-      RelationshipDecl(src, dst, rkind, span) => {
-        if !known.contains(src) {
-          known[src] = true
-          elements.push(
-            @requirement_model.Element::new(
-              src,
-              name=src,
-              origin=@flowchart.SourceBinding::new(
-                "mermaid",
-                "requirement",
-                span~,
-              ),
-            ),
-          )
-        }
-        if !known.contains(dst) {
-          known[dst] = true
-          elements.push(
-            @requirement_model.Element::new(
-              dst,
-              name=dst,
-              origin=@flowchart.SourceBinding::new(
-                "mermaid",
-                "requirement",
-                span~,
-              ),
-            ),
-          )
-        }
-        let rid = "rel" + relationships.length().to_string()
-        relationships.push(
-          @requirement_model.Relationship::new(
-            rid,
-            src,
-            dst,
-            kind=rkind,
-            origin=@flowchart.SourceBinding::new(
-              "mermaid",
-              "requirement",
-              span~,
-            ),
-          ),
-        )
-      }
+      RelationshipDecl(src, dst, rkind, span) =>
+        deferred_rels.push((src, dst, rkind, span))
     }
+  }
+  for item in deferred_rels {
+    let (src, dst, rkind, span) = item
+    if !known.contains(src) {
+      known[src] = true
+      elements.push(
+        @requirement_model.Element::new(
+          src,
+          name=src,
+          origin=@flowchart.SourceBinding::new("mermaid", "requirement", span~),
+        ),
+      )
+    }
+    if !known.contains(dst) {
+      known[dst] = true
+      elements.push(
+        @requirement_model.Element::new(
+          dst,
+          name=dst,
+          origin=@flowchart.SourceBinding::new("mermaid", "requirement", span~),
+        ),
+      )
+    }
+    let rid = "rel" + relationships.length().to_string()
+    relationships.push(
+      @requirement_model.Relationship::new(
+        rid,
+        src,
+        dst,
+        kind=rkind,
+        origin=@flowchart.SourceBinding::new("mermaid", "requirement", span~),
+      ),
+    )
   }
   let diagram = @requirement_model.RequirementDiagram::new(
     id,

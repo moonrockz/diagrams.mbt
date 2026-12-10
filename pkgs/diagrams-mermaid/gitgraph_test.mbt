@@ -34,4 +34,13 @@ test "gitGraph lossless CST, AST, DAG state machine, and LR/TB/BT SVG rendering"
     let r = @mermaid.render_svg(s)
     assert_true(r.output is Some(_))
   }
+  // Long tag must not clip outside the canvas viewport
+  let long_tag = "gitGraph LR:\n    commit id: \"c0\" tag: \"release-2026-12-10-very-long-version-identifier-tag\"\n"
+  let long_rendered = @mermaid.render_svg(long_tag)
+  guard long_rendered.output is Some(long_svg) else {
+    fail("expected long-tag GitGraph SVG")
+  }
+  assert_true(
+    long_svg.contains("release-2026-12-10-very-long-version-identifier-tag"),
+  )
 }

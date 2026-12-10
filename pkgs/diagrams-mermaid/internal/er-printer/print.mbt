@@ -18,6 +18,32 @@ fn dir_token(dir : @flowchart.Direction) -> String {
 }
 
 ///|
+fn write_placement(
+  out : StringBuilder,
+  placement : @grid.CellPlacement?,
+) -> Unit {
+  guard placement is Some(p) && !p.is_empty() else { return }
+  let parts : Array[String] = []
+  if p.row is Some(r) {
+    parts.push("row: \{r}")
+  }
+  if p.column is Some(c) {
+    parts.push("column: \{c}")
+  }
+  if p.horizontal_align is Some(h) {
+    parts.push("horizontalAlign: \"\{h.token()}\"")
+  }
+  if p.vertical_align is Some(v) {
+    parts.push("verticalAlign: \"\{v.token()}\"")
+  }
+  if !parts.is_empty() {
+    out.write_string("@{ ")
+    out.write_string(parts.join(", "))
+    out.write_string(" }")
+  }
+}
+
+///|
 pub fn print(
   document : @er_ast.Document,
   limits~ : @limits.ErLimits = @limits.ErLimits::new(),
@@ -37,12 +63,13 @@ pub fn print(
       Directive(raw, _) => out.write_string("    \{raw}\n")
       Comment(raw, _) => out.write_string("    \{raw}\n")
       Error(raw, _) => out.write_string("    %% error: \{raw}\n")
-      EntityDecl(id, alias_opt, attrs, _, _) => {
+      EntityDecl(id, alias_opt, attrs, placement, _) => {
         out.write_string("    ")
         out.write_string(format_id(id))
         if alias_opt is Some(a) {
           out.write_string("[\"\{a}\"]")
         }
+        write_placement(out, placement)
         if attrs.is_empty() {
           out.write_string("\n")
         } else {

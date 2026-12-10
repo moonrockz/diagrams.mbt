@@ -79,3 +79,68 @@ test "requirementDiagram lossless CST, AST, print, convert and SVG render" {
   assert_true(svg.contains("auth_req"))
   assert_true(svg.contains("satisfies"))
 }
+
+///|
+test "requirement relationship before declarations does not create duplicate IDs" {
+  let source =
+    #|requirementDiagram
+    #|    svc - satisfies -> req1
+    #|    requirement req1 {
+    #|        id: 1
+    #|        text: Must work
+    #|    }
+    #|    element svc {
+    #|        type: service
+    #|    }
+  let conv = match @mermaid.read_diagram(source).ast {
+    Some(Requirement(doc)) => @mermaid.to_requirement(doc)
+    _ => fail("expected Requirement AST")
+  }
+  assert_eq(conv.diagnostics.length(), 0)
+  assert_eq(conv.requirement.unwrap().requirements.length(), 1)
+  assert_eq(conv.requirement.unwrap().elements.length(), 1)
+  assert_true(@mermaid.render_svg(source).output is Some(_))
+}
+
+///|
+test "ER and Requirement canonical printers preserve inline grid placements" {
+  let er_src =
+    #|erDiagram
+    #|    CUSTOMER@{ row: 2, column: 3 } {
+    #|        uuid id PK
+    #|    }
+  guard @mermaid.read_diagram(er_src).ast is Some(Er(er_doc)) else {
+    fail("expected ER AST")
+  }
+  let er_printed = @mermaid.print_diagram(Er(er_doc)).output.unwrap()
+  assert_true(er_printed.contains("row: 2"))
+  assert_true(er_printed.contains("column: 3"))
+  guard @mermaid.read_diagram(er_printed).ast is Some(Er(er_doc2)) else {
+    fail("expected ER AST roundtrip")
+  }
+  let ent = @mermaid.to_er(er_doc2).er.unwrap().entities[0]
+  assert_eq(ent.placement.bind(p => p.row), Some(2))
+  assert_eq(ent.placement.bind(p => p.column), Some(3))
+
+  let req_src =
+    #|requirementDiagram
+    #|    requirement r1@{ row: 1, column: 2 } {
+    #|        id: 1
+    #|        text: Ok
+    #|    }
+    #|    element e1@{ row: 2, column: 2 } {
+    #|        type: service
+    #|    }
+  guard @mermaid.read_diagram(req_src).ast is Some(Requirement(req_doc)) else {
+    fail("expected Req AST")
+  }
+  let req_printed = @mermaid.print_diagram(Requirement(req_doc)).output.unwrap()
+  assert_true(req_printed.contains("row: 1"))
+  assert_true(req_printed.contains("row: 2"))
+  guard @mermaid.read_diagram(req_printed).ast is Some(Requirement(req_doc2)) else {
+    fail("expected Req AST roundtrip")
+  }
+  let req_model = @mermaid.to_requirement(req_doc2).requirement.unwrap()
+  assert_eq(req_model.requirements[0].placement.bind(p => p.column), Some(2))
+  assert_eq(req_model.elements[0].placement.bind(p => p.row), Some(2))
+}

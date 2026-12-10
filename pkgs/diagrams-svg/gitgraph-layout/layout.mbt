@@ -339,8 +339,105 @@ pub fn layout(
       _ => ()
     }
   }
-  let w_int = total_w.ceil().to_int()
-  let h_int = total_h.ceil().to_int()
+  // Expand bounds to include all branch pills, commit labels and tag boxes,
+  // shifting geometry so nothing is clipped at negative coordinates.
+  let mut min_x = 0.0
+  let mut min_y = 0.0
+  let mut max_x = total_w
+  let mut max_y = total_h
+  let margin = 16.0
+  for r in rails {
+    if r.pill_x - margin < min_x {
+      min_x = r.pill_x - margin
+    }
+    if r.pill_y - margin < min_y {
+      min_y = r.pill_y - margin
+    }
+    if r.pill_x + r.pill_width + margin > max_x {
+      max_x = r.pill_x + r.pill_width + margin
+    }
+    if r.pill_y + r.pill_height + margin > max_y {
+      max_y = r.pill_y + r.pill_height + margin
+    }
+    if r.end_x + margin > max_x {
+      max_x = r.end_x + margin
+    }
+    if r.end_y + margin > max_y {
+      max_y = r.end_y + margin
+    }
+  }
+  for c in commits {
+    let label_w = approx_text_width(c.commit.id, 7.0)
+    let (lx0, lx1) = match view.orientation {
+      LR => (c.label_x - label_w / 2.0, c.label_x + label_w / 2.0)
+      TB | BT => (c.label_x, c.label_x + label_w)
+    }
+    if lx0 - margin < min_x {
+      min_x = lx0 - margin
+    }
+    if lx1 + margin > max_x {
+      max_x = lx1 + margin
+    }
+    if c.label_y + margin > max_y {
+      max_y = c.label_y + margin
+    }
+    if c.cy - c.radius - margin < min_y {
+      min_y = c.cy - c.radius - margin
+    }
+    if c.tag_box is Some(tb) {
+      if tb.x - margin < min_x {
+        min_x = tb.x - margin
+      }
+      if tb.y - margin < min_y {
+        min_y = tb.y - margin
+      }
+      if tb.x + tb.width + margin > max_x {
+        max_x = tb.x + tb.width + margin
+      }
+      if tb.y + tb.height + margin > max_y {
+        max_y = tb.y + tb.height + margin
+      }
+    }
+  }
+  let dx = if min_x < 0.0 { -min_x } else { 0.0 }
+  let dy = if min_y < 0.0 { -min_y } else { 0.0 }
+  let final_rails = if dx == 0.0 && dy == 0.0 {
+    rails
+  } else {
+    rails.map(r => {
+      ..r,
+      start_x: r.start_x + dx,
+      start_y: r.start_y + dy,
+      end_x: r.end_x + dx,
+      end_y: r.end_y + dy,
+      pill_x: r.pill_x + dx,
+      pill_y: r.pill_y + dy,
+    })
+  }
+  let final_commits = if dx == 0.0 && dy == 0.0 {
+    commits
+  } else {
+    commits.map(c => {
+      ..c,
+      cx: c.cx + dx,
+      cy: c.cy + dy,
+      label_x: c.label_x + dx,
+      label_y: c.label_y + dy,
+      tag_box: c.tag_box.map(tb => { ..tb, x: tb.x + dx, y: tb.y + dy, }),
+    })
+  }
+  let final_connectors = if dx == 0.0 && dy == 0.0 {
+    connectors
+  } else {
+    connectors.map(conn => {
+      ..conn,
+      points: ReadOnlyArray::from_iter(
+        conn.points.iter().map(p => { x: p.x + dx, y: p.y + dy, }),
+      ),
+    })
+  }
+  let w_int = (max_x + dx).ceil().to_int()
+  let h_int = (max_y + dy).ceil().to_int()
   if w_int > limits.width || h_int > limits.height {
     return {
       geometry: None,
@@ -354,9 +451,9 @@ pub fn layout(
   {
     geometry: Some({
       view,
-      rails: ReadOnlyArray::from_array(rails),
-      commits: ReadOnlyArray::from_array(commits),
-      connectors: ReadOnlyArray::from_array(connectors),
+      rails: ReadOnlyArray::from_array(final_rails),
+      commits: ReadOnlyArray::from_array(final_commits),
+      connectors: ReadOnlyArray::from_array(final_connectors),
       width: w_int,
       height: h_int,
     }),

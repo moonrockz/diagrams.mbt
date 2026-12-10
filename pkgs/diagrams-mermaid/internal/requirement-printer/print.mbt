@@ -18,6 +18,32 @@ fn dir_token(dir : @flowchart.Direction) -> String {
 }
 
 ///|
+fn write_placement(
+  out : StringBuilder,
+  placement : @grid.CellPlacement?,
+) -> Unit {
+  guard placement is Some(p) && !p.is_empty() else { return }
+  let parts : Array[String] = []
+  if p.row is Some(r) {
+    parts.push("row: \{r}")
+  }
+  if p.column is Some(c) {
+    parts.push("column: \{c}")
+  }
+  if p.horizontal_align is Some(h) {
+    parts.push("horizontalAlign: \"\{h.token()}\"")
+  }
+  if p.vertical_align is Some(v) {
+    parts.push("verticalAlign: \"\{v.token()}\"")
+  }
+  if !parts.is_empty() {
+    out.write_string("@{ ")
+    out.write_string(parts.join(", "))
+    out.write_string(" }")
+  }
+}
+
+///|
 pub fn print(
   document : @requirement_ast.Document,
   limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
@@ -37,8 +63,10 @@ pub fn print(
       Directive(raw, _) => out.write_string("    \{raw}\n")
       Comment(raw, _) => out.write_string("    \{raw}\n")
       Error(raw, _) => out.write_string("    %% error: \{raw}\n")
-      RequirementDecl(kind, name, req_id, text, risk, verify, _, _) => {
-        out.write_string("    \{kind.keyword()} \{format_name(name)} {\n")
+      RequirementDecl(kind, name, req_id, text, risk, verify, placement, _) => {
+        out.write_string("    \{kind.keyword()} \{format_name(name)}")
+        write_placement(out, placement)
+        out.write_string(" {\n")
         if req_id is Some(v) {
           out.write_string("        id: \{v}\n")
         }
@@ -53,8 +81,10 @@ pub fn print(
         }
         out.write_string("    }\n")
       }
-      ElementDecl(name, elem_type, doc_ref, _, _) => {
-        out.write_string("    element \{format_name(name)} {\n")
+      ElementDecl(name, elem_type, doc_ref, placement, _) => {
+        out.write_string("    element \{format_name(name)}")
+        write_placement(out, placement)
+        out.write_string(" {\n")
         if elem_type is Some(v) {
           out.write_string("        type: \{v}\n")
         }
