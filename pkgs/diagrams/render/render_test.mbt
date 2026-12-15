@@ -21,6 +21,7 @@ impl @render.Renderer for Count with fn render(_, diagram) {
     | Architecture(_)
     | AgentFlow(_)
     | Er(_)
+    | Journey(_)
     | Requirement(_)
     | GitGraph(_)
     | C4(_)

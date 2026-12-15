@@ -53,6 +53,10 @@
         },
         {
           "package": "moonrockz/diagrams-mermaid",
+          "name": "to_journey"
+        },
+        {
+          "package": "moonrockz/diagrams-mermaid",
           "name": "to_requirement"
         },
         {

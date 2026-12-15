@@ -154,6 +154,10 @@ pub fn encode__diagrams_mermaid__diagram_tree(value : @diagrams_mermaid.DiagramT
       props["kind"] = Json::string("Er")
       props["value"] = encode__diagrams_mermaid_er_cst__node(f0)
     }
+    Journey(f0) => {
+      props["kind"] = Json::string("Journey")
+      props["value"] = encode__diagrams_mermaid_journey_cst__node(f0)
+    }
     Requirement(f0) => {
       props["kind"] = Json::string("Requirement")
       props["value"] = encode__diagrams_mermaid_requirement_cst__node(f0)
@@ -205,6 +209,16 @@ pub fn encode__diagrams_mermaid__git_graph_conversion(value : @diagrams_mermaid.
 }
 
 ///|
+pub fn encode__diagrams_mermaid__journey_conversion(value : @diagrams_mermaid.JourneyConversion) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.journey is Some(v) {
+    props["journey"] = encode__diagrams_journey__journey(v)
+  }
+  props["diagnostics"] = encode_array(value.diagnostics.iter(), x0 => encode__diagrams__diagnostic(x0))
+  Json::object(props)
+}
+
+///|
 pub fn encode__diagrams_mermaid__parsed_diagram(value : @diagrams_mermaid.ParsedDiagram) -> Json {
   let props : Map[String, Json] = Map([])
   match value {
@@ -240,6 +254,10 @@ pub fn encode__diagrams_mermaid__parsed_diagram(value : @diagrams_mermaid.Parsed
       props["kind"] = Json::string("Er")
       props["value"] = encode__diagrams_mermaid_er_ast__document(f0)
     }
+    Journey(f0) => {
+      props["kind"] = Json::string("Journey")
+      props["value"] = encode__diagrams_mermaid_journey_ast__document(f0)
+    }
     Requirement(f0) => {
       props["kind"] = Json::string("Requirement")
       props["value"] = encode__diagrams_mermaid_requirement_ast__document(f0)
@@ -258,7 +276,7 @@ pub fn encode__diagrams_mermaid__parsed_diagram(value : @diagrams_mermaid.Parsed
 
 ///|
 pub fn decode__diagrams_mermaid__parsed_diagram(json : Json, path : Path) -> @diagrams_mermaid.ParsedDiagram raise DecodeError {
-  let (kind, props) = kind(json, path, ["State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow", "Er", "Requirement", "GitGraph", "C4"])
+  let (kind, props) = kind(json, path, ["State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow", "Er", "Journey", "Requirement", "GitGraph", "C4"])
   match kind {
     "State" => {
       ignore(object(json, path, ["kind", "value"]))
@@ -291,6 +309,10 @@ pub fn decode__diagrams_mermaid__parsed_diagram(json : Json, path : Path) -> @di
     "Er" => {
       ignore(object(json, path, ["kind", "value"]))
       Er(decode__diagrams_mermaid_er_ast__document(required(props, "value", path), Field(path, "value")))
+    }
+    "Journey" => {
+      ignore(object(json, path, ["kind", "value"]))
+      Journey(decode__diagrams_mermaid_journey_ast__document(required(props, "value", path), Field(path, "value")))
     }
     "Requirement" => {
       ignore(object(json, path, ["kind", "value"]))
@@ -1804,6 +1826,54 @@ pub fn encode__diagrams_mermaid_gitgraph_cst__token_kind(value : @diagrams_merma
 }
 
 ///|
+pub fn encode__diagrams_mermaid_journey_ast__document(value : @diagrams_mermaid_journey_ast.Document) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  props["sections"] = encode_array(value.sections.iter(), x0 => encode__diagrams_journey__section(x0))
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_mermaid_journey_ast__document(json : Json, path : Path) -> @diagrams_mermaid_journey_ast.Document raise DecodeError {
+  let props = object(json, path, ["title", "sections"])
+  {
+    title: (match optional(props, "title") { None => None; Some(v) => Some(decode_string(v, Field(path, "title"))) }),
+    sections: ReadOnlyArray::from_array(decode_array(required(props, "sections", path), Field(path, "sections"), (j0, p0) => decode__diagrams_journey__section(j0, p0))),
+  }
+}
+
+///|
+pub fn encode__diagrams_mermaid_journey_cst__node(value : @diagrams_mermaid_journey_cst.Node) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["children"] = encode_array(value.children.iter(), x0 => encode__diagrams_mermaid_journey_cst__token(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid_journey_cst__token(value : @diagrams_mermaid_journey_cst.Token) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["kind"] = encode__diagrams_mermaid_journey_cst__token_kind(value.kind)
+  props["text"] = encode_string(value.text)
+  props["offset"] = encode_int(value.offset)
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_mermaid_journey_cst__token_kind(value : @diagrams_mermaid_journey_cst.TokenKind) -> Json {
+  match value {
+    Header => Json::string("Header")
+    Title => Json::string("Title")
+    Section => Json::string("Section")
+    Task => Json::string("Task")
+    Comment => Json::string("Comment")
+    Whitespace => Json::string("Whitespace")
+    Error => Json::string("Error")
+  }
+}
+
+///|
 pub fn decode__diagrams_mermaid_limits__agent_flow_limits(json : Json, path : Path) -> @diagrams_mermaid_limits.AgentFlowLimits raise DecodeError {
   let props = object(json, path, ["source", "output", "nodes", "edges", "depth", "diagnostics", "work"])
   @diagrams_mermaid_limits.AgentFlowLimits::new(source?=(match optional(props, "source") { None => None; Some(v) => Some(decode_int(v, Field(path, "source"))) }), output?=(match optional(props, "output") { None => None; Some(v) => Some(decode_int(v, Field(path, "output"))) }), nodes?=(match optional(props, "nodes") { None => None; Some(v) => Some(decode_int(v, Field(path, "nodes"))) }), edges?=(match optional(props, "edges") { None => None; Some(v) => Some(decode_int(v, Field(path, "edges"))) }), depth?=(match optional(props, "depth") { None => None; Some(v) => Some(decode_int(v, Field(path, "depth"))) }), diagnostics?=(match optional(props, "diagnostics") { None => None; Some(v) => Some(decode_int(v, Field(path, "diagnostics"))) }), work?=(match optional(props, "work") { None => None; Some(v) => Some(decode_int(v, Field(path, "work"))) }))
@@ -1831,6 +1901,12 @@ pub fn decode__diagrams_mermaid_limits__er_limits(json : Json, path : Path) -> @
 pub fn decode__diagrams_mermaid_limits__git_graph_limits(json : Json, path : Path) -> @diagrams_mermaid_limits.GitGraphLimits raise DecodeError {
   let props = object(json, path, ["source", "output", "commits", "edges", "diagnostics", "work"])
   @diagrams_mermaid_limits.GitGraphLimits::new(source?=(match optional(props, "source") { None => None; Some(v) => Some(decode_int(v, Field(path, "source"))) }), output?=(match optional(props, "output") { None => None; Some(v) => Some(decode_int(v, Field(path, "output"))) }), commits?=(match optional(props, "commits") { None => None; Some(v) => Some(decode_int(v, Field(path, "commits"))) }), edges?=(match optional(props, "edges") { None => None; Some(v) => Some(decode_int(v, Field(path, "edges"))) }), diagnostics?=(match optional(props, "diagnostics") { None => None; Some(v) => Some(decode_int(v, Field(path, "diagnostics"))) }), work?=(match optional(props, "work") { None => None; Some(v) => Some(decode_int(v, Field(path, "work"))) }))
+}
+
+///|
+pub fn decode__diagrams_mermaid_limits__journey_limits(json : Json, path : Path) -> @diagrams_mermaid_limits.JourneyLimits raise DecodeError {
+  let props = object(json, path, ["source", "output", "tasks", "actors", "sections"])
+  @diagrams_mermaid_limits.JourneyLimits::new(source?=(match optional(props, "source") { None => None; Some(v) => Some(decode_int(v, Field(path, "source"))) }), output?=(match optional(props, "output") { None => None; Some(v) => Some(decode_int(v, Field(path, "output"))) }), tasks?=(match optional(props, "tasks") { None => None; Some(v) => Some(decode_int(v, Field(path, "tasks"))) }), actors?=(match optional(props, "actors") { None => None; Some(v) => Some(decode_int(v, Field(path, "actors"))) }), sections?=(match optional(props, "sections") { None => None; Some(v) => Some(decode_int(v, Field(path, "sections"))) }))
 }
 
 ///|
@@ -4547,6 +4623,55 @@ pub fn encode__diagrams_icons__reference(value : @diagrams_icons.Reference) -> J
 }
 
 ///|
+pub fn encode__diagrams_journey__journey(value : @diagrams_journey.Journey) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["id"] = encode_string(value.id)
+  if value.title is Some(v) {
+    props["title"] = encode_string(v)
+  }
+  props["sections"] = encode_array(value.sections.iter(), x0 => encode__diagrams_journey__section(x0))
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_journey__section(value : @diagrams_journey.Section) -> Json {
+  let props : Map[String, Json] = Map([])
+  if value.name is Some(v) {
+    props["name"] = encode_string(v)
+  }
+  props["tasks"] = encode_array(value.tasks.iter(), x0 => encode__diagrams_journey__task(x0))
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_journey__section(json : Json, path : Path) -> @diagrams_journey.Section raise DecodeError {
+  let props = object(json, path, ["name", "tasks"])
+  {
+    name: (match optional(props, "name") { None => None; Some(v) => Some(decode_string(v, Field(path, "name"))) }),
+    tasks: ReadOnlyArray::from_array(decode_array(required(props, "tasks", path), Field(path, "tasks"), (j0, p0) => decode__diagrams_journey__task(j0, p0))),
+  }
+}
+
+///|
+pub fn encode__diagrams_journey__task(value : @diagrams_journey.Task) -> Json {
+  let props : Map[String, Json] = Map([])
+  props["label"] = encode_string(value.label)
+  props["score"] = encode_int(value.score)
+  props["actors"] = encode_array(value.actors.iter(), x0 => encode_string(x0))
+  Json::object(props)
+}
+
+///|
+pub fn decode__diagrams_journey__task(json : Json, path : Path) -> @diagrams_journey.Task raise DecodeError {
+  let props = object(json, path, ["label", "score", "actors"])
+  {
+    label: decode_string(required(props, "label", path), Field(path, "label")),
+    score: decode_int(required(props, "score", path), Field(path, "score")),
+    actors: ReadOnlyArray::from_array(decode_array(required(props, "actors", path), Field(path, "actors"), (j0, p0) => decode_string(j0, p0))),
+  }
+}
+
+///|
 pub fn encode__diagrams_observation__agent_flow_element(value : @diagrams_observation.AgentFlowElement) -> Json {
   let props : Map[String, Json] = Map([])
   match value {
@@ -4744,6 +4869,10 @@ pub fn encode__diagrams_observation__element(value : @diagrams_observation.Eleme
       props["kind"] = Json::string("Er")
       props["value"] = encode__diagrams_observation__er_element(f0)
     }
+    Journey(f0) => {
+      props["kind"] = Json::string("Journey")
+      props["value"] = encode__diagrams_observation__journey_element(f0)
+    }
     Requirement(f0) => {
       props["kind"] = Json::string("Requirement")
       props["value"] = encode__diagrams_observation__requirement_element(f0)
@@ -4855,6 +4984,26 @@ pub fn encode__diagrams_observation__git_graph_element(value : @diagrams_observa
     Edge(f0) => {
       props["kind"] = Json::string("Edge")
       props["value"] = encode__diagrams_gitgraph__edge(f0)
+    }
+  }
+  Json::object(props)
+}
+
+///|
+pub fn encode__diagrams_observation__journey_element(value : @diagrams_observation.JourneyElement) -> Json {
+  let props : Map[String, Json] = Map([])
+  match value {
+    Diagram(f0) => {
+      props["kind"] = Json::string("Diagram")
+      props["value"] = encode_string(f0)
+    }
+    Section(f0, f1) => {
+      props["kind"] = Json::string("Section")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams_journey__section(f1)])
+    }
+    Task(f0, f1) => {
+      props["kind"] = Json::string("Task")
+      props["values"] = Json::array([encode_string(f0), encode__diagrams_journey__task(f1)])
     }
   }
   Json::object(props)
@@ -5362,6 +5511,10 @@ pub fn encode__diagrams_render__diagram(value : @diagrams_render.Diagram) -> Jso
     Er(f0) => {
       props["kind"] = Json::string("Er")
       props["value"] = encode__diagrams_er__er_diagram(f0)
+    }
+    Journey(f0) => {
+      props["kind"] = Json::string("Journey")
+      props["value"] = encode__diagrams_journey__journey(f0)
     }
     Requirement(f0) => {
       props["kind"] = Json::string("Requirement")
@@ -6335,17 +6488,18 @@ pub fn mermaid__read(arg0 : String) -> String {
 ///|
 pub fn mermaid__read_diagram(arg0 : String, opts : String) -> String {
   try {
-    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits", "gitgraphLimits", "c4Limits"])
+    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "journeyLimits", "requirementLimits", "gitgraphLimits", "c4Limits"])
     let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__swimlane_limits(v, Field(Root("options"), "limits"))) })
     let o_zenuml_limits = (match optional(props, "zenumlLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__zenuml_limits(v, Field(Root("options"), "zenumlLimits"))) })
     let o_architecture_limits = (match optional(props, "architectureLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__architecture_limits(v, Field(Root("options"), "architectureLimits"))) })
     let o_state_limits = (match optional(props, "stateLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__state_limits(v, Field(Root("options"), "stateLimits"))) })
     let o_agentflow_limits = (match optional(props, "agentflowLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__agent_flow_limits(v, Field(Root("options"), "agentflowLimits"))) })
     let o_er_limits = (match optional(props, "erLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__er_limits(v, Field(Root("options"), "erLimits"))) })
+    let o_journey_limits = (match optional(props, "journeyLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__journey_limits(v, Field(Root("options"), "journeyLimits"))) })
     let o_requirement_limits = (match optional(props, "requirementLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__requirement_limits(v, Field(Root("options"), "requirementLimits"))) })
     let o_gitgraph_limits = (match optional(props, "gitgraphLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__git_graph_limits(v, Field(Root("options"), "gitgraphLimits"))) })
     let o_c4_limits = (match optional(props, "c4Limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__c4_limits(v, Field(Root("options"), "c4Limits"))) })
-    ok(encode__diagrams_mermaid__diagram_read_result(@diagrams_mermaid.read_diagram(arg0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits, er_limits?=o_er_limits, requirement_limits?=o_requirement_limits, gitgraph_limits?=o_gitgraph_limits, c4_limits?=o_c4_limits)))
+    ok(encode__diagrams_mermaid__diagram_read_result(@diagrams_mermaid.read_diagram(arg0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits, er_limits?=o_er_limits, journey_limits?=o_journey_limits, requirement_limits?=o_requirement_limits, gitgraph_limits?=o_gitgraph_limits, c4_limits?=o_c4_limits)))
   } catch {
     error => input_error(error)
   }
@@ -6365,17 +6519,18 @@ pub fn mermaid__print(arg0 : String) -> String {
 pub fn mermaid__print_diagram(arg0 : String, opts : String) -> String {
   try {
     let a0 = decode__diagrams_mermaid__parsed_diagram(parse(arg0, Root("parsedDiagram")), Root("parsedDiagram"))
-    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits", "gitgraphLimits", "c4Limits"])
+    let props = options(opts, Root("options"), ["limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "journeyLimits", "requirementLimits", "gitgraphLimits", "c4Limits"])
     let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__swimlane_limits(v, Field(Root("options"), "limits"))) })
     let o_zenuml_limits = (match optional(props, "zenumlLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__zenuml_limits(v, Field(Root("options"), "zenumlLimits"))) })
     let o_architecture_limits = (match optional(props, "architectureLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__architecture_limits(v, Field(Root("options"), "architectureLimits"))) })
     let o_state_limits = (match optional(props, "stateLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__state_limits(v, Field(Root("options"), "stateLimits"))) })
     let o_agentflow_limits = (match optional(props, "agentflowLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__agent_flow_limits(v, Field(Root("options"), "agentflowLimits"))) })
     let o_er_limits = (match optional(props, "erLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__er_limits(v, Field(Root("options"), "erLimits"))) })
+    let o_journey_limits = (match optional(props, "journeyLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__journey_limits(v, Field(Root("options"), "journeyLimits"))) })
     let o_requirement_limits = (match optional(props, "requirementLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__requirement_limits(v, Field(Root("options"), "requirementLimits"))) })
     let o_gitgraph_limits = (match optional(props, "gitgraphLimits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__git_graph_limits(v, Field(Root("options"), "gitgraphLimits"))) })
     let o_c4_limits = (match optional(props, "c4Limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__c4_limits(v, Field(Root("options"), "c4Limits"))) })
-    ok(encode__diagrams_mermaid__diagram_print_result(@diagrams_mermaid.print_diagram(a0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits, er_limits?=o_er_limits, requirement_limits?=o_requirement_limits, gitgraph_limits?=o_gitgraph_limits, c4_limits?=o_c4_limits)))
+    ok(encode__diagrams_mermaid__diagram_print_result(@diagrams_mermaid.print_diagram(a0, limits?=o_limits, zenuml_limits?=o_zenuml_limits, architecture_limits?=o_architecture_limits, state_limits?=o_state_limits, agentflow_limits?=o_agentflow_limits, er_limits?=o_er_limits, journey_limits?=o_journey_limits, requirement_limits?=o_requirement_limits, gitgraph_limits?=o_gitgraph_limits, c4_limits?=o_c4_limits)))
   } catch {
     error => input_error(error)
   }
@@ -6476,6 +6631,19 @@ pub fn mermaid__to_er(arg0 : String, opts : String) -> String {
     let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__er_limits(v, Field(Root("options"), "limits"))) })
     let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
     ok(encode__diagrams_mermaid__er_conversion(@diagrams_mermaid.to_er(a0, limits?=o_limits, id?=o_id)))
+  } catch {
+    error => input_error(error)
+  }
+}
+
+///|
+pub fn mermaid__to_journey(arg0 : String, opts : String) -> String {
+  try {
+    let a0 = decode__diagrams_mermaid_journey_ast__document(parse(arg0, Root("document")), Root("document"))
+    let props = options(opts, Root("options"), ["limits", "id"])
+    let o_limits = (match optional(props, "limits") { None => None; Some(v) => Some(decode__diagrams_mermaid_limits__journey_limits(v, Field(Root("options"), "limits"))) })
+    let o_id = (match optional(props, "id") { None => None; Some(v) => Some(decode_string(v, Field(Root("options"), "id"))) })
+    ok(encode__diagrams_mermaid__journey_conversion(@diagrams_mermaid.to_journey(a0, limits?=o_limits, id?=o_id)))
   } catch {
     error => input_error(error)
   }

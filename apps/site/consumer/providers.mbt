@@ -24,6 +24,7 @@ fn render_mermaid(
     | State(_)
     | AgentFlow(_)
     | Er(_)
+    | Journey(_)
     | Requirement(_)
     | GitGraph(_)
     | C4(_) => true
@@ -74,6 +75,11 @@ fn render_mermaid(
       let result = @native_mermaid.to_er(ast)
       diagnostics.append(result.diagnostics)
       result.er.map(model => @render.Diagram::Er(model))
+    }
+    Some(Journey(ast)) => {
+      let result = @native_mermaid.to_journey(ast)
+      diagnostics.append(result.diagnostics)
+      result.journey.map(model => @render.Diagram::Journey(model))
     }
     Some(Requirement(ast)) => {
       let result = @native_mermaid.to_requirement(ast)

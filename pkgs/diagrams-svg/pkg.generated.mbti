@@ -12,6 +12,7 @@ import {
   "moonrockz/diagrams-svg/er-layout",
   "moonrockz/diagrams-svg/flowchart-layout",
   "moonrockz/diagrams-svg/gitgraph-layout",
+  "moonrockz/diagrams-svg/journey-layout",
   "moonrockz/diagrams-svg/railroad-layout",
   "moonrockz/diagrams-svg/requirement-layout",
   "moonrockz/diagrams-svg/state-layout",
@@ -340,6 +341,7 @@ pub struct SvgRenderer {
   architecture_limits : @architecture-layout.Limits
   agentflow_limits : @agentflow-layout.Limits
   er_limits : @er-layout.Limits
+  journey_limits : @journey-layout.Limits
   requirement_limits : @requirement-layout.Limits
   gitgraph_limits : @gitgraph-layout.Limits
   c4_limits : @c4-layout.Limits
@@ -353,7 +355,7 @@ pub struct SvgRenderer {
   trace : TraceHighlight?
 }
 pub fn SvgRenderer::connector_geometry(Self, @render.Diagram) -> ConnectorGeometry
-pub fn SvgRenderer::new(theme? : @theme.Theme, mode? : Mode, id_prefix? : String, bpmn_policy? : @bpmn.GeometryPolicy, bpmn_limits? : @bpmn-layout.Limits, architecture_limits? : @architecture-layout.Limits, agentflow_limits? : @agentflow-layout.Limits, er_limits? : @er-layout.Limits, requirement_limits? : @requirement-layout.Limits, gitgraph_limits? : @gitgraph-layout.Limits, c4_limits? : @c4-layout.Limits, swimlane_limits? : @swimlane-layout.Limits, state_limits? : @state-layout.Limits, flowchart_limits? : @flowchart-layout.Limits, railroad_limits? : @railroad-layout.Limits, data_tree_limits? : @data-tree-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> Self
+pub fn SvgRenderer::new(theme? : @theme.Theme, mode? : Mode, id_prefix? : String, bpmn_policy? : @bpmn.GeometryPolicy, bpmn_limits? : @bpmn-layout.Limits, architecture_limits? : @architecture-layout.Limits, agentflow_limits? : @agentflow-layout.Limits, er_limits? : @er-layout.Limits, journey_limits? : @journey-layout.Limits, requirement_limits? : @requirement-layout.Limits, gitgraph_limits? : @gitgraph-layout.Limits, c4_limits? : @c4-layout.Limits, swimlane_limits? : @swimlane-layout.Limits, state_limits? : @state-layout.Limits, flowchart_limits? : @flowchart-layout.Limits, railroad_limits? : @railroad-layout.Limits, data_tree_limits? : @data-tree-layout.Limits, trace? : TraceHighlight, connectors? : ConnectorOptions, grid_policy? : @grid.GridPolicy) -> Self
 pub fn SvgRenderer::render(Self, @render.Diagram) -> @render.Rendered
 pub fn SvgRenderer::render_scene(Self, ResolvedScene) -> @render.Rendered
 pub fn[P : @railroad-trace.RailroadTraceProvider] SvgRenderer::render_traced(Self, @render.Diagram, P, String, start_rule? : String, limits? : @railroad-trace.TraceLimits, attempts? : ArrayView[String], matched? : ChannelStyle, not_matched? : ChannelStyle, taken? : ChannelStyle, failure? : ChannelStyle) -> TracedRender

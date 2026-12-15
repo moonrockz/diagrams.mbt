@@ -1,4 +1,7 @@
 import {
+  "moonbitlang/core/encoding/utf8",
+  "moonrockz/diagrams/journey",
+  "moonrockz/diagrams-svg/journey-layout" @journey_layout,
   "moonrockz/diagrams-svg/internal/support",
   "moonbitlang/core/debug",
   "moonbitlang/core/string",

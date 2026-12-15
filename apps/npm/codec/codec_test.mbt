@@ -88,6 +88,7 @@ fn all_sources() -> Array[(String, String)] raise {
   for example in @sequence_corpus.mermaid_12_2_0 {
     sources.push(("sequence/\{example.name}", example.source))
   }
+  sources.push(("journey", "journey\nsection Plan\nReview: 4: Owner, Engineer"))
   sources.append(zenuml_sources)
   sources
 }
@@ -121,6 +122,15 @@ fn conversions(ast : @mermaid.ParsedDiagram, tree : Json) -> (String, String) {
         @codec.mermaid__to_er(value, "{}"),
         @codec.ok(
           @codec.encode__diagrams_mermaid__er_conversion(@mermaid.to_er(d)),
+        ),
+      )
+    Journey(d) =>
+      (
+        @codec.mermaid__to_journey(value, "{}"),
+        @codec.ok(
+          @codec.encode__diagrams_mermaid__journey_conversion(
+            @mermaid.to_journey(d),
+          ),
         ),
       )
     Requirement(d) =>
@@ -395,7 +405,7 @@ test "refusal: each kind of incorrect value names its path" {
   inspect(
     refusal(@codec.mermaid__read_diagram(source, "{\"stateLimit\":{}}")),
     content=(
-      #|options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits", "gitgraphLimits", "c4Limits"
+      #|options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "journeyLimits", "requirementLimits", "gitgraphLimits", "c4Limits"
     ),
   )
   inspect(
@@ -429,7 +439,7 @@ test "refusal: each kind of incorrect value names its path" {
   inspect(
     refusal(print("{\"kind\":\"Gantt\"}")),
     content=(
-      #|parsedDiagram.kind: one of "State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow", "Er", "Requirement", "GitGraph", "C4"
+      #|parsedDiagram.kind: one of "State", "Flowchart", "Sequence", "Swimlane", "Zenuml", "Architecture", "AgentFlow", "Er", "Journey", "Requirement", "GitGraph", "C4"
     ),
   )
   inspect(

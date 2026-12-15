@@ -37,6 +37,8 @@ declares them with their tiers.
 | `moonrockz/diagrams-mermaid/limits` | contract | `SwimlaneLimits` (also for flowcharts), `StateLimits`, `ZenumlLimits` and `ArchitectureLimits` |
 | `moonrockz/diagrams-mermaid/ast`, `cst` | syntax | The typed and the lossless tree of sequence diagrams |
 | `moonrockz/diagrams-mermaid/swimlane-ast`, `swimlane-cst` | syntax | The trees of swimlane diagrams |
+| `moonrockz/diagrams-mermaid/journey-ast` | syntax | Typed journey document and zero-based score edits |
+| `moonrockz/diagrams-mermaid/journey-cst` | syntax | Original lines, comments and offsets, including erroneous input |
 | `moonrockz/diagrams-mermaid/flowchart-ast` | syntax | The typed tree of flowcharts. The lossless tree is in `swimlane-cst` |
 | `moonrockz/diagrams-mermaid/state-ast`, `state-cst` | syntax | The trees of state diagrams |
 | `moonrockz/diagrams-mermaid/zenuml-ast`, `zenuml-cst` | syntax | The trees of ZenUML diagrams |

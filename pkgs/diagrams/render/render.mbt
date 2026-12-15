@@ -10,6 +10,7 @@ pub(all) enum Diagram {
   Architecture(@architecture.Architecture)
   AgentFlow(@agentflow.AgentFlow)
   Er(@er.ErDiagram)
+  Journey(@journey.Journey)
   Requirement(@requirement.RequirementDiagram)
   GitGraph(@gitgraph.GitGraph)
   C4(@c4.C4Diagram)
@@ -36,6 +37,7 @@ pub fn Diagram::kind_name(self : Diagram) -> String {
     Architecture(_) => "architecture"
     AgentFlow(_) => "agentflow"
     Er(_) => "er"
+    Journey(_) => "journey"
     Requirement(_) => "requirement"
     GitGraph(_) => "gitgraph"
     C4(_) => "c4"

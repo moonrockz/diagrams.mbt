@@ -1,0 +1,7 @@
+import {
+  "moonbit-community/metrics",
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams/journey",
+  "moonrockz/diagrams-svg/theme",
+}

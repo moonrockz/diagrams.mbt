@@ -45,6 +45,8 @@ fn gallery_model(example : GalleryCase) -> @render.Diagram raise {
       AgentFlow(ast) =>
         AgentFlow(@mermaid.to_agentflow(ast, id=example.id).agentflow.unwrap())
       Er(ast) => Er(@mermaid.to_er(ast, id=example.id).er.unwrap())
+      Journey(ast) =>
+        Journey(@mermaid.to_journey(ast, id=example.id).journey.unwrap())
       Requirement(ast) =>
         Requirement(
           @mermaid.to_requirement(ast, id=example.id).requirement.unwrap(),

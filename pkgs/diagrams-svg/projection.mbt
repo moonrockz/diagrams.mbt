@@ -210,6 +210,7 @@ fn baseline_family(
     AgentFlow(Connector(_)) => Some(MessageBus)
     AgentFlow(Flow(_)) => Some(External)
     Er(Entity(_)) => Some(Database)
+    Journey(Task(_, _)) => Some(Backend)
     Requirement(Requirement(_)) => Some(Security)
     Requirement(Element(_)) => Some(Backend)
     GitGraph(Branch(_)) => Some(Cloud)

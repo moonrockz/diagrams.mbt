@@ -109,6 +109,13 @@ pub fn to_diagram(source : String) -> DiagramResult {
       }
       converted.er.map(model => @render.Diagram::Er(model))
     }
+    Journey(ast) => {
+      let converted = to_journey(ast)
+      for d in converted.diagnostics {
+        diagnostics.push(d)
+      }
+      converted.journey.map(model => @render.Diagram::Journey(model))
+    }
     Requirement(ast) => {
       let converted = to_requirement(ast)
       for d in converted.diagnostics {

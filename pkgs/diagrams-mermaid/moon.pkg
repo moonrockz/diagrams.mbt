@@ -1,4 +1,8 @@
 import {
+  "moonrockz/diagrams/journey",
+  "moonrockz/diagrams-mermaid/journey-ast" @journey_ast,
+  "moonrockz/diagrams-mermaid/journey-cst" @journey_cst,
+  "moonrockz/diagrams-mermaid/internal/positions",
   "moonrockz/diagrams-mermaid/state-ast" @state_ast,
   "moonrockz/diagrams-mermaid/state-cst" @state_cst,
   "moonrockz/diagrams-mermaid/internal/state-syntax" @state_syntax,
