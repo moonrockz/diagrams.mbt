@@ -26,6 +26,8 @@ the other moonrockz projects, such as
 
 ## Edit a Mermaid user journey
 
+This example uses two steps from [Moonbase’s issue delivery journey](https://github.com/moonrockz/moonbase/blob/main/kb/standards/user-journeys.md).
+
 Import `moonrockz/diagrams-mermaid` as `@mermaid`. The first index selects
 the section and the second selects the task. Both start at zero.
 
