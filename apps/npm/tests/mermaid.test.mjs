@@ -135,6 +135,19 @@ describe("a state diagram through the package", () => {
   });
 });
 
+test("journeyLimits accepts the exact task count and rejects an extra task", () => {
+  const source = "journey\n    section Intake\n      Track: 4: Maintainer\n      Review: 3: Maintainer, Engineer\n";
+  const read = readDiagram(source, { journeyLimits: { tasks: 2 } });
+  assert.deepStrictEqual(read.diagnostics, []);
+  assert.equal(read.ast.kind, "Journey");
+  const { journey, diagnostics } = mermaid.toJourney(read.ast.value);
+  assert.deepStrictEqual(diagnostics, []);
+  assert.deepStrictEqual(journey.sections[0].tasks[1].actors, ["Maintainer", "Engineer"]);
+
+  const limited = readDiagram(source, { journeyLimits: { tasks: 1 } });
+  assert.equal(limited.diagnostics[0].code, "journey/task-limit");
+});
+
 describe("input errors", () => {
   const source = "stateDiagram-v2\n    [*] --> A\n";
 
@@ -175,7 +188,7 @@ describe("input errors", () => {
     );
     assert.equal(
       refusal(() => readDiagram(source, { stateLimit: {} })),
-      'options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "requirementLimits", "gitgraphLimits", "c4Limits"',
+      'options.stateLimit: one of the properties "limits", "zenumlLimits", "architectureLimits", "stateLimits", "agentflowLimits", "erLimits", "journeyLimits", "requirementLimits", "gitgraphLimits", "c4Limits"',
     );
     assert.equal(
       refusal(() => renderSvg(source, { idPrefix: () => "x" })),
