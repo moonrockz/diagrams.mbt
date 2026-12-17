@@ -18,6 +18,7 @@ declares them with their tiers.
 | `moonrockz/diagrams-svg` | contract | The renderer of each model, scenes and connector styles |
 | `moonrockz/diagrams-svg/theme` | contract | `Theme`, `Palette`, `Family`, `Color` and the colour functions |
 | `moonrockz/diagrams-svg/layout` | geometry | The geometry of a sequence and its legibility check |
+| `moonrockz/diagrams-svg/journey-layout` | geometry | Section bands, task columns, score positions, drawing limits and legibility checks |
 | `moonrockz/diagrams-svg/bpmn-layout`, `swimlane-layout`, `flowchart-layout`, `state-layout`, `architecture-layout`, `railroad-layout`, `data-tree-layout` | geometry | `layout` and `check` for one model, with the geometry values |
 
 The geometry tier is for a caller that paints or measures a diagram without the

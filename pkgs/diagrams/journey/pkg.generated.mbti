@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams/journey"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Journey {
+  id : String
+  title : String?
+  sections : ReadOnlyArray[Section]
+}
+pub fn Journey::equal(Self, Self) -> Bool
+pub fn Journey::new(ArrayView[Section], title? : String, id? : String) -> Self
+pub fn Journey::not_equal(Self, Self) -> Bool
+pub fn Journey::to_repr(Self) -> @debug.Repr
+pub fn Journey::validate(Self, tasks? : Int32, actors? : Int32, sections? : Int32) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Section {
+  name : String?
+  tasks : ReadOnlyArray[Task]
+}
+pub fn Section::equal(Self, Self) -> Bool
+pub fn Section::not_equal(Self, Self) -> Bool
+pub fn Section::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Task {
+  label : String
+  score : Int32
+  actors : ReadOnlyArray[String]
+}
+pub fn Task::equal(Self, Self) -> Bool
+pub fn Task::not_equal(Self, Self) -> Bool
+pub fn Task::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

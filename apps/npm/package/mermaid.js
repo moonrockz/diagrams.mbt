@@ -53,6 +53,10 @@ export function toEr(document, options) {
   return call(core.toEr(structured(document, "document"), structured(options ?? {}, "options")));
 }
 
+export function toJourney(document, options) {
+  return call(core.toJourney(structured(document, "document"), structured(options ?? {}, "options")));
+}
+
 export function toRequirement(document, options) {
   return call(core.toRequirement(structured(document, "document"), structured(options ?? {}, "options")));
 }

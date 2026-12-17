@@ -14,6 +14,7 @@ contract tier. This module has no internal package.
 | `moonrockz/diagrams/sequence` | The immutable `Sequence` model, links, render properties and link resolution |
 | `moonrockz/diagrams/bpmn` | Immutable process/collaboration views, graphical markers and ownership |
 | `moonrockz/diagrams/swimlane` | Immutable responsibility lanes, groups, shapes, connections and validation |
+| `moonrockz/diagrams/journey` | Ordered sections and tasks with experience scores, actors and validation |
 | `moonrockz/diagrams/flowchart` | Immutable actions, control regions, graph connections, groups, explicit lanes, notes and validation |
 | `moonrockz/diagrams/regex` | Immutable regex expressions: literals, classes, sets, anchors, groups, lookarounds, alternatives and symbolic repeats |
 | `moonrockz/diagrams/ebnf` | Immutable grammars: ordered rules and notes, terminals, symbolic references, options, repetitions, counts and exclusions |

@@ -18,6 +18,8 @@ import {
   "moonrockz/diagrams-mermaid/flowchart-ast",
   "moonrockz/diagrams-mermaid/gitgraph-ast",
   "moonrockz/diagrams-mermaid/gitgraph-cst",
+  "moonrockz/diagrams-mermaid/journey-ast",
+  "moonrockz/diagrams-mermaid/journey-cst",
   "moonrockz/diagrams-mermaid/limits",
   "moonrockz/diagrams-mermaid/requirement-ast",
   "moonrockz/diagrams-mermaid/requirement-cst",
@@ -40,6 +42,7 @@ import {
   "moonrockz/diagrams/gitgraph",
   "moonrockz/diagrams/grid",
   "moonrockz/diagrams/icons",
+  "moonrockz/diagrams/journey",
   "moonrockz/diagrams/observation",
   "moonrockz/diagrams/projection",
   "moonrockz/diagrams/regex",
@@ -86,6 +89,10 @@ pub fn decode__diagrams_grid__horizontal_align(@json.Json, Path) -> @grid.Horizo
 pub fn decode__diagrams_grid__line_hop_mode(@json.Json, Path) -> @grid.LineHopMode raise DecodeError
 
 pub fn decode__diagrams_grid__vertical_align(@json.Json, Path) -> @grid.VerticalAlign raise DecodeError
+
+pub fn decode__diagrams_journey__section(@json.Json, Path) -> @journey.Section raise DecodeError
+
+pub fn decode__diagrams_journey__task(@json.Json, Path) -> @journey.Task raise DecodeError
 
 pub fn decode__diagrams_mermaid__parsed_diagram(@json.Json, Path) -> @diagrams-mermaid.ParsedDiagram raise DecodeError
 
@@ -155,6 +162,8 @@ pub fn decode__diagrams_mermaid_gitgraph_ast__document(@json.Json, Path) -> @git
 
 pub fn decode__diagrams_mermaid_gitgraph_ast__statement(@json.Json, Path) -> @gitgraph-ast.Statement raise DecodeError
 
+pub fn decode__diagrams_mermaid_journey_ast__document(@json.Json, Path) -> @journey-ast.Document raise DecodeError
+
 pub fn decode__diagrams_mermaid_limits__agent_flow_limits(@json.Json, Path) -> @limits.AgentFlowLimits raise DecodeError
 
 pub fn decode__diagrams_mermaid_limits__architecture_limits(@json.Json, Path) -> @limits.ArchitectureLimits raise DecodeError
@@ -164,6 +173,8 @@ pub fn decode__diagrams_mermaid_limits__c4_limits(@json.Json, Path) -> @limits.C
 pub fn decode__diagrams_mermaid_limits__er_limits(@json.Json, Path) -> @limits.ErLimits raise DecodeError
 
 pub fn decode__diagrams_mermaid_limits__git_graph_limits(@json.Json, Path) -> @limits.GitGraphLimits raise DecodeError
+
+pub fn decode__diagrams_mermaid_limits__journey_limits(@json.Json, Path) -> @limits.JourneyLimits raise DecodeError
 
 pub fn decode__diagrams_mermaid_limits__requirement_limits(@json.Json, Path) -> @limits.RequirementLimits raise DecodeError
 
@@ -449,6 +460,12 @@ pub fn encode__diagrams_grid__vertical_align(@grid.VerticalAlign) -> @json.Json
 
 pub fn encode__diagrams_icons__reference(@icons.Reference) -> @json.Json
 
+pub fn encode__diagrams_journey__journey(@journey.Journey) -> @json.Json
+
+pub fn encode__diagrams_journey__section(@journey.Section) -> @json.Json
+
+pub fn encode__diagrams_journey__task(@journey.Task) -> @json.Json
+
 pub fn encode__diagrams_mermaid__agent_flow_conversion(@diagrams-mermaid.AgentFlowConversion) -> @json.Json
 
 pub fn encode__diagrams_mermaid__architecture_conversion(@diagrams-mermaid.ArchitectureConversion) -> @json.Json
@@ -468,6 +485,8 @@ pub fn encode__diagrams_mermaid__er_conversion(@diagrams-mermaid.ErConversion) -
 pub fn encode__diagrams_mermaid__flowchart_conversion(@diagrams-mermaid.FlowchartConversion) -> @json.Json
 
 pub fn encode__diagrams_mermaid__git_graph_conversion(@diagrams-mermaid.GitGraphConversion) -> @json.Json
+
+pub fn encode__diagrams_mermaid__journey_conversion(@diagrams-mermaid.JourneyConversion) -> @json.Json
 
 pub fn encode__diagrams_mermaid__parsed_diagram(@diagrams-mermaid.ParsedDiagram) -> @json.Json
 
@@ -589,6 +608,14 @@ pub fn encode__diagrams_mermaid_gitgraph_cst__token(@gitgraph-cst.Token) -> @jso
 
 pub fn encode__diagrams_mermaid_gitgraph_cst__token_kind(@gitgraph-cst.TokenKind) -> @json.Json
 
+pub fn encode__diagrams_mermaid_journey_ast__document(@journey-ast.Document) -> @json.Json
+
+pub fn encode__diagrams_mermaid_journey_cst__node(@journey-cst.Node) -> @json.Json
+
+pub fn encode__diagrams_mermaid_journey_cst__token(@journey-cst.Token) -> @json.Json
+
+pub fn encode__diagrams_mermaid_journey_cst__token_kind(@journey-cst.TokenKind) -> @json.Json
+
 pub fn encode__diagrams_mermaid_requirement_ast__document(@requirement-ast.Document) -> @json.Json
 
 pub fn encode__diagrams_mermaid_requirement_ast__statement(@requirement-ast.Statement) -> @json.Json
@@ -668,6 +695,8 @@ pub fn encode__diagrams_observation__er_element(@observation.ErElement) -> @json
 pub fn encode__diagrams_observation__flowchart_element(@observation.FlowchartElement) -> @json.Json
 
 pub fn encode__diagrams_observation__git_graph_element(@observation.GitGraphElement) -> @json.Json
+
+pub fn encode__diagrams_observation__journey_element(@observation.JourneyElement) -> @json.Json
 
 pub fn encode__diagrams_observation__observation(@observation.Observation) -> @json.Json
 
@@ -884,6 +913,8 @@ pub fn mermaid__to_er(String, String) -> String
 pub fn mermaid__to_flowchart(String, String) -> String
 
 pub fn mermaid__to_gitgraph(String, String) -> String
+
+pub fn mermaid__to_journey(String, String) -> String
 
 pub fn mermaid__to_requirement(String, String) -> String
 

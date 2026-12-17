@@ -67,6 +67,7 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Architecture"; readonly value: ArchitectureCst.Node }
     | { readonly kind: "AgentFlow"; readonly value: AgentflowCst.Node }
     | { readonly kind: "Er"; readonly value: ErCst.Node }
+    | { readonly kind: "Journey"; readonly value: JourneyCst.Node }
     | { readonly kind: "Requirement"; readonly value: RequirementCst.Node }
     | { readonly kind: "GitGraph"; readonly value: GitgraphCst.Node }
     | { readonly kind: "C4"; readonly value: C4Cst.Node }
@@ -83,6 +84,10 @@ export declare namespace DiagramsMermaid {
     readonly gitgraph?: Gitgraph.GitGraph;
     readonly diagnostics: readonly Diagrams.Diagnostic[];
   }
+  interface JourneyConversion {
+    readonly journey?: Journey.Journey;
+    readonly diagnostics: readonly Diagrams.Diagnostic[];
+  }
   type ParsedDiagram =
     | { readonly kind: "State"; readonly value: StateAst.Diagram }
     | { readonly kind: "Flowchart"; readonly value: FlowchartAst.Diagram }
@@ -92,6 +97,7 @@ export declare namespace DiagramsMermaid {
     | { readonly kind: "Architecture"; readonly value: ArchitectureAst.Diagram }
     | { readonly kind: "AgentFlow"; readonly value: AgentflowAst.Diagram }
     | { readonly kind: "Er"; readonly value: ErAst.Document }
+    | { readonly kind: "Journey"; readonly value: JourneyAst.Document }
     | { readonly kind: "Requirement"; readonly value: RequirementAst.Document }
     | { readonly kind: "GitGraph"; readonly value: GitgraphAst.Document }
     | { readonly kind: "C4"; readonly value: C4Ast.Document };
@@ -420,6 +426,27 @@ export declare namespace GitgraphCst {
   type TokenKind = "Header" | "Statement" | "Comment" | "Directive" | "FrontMatter" | "Whitespace" | "Error";
 }
 
+/** The types of `moonrockz/diagrams-mermaid/journey-ast`. */
+export declare namespace JourneyAst {
+  interface Document {
+    readonly title?: string;
+    readonly sections: readonly Journey.Section[];
+  }
+}
+
+/** The types of `moonrockz/diagrams-mermaid/journey-cst`. */
+export declare namespace JourneyCst {
+  interface Node {
+    readonly children: readonly Token[];
+  }
+  interface Token {
+    readonly kind: TokenKind;
+    readonly text: string;
+    readonly offset: number;
+  }
+  type TokenKind = "Header" | "Title" | "Section" | "Task" | "Comment" | "Whitespace" | "Error";
+}
+
 /** The types of `moonrockz/diagrams-mermaid/limits`. */
 export declare namespace Limits {
   interface AgentFlowLimits {
@@ -465,6 +492,13 @@ export declare namespace Limits {
     readonly edges: number;
     readonly diagnostics: number;
     readonly work: number;
+  }
+  interface JourneyLimits {
+    readonly source: number;
+    readonly output: number;
+    readonly tasks: number;
+    readonly actors: number;
+    readonly sections: number;
   }
   interface RequirementLimits {
     readonly source: number;
@@ -1373,6 +1407,24 @@ export declare namespace Icons {
   }
 }
 
+/** The types of `moonrockz/diagrams/journey`. */
+export declare namespace Journey {
+  interface Journey {
+    readonly id: string;
+    readonly title?: string;
+    readonly sections: readonly Section[];
+  }
+  interface Section {
+    readonly name?: string;
+    readonly tasks: readonly Task[];
+  }
+  interface Task {
+    readonly label: string;
+    readonly score: number;
+    readonly actors: readonly string[];
+  }
+}
+
 /** The types of `moonrockz/diagrams/observation`. */
 export declare namespace Observation {
   type AgentFlowElement =
@@ -1417,6 +1469,7 @@ export declare namespace Observation {
     | { readonly kind: "Architecture"; readonly value: ArchitectureElement }
     | { readonly kind: "AgentFlow"; readonly value: AgentFlowElement }
     | { readonly kind: "Er"; readonly value: ErElement }
+    | { readonly kind: "Journey"; readonly value: JourneyElement }
     | { readonly kind: "Requirement"; readonly value: RequirementElement }
     | { readonly kind: "GitGraph"; readonly value: GitGraphElement }
     | { readonly kind: "C4"; readonly value: C4Element }
@@ -1442,6 +1495,10 @@ export declare namespace Observation {
     | { readonly kind: "Branch"; readonly value: Gitgraph.Branch }
     | { readonly kind: "Commit"; readonly value: Gitgraph.Commit }
     | { readonly kind: "Edge"; readonly value: Gitgraph.Edge };
+  type JourneyElement =
+    | { readonly kind: "Diagram"; readonly value: string }
+    | { readonly kind: "Section"; readonly values: readonly [string, Journey.Section] }
+    | { readonly kind: "Task"; readonly values: readonly [string, Journey.Task] };
   interface Observation {
     readonly phase: Phase;
     readonly ordinal: number;
@@ -1563,6 +1620,7 @@ export declare namespace Render {
     | { readonly kind: "Architecture"; readonly value: Architecture.Architecture }
     | { readonly kind: "AgentFlow"; readonly value: Agentflow.AgentFlow }
     | { readonly kind: "Er"; readonly value: Er.ErDiagram }
+    | { readonly kind: "Journey"; readonly value: Journey.Journey }
     | { readonly kind: "Requirement"; readonly value: Requirement.RequirementDiagram }
     | { readonly kind: "GitGraph"; readonly value: Gitgraph.GitGraph }
     | { readonly kind: "C4"; readonly value: C4.C4Diagram }
@@ -1881,6 +1939,7 @@ export interface ReadDiagramOptions {
   readonly stateLimits?: Partial<Limits.StateLimits>;
   readonly agentflowLimits?: Partial<Limits.AgentFlowLimits>;
   readonly erLimits?: Partial<Limits.ErLimits>;
+  readonly journeyLimits?: Partial<Limits.JourneyLimits>;
   readonly requirementLimits?: Partial<Limits.RequirementLimits>;
   readonly gitgraphLimits?: Partial<Limits.GitGraphLimits>;
   readonly c4Limits?: Partial<Limits.C4Limits>;
@@ -1900,6 +1959,7 @@ export interface PrintDiagramOptions {
   readonly stateLimits?: Partial<Limits.StateLimits>;
   readonly agentflowLimits?: Partial<Limits.AgentFlowLimits>;
   readonly erLimits?: Partial<Limits.ErLimits>;
+  readonly journeyLimits?: Partial<Limits.JourneyLimits>;
   readonly requirementLimits?: Partial<Limits.RequirementLimits>;
   readonly gitgraphLimits?: Partial<Limits.GitGraphLimits>;
   readonly c4Limits?: Partial<Limits.C4Limits>;
@@ -1972,6 +2032,15 @@ export interface ToErOptions {
 
 /** Calls `moonrockz/diagrams-mermaid.to_er`. */
 export declare function toEr(document: ErAst.Document, options?: ToErOptions): DiagramsMermaid.ErConversion;
+
+/** The options of `toJourney`. */
+export interface ToJourneyOptions {
+  readonly limits?: Partial<Limits.JourneyLimits>;
+  readonly id?: string;
+}
+
+/** Calls `moonrockz/diagrams-mermaid.to_journey`. */
+export declare function toJourney(document: JourneyAst.Document, options?: ToJourneyOptions): DiagramsMermaid.JourneyConversion;
 
 /** The options of `toRequirement`. */
 export interface ToRequirementOptions {

@@ -78,7 +78,7 @@ fn layout_input(
       Requirement(requirement_layout(view, tree, entries, findings))
     GitGraph(view) => GitGraph(gitgraph_layout(view, tree, entries, findings))
     C4(view) => C4(c4_layout(view, tree, entries, findings))
-    Regex(_) | Ebnf(_) | DataTree(_) => {
+    Journey(_) | Regex(_) | Ebnf(_) | DataTree(_) => {
       for entry in entries {
         reject(findings, tree, entry.0, entry.1)
       }

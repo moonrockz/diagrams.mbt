@@ -10,6 +10,7 @@ pub(all) enum ParsedDiagram {
   Architecture(@architecture_ast.Diagram)
   AgentFlow(@agentflow_ast.Diagram)
   Er(@er_ast.Document)
+  Journey(@journey_ast.Document)
   Requirement(@requirement_ast.Document)
   GitGraph(@gitgraph_ast.Document)
   C4(@c4_ast.Document)
@@ -26,6 +27,7 @@ pub(all) enum DiagramTree {
   Architecture(@architecture_cst.Node)
   AgentFlow(@agentflow_cst.Node)
   Er(@er_cst.Node)
+  Journey(@journey_cst.Node)
   Requirement(@requirement_cst.Node)
   GitGraph(@gitgraph_cst.Node)
   C4(@c4_cst.Node)
@@ -43,6 +45,7 @@ pub fn DiagramTree::text(self : DiagramTree) -> String {
     Architecture(tree) => tree.text()
     AgentFlow(tree) => tree.text()
     Er(tree) => tree.text()
+    Journey(tree) => tree.text()
     Requirement(tree) => tree.text()
     GitGraph(tree) => tree.text()
     C4(tree) => tree.text()
@@ -74,6 +77,7 @@ pub fn read_diagram(
   state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
   agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
   er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
+  journey_limits~ : @limits.JourneyLimits = @limits.JourneyLimits::new(),
   requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
   gitgraph_limits~ : @limits.GitGraphLimits = @limits.GitGraphLimits::new(),
   c4_limits~ : @limits.C4Limits = @limits.C4Limits::new(),
@@ -85,6 +89,7 @@ pub fn read_diagram(
     .max(state_limits.source)
     .max(agentflow_limits.source)
     .max(er_limits.source)
+    .max(journey_limits.source)
     .max(requirement_limits.source)
     .max(gitgraph_limits.source)
     .max(c4_limits.source) {
@@ -135,6 +140,9 @@ pub fn read_diagram(
     }
     if text.has_prefix("%%") {
       continue
+    }
+    if text == "journey" {
+      return read_journey(source, journey_limits)
     }
     if ["stateDiagram-v2", "stateDiagram"]
       .iter()
@@ -318,6 +326,7 @@ pub fn print_diagram(
   state_limits~ : @limits.StateLimits = @limits.StateLimits::new(),
   agentflow_limits~ : @limits.AgentFlowLimits = @limits.AgentFlowLimits::new(),
   er_limits~ : @limits.ErLimits = @limits.ErLimits::new(),
+  journey_limits~ : @limits.JourneyLimits = @limits.JourneyLimits::new(),
   requirement_limits~ : @limits.RequirementLimits = @limits.RequirementLimits::new(),
   gitgraph_limits~ : @limits.GitGraphLimits = @limits.GitGraphLimits::new(),
   c4_limits~ : @limits.C4Limits = @limits.C4Limits::new(),
@@ -348,6 +357,7 @@ pub fn print_diagram(
         Ok(out) => { output: Some(out), diagnostics: [], }
         Err(diags) => { output: None, diagnostics: diags, }
       }
+    Journey(ast) => print_journey(ast, journey_limits)
     Requirement(ast) =>
       match @requirement_printer.print(ast, limits=requirement_limits) {
         Ok(out) => { output: Some(out), diagnostics: [], }

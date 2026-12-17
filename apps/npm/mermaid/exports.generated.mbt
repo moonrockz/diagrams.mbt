@@ -73,6 +73,12 @@ pub fn to_er(document : String, options : String) -> String {
 }
 
 ///|
+#export_name("toJourney")
+pub fn to_journey(document : String, options : String) -> String {
+  @codec.mermaid__to_journey(document, options)
+}
+
+///|
 #export_name("toRequirement")
 pub fn to_requirement(document : String, options : String) -> String {
   @codec.mermaid__to_requirement(document, options)

@@ -849,6 +849,7 @@ pub struct SvgRenderer {
   architecture_limits : @architecture_layout.Limits
   agentflow_limits : @agentflow_layout.Limits
   er_limits : @er_layout.Limits
+  journey_limits : @journey_layout.Limits
   requirement_limits : @requirement_layout.Limits
   gitgraph_limits : @gitgraph_layout.Limits
   c4_limits : @c4_layout.Limits
@@ -874,6 +875,7 @@ pub fn SvgRenderer::new(
   architecture_limits~ : @architecture_layout.Limits = @architecture_layout.Limits::new(),
   agentflow_limits~ : @agentflow_layout.Limits = @agentflow_layout.Limits::new(),
   er_limits~ : @er_layout.Limits = @er_layout.Limits::new(),
+  journey_limits~ : @journey_layout.Limits = @journey_layout.Limits::new(),
   requirement_limits~ : @requirement_layout.Limits = @requirement_layout.Limits::new(),
   gitgraph_limits~ : @gitgraph_layout.Limits = @gitgraph_layout.Limits::new(),
   c4_limits~ : @c4_layout.Limits = @c4_layout.Limits::new(),
@@ -895,6 +897,7 @@ pub fn SvgRenderer::new(
     architecture_limits,
     agentflow_limits,
     er_limits,
+    journey_limits,
     requirement_limits,
     gitgraph_limits,
     c4_limits,
@@ -972,6 +975,8 @@ pub impl @render.Renderer for SvgRenderer with fn render(self, diagram) {
         connectors=self.connectors,
         grid_policy=self.grid_policy,
       )
+    Journey(view) =>
+      paint_journey(view, self.theme, self.mode, self.journey_limits)
     Requirement(view) =>
       paint_requirement(
         view,
@@ -1150,6 +1155,14 @@ fn SvgRenderer::paint_with(
         connectors=self.connectors,
         overrides~,
         grid_policy=self.grid_policy,
+      )
+    Journey(view) =>
+      paint_journey(
+        view,
+        self.theme,
+        self.mode,
+        self.journey_limits,
+        overrides~,
       )
     Requirement(view) =>
       paint_requirement(

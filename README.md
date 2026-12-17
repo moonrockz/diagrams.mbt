@@ -2,7 +2,7 @@
 
 diagrams.mbt is a MoonBit library for diagrams. It reads Mermaid flowchart, state,
 sequence, `swimlane-beta`, `zenuml`, `architecture-beta`, `agentflow`/`agentflow-beta`,
-`erDiagram`, `requirementDiagram`, `gitGraph`, and C4 (`C4Context`, `C4Container`,
+`erDiagram`, `journey`, `requirementDiagram`, `gitGraph`, and C4 (`C4Context`, `C4Container`,
 `C4Component`, `C4Dynamic`, `C4Deployment`) diagrams (including Mermaid 12.4
 `layout: grid` placement), BPMN XML, and native PlantUML 1.2026.9 state, regex,
 EBNF, JSON and YAML blocks. It renders script-free SVG and generates offline HTML
@@ -23,6 +23,43 @@ explicit scenarios. It does not execute BPMN or simulate tokens.
 This project shares the setup, the design principles and the release pipelines of
 the other moonrockz projects, such as
 [moon-lander](https://github.com/moonrockz/moon-lander).
+
+## Edit a Mermaid user journey
+
+This example uses two steps from [Moonbase’s issue delivery journey](https://github.com/moonrockz/moonbase/blob/main/kb/standards/user-journeys.md).
+
+Import `moonrockz/diagrams-mermaid` as `@mermaid`. The first index selects
+the section and the second selects the task. Both start at zero.
+
+```moonbit
+test "edit the experience score without changing the original" {
+  let source =
+    #|journey
+    #|    title Deliver an issue
+    #|    section Intake
+    #|      Track the issue: 5: Maintainer
+    #|    section Delivery
+    #|      Refine the intent: 3: Maintainer, Engineer
+  let read = @mermaid.read_diagram(source)
+  guard read.ast is Some(Journey(doc)) else { fail("expected a journey") }
+  let edited = doc.with_score(0, 0, 4)
+  let text = @mermaid.print_diagram(Journey(edited)).output.unwrap()
+  assert_eq(read.tree.text(), source)
+  assert_eq(@mermaid.read_diagram(text).ast, Some(Journey(edited)))
+  assert_true(@mermaid.render_svg(text).output is Some(_))
+}
+```
+
+A task takes an integer score from 1 to 5 and an optional list of actors.
+The score describes the experience. It does not control workflow execution.
+Tasks before the first section form an unnamed group. The source tree retains
+comments and line endings. Printing normalizes spacing and line endings.
+Inspect `diagnostics` on a failed read, conversion, print or render.
+
+Use `@mermaid.to_journey(doc)` for the portable model. Consumers with exhaustive
+matches need the `Journey` case in `DiagramTree`, `ParsedDiagram`, the renderer’s
+`Diagram` and the observation tree’s `Element`. Journeys support standalone SVG
+and inspection. Animation scenes and layout edits are unsupported.
 
 ## Python
 
@@ -145,11 +182,11 @@ Pass `--jobs=N` after the task separator to limit parallel work in `test` or
 - `apps/raster-browser/` builds the unpublished offline worker adapter for that same library.
 - `pkgs/diagrams-animated/` emits standalone HTML over pure motion plans and SVG scenes.
 - `pkgs/diagrams/` contains the provisional `moonrockz/diagrams` library, imported
-  as `@diagrams`, immutable sequence/BPMN/swimlane/flowchart/state/architecture/agentflow/ER/requirement/GitGraph/C4/grid/regex/EBNF/data-tree models, the trace provider
+  as `@diagrams`, immutable sequence/BPMN/swimlane/flowchart/state/architecture/agentflow/ER/journey/requirement/GitGraph/C4/grid/regex/EBNF/data-tree models, the trace provider
   contract, observation/decision/projection, motion/exploration and the renderer contract.
-- `pkgs/diagrams-mermaid/` reads, prints and converts Mermaid sequence, swimlane, flowchart, state, ZenUML, architecture, AgentFlow, ER, Requirement, GitGraph and C4 diagrams.
+- `pkgs/diagrams-mermaid/` reads, prints and converts Mermaid sequence, swimlane, flowchart, state, ZenUML, architecture, AgentFlow, ER, journey, Requirement, GitGraph and C4 diagrams.
 - `pkgs/diagrams-plantuml/` reads, prints and converts PlantUML regex, EBNF, JSON, YAML and modern/legacy activity blocks.
-- `pkgs/diagrams-svg/` lays out sequence/BPMN/swimlane/flowchart/state/architecture/agentflow/ER/requirement/GitGraph/C4/grid/railroad/data-tree models and writes standalone SVG and scene bindings.
+- `pkgs/diagrams-svg/` lays out sequence/BPMN/swimlane/flowchart/state/architecture/agentflow/ER/journey/requirement/GitGraph/C4/grid/railroad/data-tree models and writes standalone SVG and scene bindings.
 - `pkgs/public-api.toml` declares each library package that a consumer can import. All other
   library packages are under an `internal/` directory. See [the contributing guide](CONTRIBUTING.md#public-packages).
 - `tests/` contains the unpublished acceptance suites and frozen Mermaid/BPMN corpora.
@@ -185,7 +222,7 @@ Run `mise run test:animation` for offline player qualification.
 
 Callers that exhaustively match the public `Diagram` enum must add its `Bpmn`,
 `Swimlane`, `Flowchart`, `Regex`, `Ebnf`, `DataTree`, `Architecture`, `State`,
-`AgentFlow`, `Er`, `Requirement`, `GitGraph` and `C4` cases. Default bridge hops and marker approaches update affected static SVG bytes;
+`AgentFlow`, `Er`, `Journey`, `Requirement`, `GitGraph` and `C4` cases. Default bridge hops and marker approaches update affected static SVG bytes;
 source identities and model semantics remain stable.
 See the tested module guides: [Grid Layout](docs/guides/grid-layout.md),
 [Mermaid AgentFlow](docs/guides/mermaid-agentflow.md),

@@ -221,6 +221,10 @@ pub fn SvgRenderer::scene(
     Architecture(view) => @animation.Catalog::architecture(view, limits~)
     AgentFlow(view) => @animation.Catalog::agentflow(view, limits~)
     Er(view) => @animation.Catalog::er(view, limits~)
+    Journey(_) =>
+      return failed(
+        "journey/unsupported-animation", "A journey has no playback scene",
+      )
     Requirement(view) => @animation.Catalog::requirement(view, limits~)
     GitGraph(view) => @animation.Catalog::gitgraph(view, limits~)
     C4(view) => @animation.Catalog::c4(view, limits~)
@@ -393,6 +397,10 @@ pub fn SvgRenderer::scene(
       }
       (rendered, false)
     }
+    Journey(_) =>
+      return failed(
+        "journey/unsupported-animation", "A journey has no playback scene",
+      )
     Requirement(view) => {
       let result = @requirement_layout.layout(
         view,

@@ -13,6 +13,7 @@ import {
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/gitgraph",
+  "moonrockz/diagrams/journey",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/requirement",
   "moonrockz/diagrams/sequence",
@@ -35,6 +36,7 @@ pub(all) enum Diagram {
   Architecture(@architecture.Architecture)
   AgentFlow(@agentflow.AgentFlow)
   Er(@er.ErDiagram)
+  Journey(@journey.Journey)
   Requirement(@requirement.RequirementDiagram)
   GitGraph(@gitgraph.GitGraph)
   C4(@c4.C4Diagram)

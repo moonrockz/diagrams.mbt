@@ -1,0 +1,10 @@
+import {
+  "moonrockz/diagrams-mermaid" @mermaid,
+  "moonrockz/diagrams-svg" @svg,
+  "moonrockz/diagrams-svg/journey-layout" @layout,
+  "moonrockz/diagrams-svg/theme",
+  "moonrockz/diagrams/journey",
+  "moonrockz/diagrams/projection",
+  "moonrockz/diagrams-mermaid/limits",
+  "moonbitlang/core/encoding/utf8",
+} for "test"

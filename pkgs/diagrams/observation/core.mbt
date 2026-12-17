@@ -11,6 +11,7 @@ pub(all) enum Element {
   Architecture(ArchitectureElement)
   AgentFlow(AgentFlowElement)
   Er(ErElement)
+  Journey(JourneyElement)
   Requirement(RequirementElement)
   GitGraph(GitGraphElement)
   C4(C4Element)
@@ -38,6 +39,7 @@ pub fn Element::family(self : Element) -> String {
     Architecture(_) => "architecture"
     AgentFlow(_) => "agentflow"
     Er(_) => "er"
+    Journey(_) => "journey"
     Requirement(_) => "requirement"
     GitGraph(_) => "gitgraph"
     C4(_) => "c4"
@@ -59,6 +61,7 @@ pub fn Element::kind_name(self : Element) -> String {
     Architecture(e) => e.kind_name()
     AgentFlow(e) => e.kind_name()
     Er(e) => e.kind_name()
+    Journey(e) => e.kind_name()
     Requirement(e) => e.kind_name()
     GitGraph(e) => e.kind_name()
     C4(e) => e.kind_name()
@@ -82,6 +85,7 @@ pub fn Element::id(self : Element) -> String? {
     Architecture(e) => e.id()
     AgentFlow(e) => e.id()
     Er(e) => e.id()
+    Journey(e) => e.id()
     Requirement(e) => e.id()
     GitGraph(e) => e.id()
     C4(e) => e.id()
@@ -607,6 +611,7 @@ pub fn Tree::of(
     Architecture(view) => Tree::architecture(view, limits~, revision~)
     AgentFlow(view) => Tree::agentflow(view, limits~, revision~)
     Er(view) => Tree::er(view, limits~, revision~)
+    Journey(view) => Tree::journey(view, limits~, revision~)
     Requirement(view) => Tree::requirement(view, limits~, revision~)
     GitGraph(view) => Tree::gitgraph(view, limits~, revision~)
     C4(view) => Tree::c4(view, limits~, revision~)

@@ -116,6 +116,13 @@ fn convert(ast : @mermaid.ParsedDiagram) -> (String, Json) {
         "toEr",
         @codec.encode__diagrams_mermaid__er_conversion(@mermaid.to_er(d)),
       )
+    Journey(d) =>
+      (
+        "toJourney",
+        @codec.encode__diagrams_mermaid__journey_conversion(
+          @mermaid.to_journey(d),
+        ),
+      )
     Requirement(d) =>
       (
         "toRequirement",

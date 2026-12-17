@@ -13,6 +13,7 @@ import {
   "moonrockz/diagrams/er",
   "moonrockz/diagrams/flowchart",
   "moonrockz/diagrams/gitgraph",
+  "moonrockz/diagrams/journey",
   "moonrockz/diagrams/regex",
   "moonrockz/diagrams/render",
   "moonrockz/diagrams/requirement",
@@ -135,6 +136,7 @@ pub(all) enum Element {
   Architecture(ArchitectureElement)
   AgentFlow(AgentFlowElement)
   Er(ErElement)
+  Journey(JourneyElement)
   Requirement(RequirementElement)
   GitGraph(GitGraphElement)
   C4(C4Element)
@@ -219,6 +221,18 @@ pub struct IndexLimits {
   work : Int32
 }
 pub fn IndexLimits::new(elements? : Int32, depth? : Int32, work? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JourneyElement {
+  Diagram(String)
+  Section(String, @journey.Section)
+  Task(String, @journey.Task)
+}
+pub fn JourneyElement::equal(Self, Self) -> Bool
+pub fn JourneyElement::id(Self) -> String?
+pub fn JourneyElement::kind_name(Self) -> String
+pub fn JourneyElement::not_equal(Self, Self) -> Bool
+pub fn JourneyElement::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub struct Observation {
@@ -339,6 +353,7 @@ pub fn Tree::flowchart(@flowchart.Flowchart, limits? : IndexLimits, revision? : 
 pub fn[S] Tree::fold(Self, S, (S, Observation) -> (S, Control) raise?, observations_limit? : Int32) -> (S, Outcome) raise?
 pub fn Tree::gitgraph(@gitgraph.GitGraph, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::handle(Self, Int32) -> Handle?
+pub fn Tree::journey(@journey.Journey, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]
 pub fn Tree::length(Self) -> Int32
 pub fn Tree::lookup(Self, Handle) -> Result[Element, IdentityError]
 pub fn Tree::of(@render.Diagram, limits? : IndexLimits, revision? : Int32) -> Result[Self, String]

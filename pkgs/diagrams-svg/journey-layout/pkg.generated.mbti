@@ -1,0 +1,66 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/diagrams-svg/journey-layout"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/diagrams",
+  "moonrockz/diagrams-svg/theme",
+  "moonrockz/diagrams/journey",
+}
+
+// Values
+pub fn check(Geometry, @theme.Palette) -> ReadOnlyArray[@diagrams.Diagnostic]
+
+pub fn layout(@journey.Journey, limits? : Limits) -> Result[Geometry, @diagrams.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Band {
+  x : Int32
+  width : Int32
+  name : String?
+  columns : ReadOnlyArray[Column]
+}
+pub fn Band::equal(Self, Self) -> Bool
+pub fn Band::not_equal(Self, Self) -> Bool
+pub fn Band::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Column {
+  id : String
+  x : Int32
+  width : Int32
+  task : @journey.Task
+  actors : String
+}
+pub fn Column::equal(Self, Self) -> Bool
+pub fn Column::not_equal(Self, Self) -> Bool
+pub fn Column::score_y(Self) -> Int32
+pub fn Column::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Geometry {
+  width : Int32
+  height : Int32
+  title : String?
+  bands : ReadOnlyArray[Band]
+}
+pub fn Geometry::equal(Self, Self) -> Bool
+pub fn Geometry::not_equal(Self, Self) -> Bool
+pub fn Geometry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub struct Limits {
+  width : Int32
+  output_bytes : Int32
+}
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::new(width? : Int32, output_bytes? : Int32) -> Self
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

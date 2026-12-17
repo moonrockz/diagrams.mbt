@@ -377,6 +377,7 @@ pub fn PlaybackPlan::route(
   }
   let actions = []
   match catalog.source {
+    Journey(_) => ()
     Bpmn(_) =>
       for edge in route.edges {
         if edge.occurrence is Some(key) {
